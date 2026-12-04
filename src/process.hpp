@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stdexcept>
 
 #include "config_input/config_input.hpp"
@@ -5,9 +7,10 @@
 
 class ProgressTracker;
 
-// Thrown when ground.use_only_ground_class is set but a tile has no
-// ground-classified points, e.g. unclassified or photogrammetric data (issue
-// #35). The GUI offers to re-run with use_only_ground_class turned off.
+// Thrown when ground.use_only_ground_class is set but a tile's points are all
+// unclassified (class 0 or 1), e.g. ELVIS 'C0' or photogrammetric data (issue
+// #35). A classified tile that merely has no ground (e.g. all water) is not an
+// error. The GUI offers to re-run with use_only_ground_class turned off.
 struct NoGroundPointsError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };

@@ -278,6 +278,26 @@ TEST(E2E, ProcessUnclassifiedData) {
   fs::remove_all(test_output_dir);
 }
 
+// A classified tile can legitimately have no ground, e.g. one entirely over a
+// lake or at the edge of a survey. That must not abort the run.
+TEST(E2E, ProcessClassifiedTileWithoutGround) {
+  fs::path test_output_dir = blaze::test::unique_test_output_dir();
+  fs::create_directories(test_output_dir);
+  Config config = create_minimal_test_config(test_output_dir);
+  ASSERT_TRUE(config.ground.use_only_ground_class);
+
+  const Extent2D bounds = {0.0, 50.0, 0.0, 50.0};
+  LASData water_only(bounds, GeoProjection(get_wgs84_wkt()));
+  for (double x = bounds.minx; x < bounds.maxx; x += 1.0) {
+    for (double y = bounds.miny; y < bounds.maxy; y += 1.0) {
+      water_only.insert(LASPoint(x, y, 0.0, 1000, LASClassification::Water));
+    }
+  }
+  EXPECT_NO_THROW(process_las_data(water_only, test_output_dir, config, ProgressTracker()));
+
+  fs::remove_all(test_output_dir);
+}
+
 // Test processing with different grid resolutions
 TEST(E2E, ProcessDifferentResolutions) {
   fs::path test_output_dir = blaze::test::unique_test_output_dir();
