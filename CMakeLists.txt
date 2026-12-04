@@ -578,8 +578,6 @@ set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 if(NOT BLAZE_CLI_ONLY AND BLAZE_BUILD_3D_GUI)
   set(_blaze_debian_postinst "${CMAKE_SOURCE_DIR}/packaging/debian/postinst")
   set(_blaze_debian_postrm "${CMAKE_SOURCE_DIR}/packaging/debian/postrm")
-  execute_process(COMMAND chmod +x "${_blaze_debian_postinst}"
-                          "${_blaze_debian_postrm}")
   set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
       "${_blaze_debian_postinst};${_blaze_debian_postrm}")
   set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${_blaze_debian_postinst}")
