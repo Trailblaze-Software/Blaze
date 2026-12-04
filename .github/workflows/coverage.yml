@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # Fetch all history for better coverage reports
+      # The image's apt index goes stale after Ubuntu updates; on a cache miss the
+      # action then fetches superseded .debs (404) without failing the step.
+      - name: Refresh apt package index
+        run: sudo apt-get update
       - name: Install dependencies
         uses: awalsh128/cache-apt-pkgs-action@v1
         with:
