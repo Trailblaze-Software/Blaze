@@ -130,6 +130,7 @@
 
 * **extent** ([**AsyncRasterData**](classAsyncRasterData.md), [**ContourLayer**](classContourLayer.md), [**DemLayer**](classDemLayer.md), [**Geo**](classGeo.md), [**LASLayer**](classLASLayer.md), [**Layer**](classLayer.md), [**SlopeLayer**](classSlopeLayer.md), [**TexturedDemLayer**](classTexturedDemLayer.md))
 * **Extent3D** ([**Extent3D**](structExtent3D.md))
+* **eventFilter** ([**FileOpenHandler**](classFileOpenHandler.md))
 * **ensure\_initialized** ([**GDALInitializer**](classGDALInitializer.md), [**PointCloudCompositor**](classPointCloudCompositor.md), [**PointCloudGL**](classPointCloudGL.md))
 * **ensure\_data\_fields** ([**GPKGWriter**](classGPKGWriter.md))
 * **ensure\_field** ([**GPKGWriter**](classGPKGWriter.md))
@@ -155,6 +156,7 @@
 * **FromGridGraph** ([**Contour**](classContour.md))
 * **from\_polyline** ([**Contour**](classContour.md))
 * **find\_up\_down** ([**ContourPoint**](classContourPoint.md))
+* **FileOpenHandler** ([**FileOpenHandler**](classFileOpenHandler.md))
 * **FlexGrid** ([**FlexGrid**](classFlexGrid.md))
 * **fill\_from** ([**FlexGrid**](classFlexGrid.md), [**Geo**](classGeo.md), [**Grid**](classGrid.md), [**MultiBand**](classMultiBand.md))
 * **from\_matrix** ([**Frustum**](structFrustum.md))
@@ -336,6 +338,7 @@
 * **orthogonal\_to** ([**Direction2D**](classDirection2D.md))
 * **overlaps** ([**Extent2D**](structExtent2D.md))
 * **operator!=** ([**Extent3D**](structExtent3D.md), [**PointPickResult**](structPointPickResult.md))
+* **opened\_file** ([**FileOpenHandler**](classFileOpenHandler.md))
 * **operator-&gt;** ([**GDALDataset\_w**](classGDALDataset__w.md))
 * **orbit\_period** ([**GLWidget**](classGLWidget.md))
 * **original\_bounds** ([**LASFile**](classLASFile.md))

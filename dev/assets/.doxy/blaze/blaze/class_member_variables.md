@@ -207,6 +207,8 @@
 * **miny** ([**Extent2D**](structExtent2D.md))
 * **maxz** ([**Extent3D**](structExtent3D.md))
 * **minz** ([**Extent3D**](structExtent3D.md))
+* **m\_opened\_file** ([**FileOpenHandler**](classFileOpenHandler.md))
+* **m\_window** ([**FileOpenHandler**](classFileOpenHandler.md))
 * **m\_data\_size** ([**FlexGrid**](classFlexGrid.md))
 * **m\_data\_type** ([**FlexGrid**](classFlexGrid.md))
 * **m\_planes** ([**Frustum**](structFrustum.md))

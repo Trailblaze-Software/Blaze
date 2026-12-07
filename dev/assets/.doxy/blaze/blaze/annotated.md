@@ -36,6 +36,7 @@ Here are the classes, structs, unions and interfaces with brief descriptions:
 * **class** [**E2ETerrainTest**](classE2ETerrainTest.md)     
 * **struct** [**Extent2D**](structExtent2D.md)     
 * **struct** [**Extent3D**](structExtent3D.md)     
+* **class** [**FileOpenHandler**](classFileOpenHandler.md)     
 * **class** [**FlexGrid**](classFlexGrid.md)     
 * **struct** [**Frustum**](structFrustum.md)     
 * **class** [**GDALDataset\_w**](classGDALDataset__w.md)     

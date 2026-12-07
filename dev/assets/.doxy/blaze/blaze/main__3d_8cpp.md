@@ -11,8 +11,11 @@
 
 
 * `#include <QApplication>`
+* `#include <QEvent>`
+* `#include <QFileOpenEvent>`
 * `#include <QMainWindow>`
 * `#include <QMatrix4x4>`
+* `#include <QTimer>`
 * `#include <chrono>`
 * `#include <cstdio>`
 * `#include <cstdlib>`
@@ -54,6 +57,7 @@
 
 | Type | Name |
 | ---: | :--- |
+| class | [**FileOpenHandler**](classFileOpenHandler.md) <br> |
 | struct | [**LaunchOptions**](structLaunchOptions.md) <br> |
 
 

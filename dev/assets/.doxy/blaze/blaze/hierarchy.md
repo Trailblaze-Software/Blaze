@@ -139,6 +139,7 @@ This inheritance list is sorted roughly, but not completely, alphabetically:
             * **class** [**LASLayer**](classLASLayer.md) 
         * **class** [**SlopeLayer**](classSlopeLayer.md) 
         * **class** [**TexturedDemLayer**](classTexturedDemLayer.md) 
+    * **class** [**FileOpenHandler**](classFileOpenHandler.md) 
     * **class** [**Layer**](classLayer.md)     
         * **class** [**ContourLayer**](classContourLayer.md) 
         * **class** [**DemLayer**](classDemLayer.md) 

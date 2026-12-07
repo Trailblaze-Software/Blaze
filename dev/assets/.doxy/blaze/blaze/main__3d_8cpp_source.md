@@ -9,8 +9,11 @@
 
 ```C++
 #include <QApplication>
+#include <QEvent>
+#include <QFileOpenEvent>
 #include <QMainWindow>
 #include <QMatrix4x4>
+#include <QTimer>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -307,6 +310,33 @@ static int probe_las_file(const fs::path& filename) {
 }
 #endif
 
+// macOS hands files opened with Blaze3D from Finder (double-click, "Open With")
+// to the app as QFileOpenEvent, not on the command line. Open each as a layer.
+class FileOpenHandler : public QObject {
+ public:
+  explicit FileOpenHandler(Main3DWindow& window) : m_window(window) {}
+
+  bool opened_file() const { return m_opened_file; }
+
+ protected:
+  bool eventFilter(QObject* watched, QEvent* event) override {
+    if (event->type() == QEvent::FileOpen) {
+      const std::string file = static_cast<QFileOpenEvent*>(event)->file().toStdString();
+      if (!file.empty()) {
+        m_opened_file = true;
+        m_window.add_layer(std::make_unique<LASLayer>(file, m_window.add_progress_tracker(),
+                                                      m_window.scene_reference_crs()));
+        return true;
+      }
+    }
+    return QObject::eventFilter(watched, event);
+  }
+
+ private:
+  Main3DWindow& m_window;
+  bool m_opened_file = false;
+};
+
 int main(int argc, char* argv[]) {
   blaze::enable_discrete_gpu_offload();
   configure_bundled_proj_data();
@@ -349,13 +379,27 @@ int main(int argc, char* argv[]) {
 
   window.show();
 
+  FileOpenHandler file_open_handler(window);
+  a.installEventFilter(&file_open_handler);
+
   if (opts.las_path) {
     window.add_layer(std::make_unique<LASLayer>(*opts.las_path, window.add_progress_tracker(),
                                                 window.scene_reference_crs()));
   } else if (!opts.import_path) {
-    window.add_layer(std::make_unique<LASLayer>(AssetRetriever::get_asset("sample.laz"),
-                                                window.add_progress_tracker(),
-                                                window.scene_reference_crs()));
+    auto load_sample = [&window] {
+      window.add_layer(std::make_unique<LASLayer>(AssetRetriever::get_asset("sample.laz"),
+                                                  window.add_progress_tracker(),
+                                                  window.scene_reference_crs()));
+    };
+#ifdef Q_OS_MACOS
+    // A file opened from Finder only arrives once the event loop starts, so
+    // show the sample only if no file was opened that way.
+    QTimer::singleShot(0, &window, [&file_open_handler, load_sample] {
+      if (!file_open_handler.opened_file()) load_sample();
+    });
+#else
+    load_sample();
+#endif
   }
 
   if (opts.import_path) {

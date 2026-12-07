@@ -537,6 +537,13 @@
     <member refid="classdetail_1_1ExtentSpatialIndex_1a0bfd4fdbcc65073ae09ed9fc195bc975" kind="function"><name>insert</name></member>
     <member refid="classdetail_1_1ExtentSpatialIndex_1ab79541f1ae608da5adacb5313c9d7e7f" kind="function"><name>query</name></member>
   </compound>
+  <compound refid="classFileOpenHandler" kind="class"><name>FileOpenHandler</name>
+    <member refid="classFileOpenHandler_1a7a72081c544cb42215478b55526eb1a0" kind="variable"><name>m_window</name></member>
+    <member refid="classFileOpenHandler_1a537d2916f97d03d6f681d0855a505844" kind="variable"><name>m_opened_file</name></member>
+    <member refid="classFileOpenHandler_1ad9e4848669c8f7a6a6604736fa8a7052" kind="function"><name>FileOpenHandler</name></member>
+    <member refid="classFileOpenHandler_1af4922beb46db3b5f9e83f27c71c331ba" kind="function"><name>opened_file</name></member>
+    <member refid="classFileOpenHandler_1ae4c822427f6403025bf8670942656ffa" kind="function"><name>eventFilter</name></member>
+  </compound>
   <compound refid="classFlexGrid" kind="class"><name>FlexGrid</name>
     <member refid="classFlexGrid_1ad73b167cbb73bc56fb75a14c101e9dfd" kind="variable"><name>m_data_size</name></member>
     <member refid="classFlexGrid_1aa40e832aae354bf1b7d7330dbfa7f254" kind="variable"><name>m_data_type</name></member>

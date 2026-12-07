@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="classFileOpenHandler" kind="class" language="C++" prot="public">
+    <compoundname>FileOpenHandler</compoundname>
+    <basecompoundref prot="public" virt="non-virtual">QObject</basecompoundref>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="classFileOpenHandler_1a7a72081c544cb42215478b55526eb1a0" prot="private" static="no" mutable="no">
+        <type><ref refid="classMain3DWindow" kindref="compound">Main3DWindow</ref> &amp;</type>
+        <definition>Main3DWindow&amp; FileOpenHandler::m_window</definition>
+        <argsstring></argsstring>
+        <name>m_window</name>
+        <qualifiedname>FileOpenHandler::m_window</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="326" column="16" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="326" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="classFileOpenHandler_1a537d2916f97d03d6f681d0855a505844" prot="private" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool FileOpenHandler::m_opened_file</definition>
+        <argsstring></argsstring>
+        <name>m_opened_file</name>
+        <qualifiedname>FileOpenHandler::m_opened_file</qualifiedname>
+        <initializer>= false</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="327" column="8" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="327" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classFileOpenHandler_1ad9e4848669c8f7a6a6604736fa8a7052" prot="public" static="no" const="no" explicit="yes" inline="yes" virt="non-virtual">
+        <type></type>
+        <definition>FileOpenHandler::FileOpenHandler</definition>
+        <argsstring>(Main3DWindow &amp;window)</argsstring>
+        <name>FileOpenHandler</name>
+        <qualifiedname>FileOpenHandler::FileOpenHandler</qualifiedname>
+        <param>
+          <type><ref refid="classMain3DWindow" kindref="compound">Main3DWindow</ref> &amp;</type>
+          <declname>window</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="307" column="12" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="307" bodyend="307"/>
+      </memberdef>
+      <memberdef kind="function" id="classFileOpenHandler_1af4922beb46db3b5f9e83f27c71c331ba" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool FileOpenHandler::opened_file</definition>
+        <argsstring>() const</argsstring>
+        <name>opened_file</name>
+        <qualifiedname>FileOpenHandler::opened_file</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="309" column="8" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="309" bodyend="309"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="protected-func">
+      <memberdef kind="function" id="classFileOpenHandler_1ae4c822427f6403025bf8670942656ffa" prot="protected" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool FileOpenHandler::eventFilter</definition>
+        <argsstring>(QObject *watched, QEvent *event) override</argsstring>
+        <name>eventFilter</name>
+        <qualifiedname>FileOpenHandler::eventFilter</qualifiedname>
+        <param>
+          <type>QObject *</type>
+          <declname>watched</declname>
+        </param>
+        <param>
+          <type>QEvent *</type>
+          <declname>event</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="312" column="8" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="312" bodyend="323"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>FileOpenHandler</label>
+        <link refid="classFileOpenHandler"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>QObject</label>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>FileOpenHandler</label>
+        <link refid="classFileOpenHandler"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>QObject</label>
+      </node>
+    </collaborationgraph>
+    <location file="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" line="305" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/gui/main_3d.cpp" bodystart="305" bodyend="328"/>
+    <listofallmembers>
+      <member refid="classFileOpenHandler_1ae4c822427f6403025bf8670942656ffa" prot="protected" virt="non-virtual"><scope>FileOpenHandler</scope><name>eventFilter</name></member>
+      <member refid="classFileOpenHandler_1ad9e4848669c8f7a6a6604736fa8a7052" prot="public" virt="non-virtual"><scope>FileOpenHandler</scope><name>FileOpenHandler</name></member>
+      <member refid="classFileOpenHandler_1a537d2916f97d03d6f681d0855a505844" prot="private" virt="non-virtual"><scope>FileOpenHandler</scope><name>m_opened_file</name></member>
+      <member refid="classFileOpenHandler_1a7a72081c544cb42215478b55526eb1a0" prot="private" virt="non-virtual"><scope>FileOpenHandler</scope><name>m_window</name></member>
+      <member refid="classFileOpenHandler_1af4922beb46db3b5f9e83f27c71c331ba" prot="public" virt="non-virtual"><scope>FileOpenHandler</scope><name>opened_file</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
