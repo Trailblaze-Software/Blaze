@@ -11,10 +11,12 @@
 .vscode
 .cache
 
-blaze
-Blaze
-Blaze3D
-blaze-cli
+# Build outputs at the repo root. Anchored with "/" so folders named "blaze"
+# elsewhere (e.g. qgis_plugin/blaze_loader/styles/blaze/) are not ignored.
+/blaze
+/Blaze
+/Blaze3D
+/blaze-cli
 compile_commands.json
 
 build
