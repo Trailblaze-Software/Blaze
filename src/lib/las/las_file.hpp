@@ -6,7 +6,6 @@
 #include <iostream>
 #include <limits>
 #include <mutex>
-#include <set>
 
 #include "ogr_spatialref.h"
 #include "spatial_index.hpp"
@@ -214,7 +213,7 @@ inline Extent3D as_extent3d(const laspp::Bound3D& b) {
 // to GeoKeys when the WKT is missing or cannot be parsed (some writers omit the
 // trailing null byte in the WKT VLR, which truncates the string by one character).
 // If the file has neither and `path` is an ELVIS tile name, the CRS is inferred
-// from the name (see elvis_filename_epsg).
+// from the name (see elvis_filename_epsg); override_crs takes precedence.
 inline std::string reader_embedded_wkt(const laspp::LASReader& reader,
                                        const std::optional<fs::path>& path = std::nullopt) {
   if (reader.wkt().has_value() && wkt_parses(reader.wkt().value())) {
@@ -228,23 +227,7 @@ inline std::string reader_embedded_wkt(const laspp::LASReader& reader,
   }
   if (!path) return {};
   const std::optional<int> epsg = elvis_filename_epsg(*path, as_extent2d(reader.header().bounds()));
-  OGRSpatialReference srs;
-  if (!epsg || srs.importFromEPSG(*epsg) != OGRERR_NONE) return {};
-  {
-    static std::mutex mutex;
-    static std::set<fs::path> reported;
-    std::lock_guard lock(mutex);
-    if (reported.insert(*path).second) {
-      std::cerr << "Info: " << path->filename().string()
-                << " has no embedded CRS; using EPSG:" << *epsg << " (" << srs.GetName()
-                << ") from its file name. Set 'override_crs' if this is wrong." << std::endl;
-    }
-  }
-  char* wkt = nullptr;
-  srs.exportToWkt(&wkt);
-  std::string result = wkt ? wkt : "";
-  CPLFree(wkt);
-  return result;
+  return epsg ? try_user_crs_to_wkt(std::to_string(*epsg)).wkt : std::string{};
 }
 
 // Returns the normalized horizontal WKT for a reader, honouring override_crs
