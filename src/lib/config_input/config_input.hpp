@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "isom/colors.hpp"
+#include "isom/map_spec.hpp"
 #include "utilities/filesystem.hpp"
 #include "utilities/resources.hpp"
 
@@ -150,6 +151,8 @@ struct VegeConfig {
 struct RenderConfig {
   double scale = 10000.0;
   double dpi = 600.0;
+  // Specification of the exported OpenOrienteering Mapper map (map.omap).
+  MapSpec map_spec = MapSpec::ISOM;
 };
 
 struct WaterConfig {

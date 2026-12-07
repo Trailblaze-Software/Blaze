@@ -8,6 +8,7 @@
 #include "grid/grid_ops.hpp"
 #include "grid/img_grid.hpp"
 #include "io/gpkg.hpp"
+#include "io/omap.hpp"
 #include "isom/colors.hpp"
 #include "las/binned_points.hpp"
 #include "las/las_file.hpp"
@@ -620,8 +621,14 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
   }
   {
     ProgressTracker vector_render =
-        progress_tracker.subtracker(0.9425, 1.0, "render vector final image");
+        progress_tracker.subtracker(0.9425, 0.99, "render vector final image");
     render_final_maps(draw_vector_vege, output_dir / "final_img_vector.tif",
                       output_dir / "final_img_vector_extra_contours.tif", vector_render);
   }
+
+  omap::write_omap(
+      {output_dir / "trimmed_contours.gpkg", output_dir / "streams.gpkg",
+       output_dir / "vegetation.gpkg"},
+      output_dir / "map.omap", omap::symbol_set_for(config.render.map_spec, config.render.scale),
+      config.render.map_spec, SUBTRACKER(0.99, 1.0), omap::default_templates(output_dir));
 }

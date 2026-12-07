@@ -31,6 +31,7 @@ linux-build
 *.tif
 *.aux.xml
 *.omap*
+!assets/omapper/*.omap
 *.xmap*
 *.dxf
 *.crt
@@ -55,3 +56,7 @@ doxygen_out/
 
 .claude/
 .cursor/
+
+# OpenOrienteering Mapper symbol set builder downloads
+scripts/omapper/.cache/
+__pycache__/

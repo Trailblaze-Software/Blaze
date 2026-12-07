@@ -236,6 +236,30 @@
            </item>
           </widget>
          </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="map_spec_label">
+           <property name="text">
+            <string>Map specification:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QComboBox" name="map_spec_combo">
+           <property name="toolTip">
+            <string>Symbol set of the exported OpenOrienteering Mapper map (map.omap)</string>
+           </property>
+           <item>
+            <property name="text">
+             <string>ISOM 2017-2 (forest)</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>ISSprOM 2019-2 (sprint)</string>
+            </property>
+           </item>
+          </widget>
+         </item>
         </layout>
        </item>
        <item>

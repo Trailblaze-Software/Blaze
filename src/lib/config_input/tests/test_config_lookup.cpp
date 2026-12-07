@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <fstream>
+#include <iterator>
+
 #include "config_input/config_input.hpp"
 #include "testing/output_dir.hpp"
 
@@ -227,4 +230,26 @@ TEST(ConfigJson, GroundAndWaterOverlayRoundTrip) {
   EXPECT_FALSE(loaded.ground.use_only_ground_class);
   EXPECT_DOUBLE_EQ(loaded.ground.outlier_threshold_m, 1.25);
   EXPECT_EQ(to_rgb(loaded.water.classified_overlay_color).getBlue(), 255);
+}
+
+// =============================================================================
+// RenderConfig map_spec (OpenOrienteering Mapper export)
+// =============================================================================
+
+TEST(RenderConfig, MapSpecDefaultsToIsom) {
+  EXPECT_EQ(Config::Default().render.map_spec, MapSpec::ISOM);
+  EXPECT_EQ(RenderConfig{}.map_spec, MapSpec::ISOM);
+}
+
+TEST(RenderConfig, MapSpecRoundTrips) {
+  const fs::path file = blaze::test::unique_test_output_path("map_spec_config", ".json");
+  Config config = Config::Default();
+  config.render.map_spec = MapSpec::ISSprOM;
+  config.write_to_file(file);
+  EXPECT_EQ(Config::FromFile(file).render.map_spec, MapSpec::ISSprOM);
+
+  // The value is written as a readable string.
+  std::ifstream in(file);
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  EXPECT_NE(text.find("\"map_spec\": \"issprom\""), std::string::npos);
 }

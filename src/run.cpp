@@ -12,6 +12,7 @@
 #include "crt/crt.hpp"
 #include "grid/grid.hpp"
 #include "io/gpkg.hpp"
+#include "io/omap.hpp"
 #include "las/las_file.hpp"
 #include "las/tile_mode.hpp"
 #include "methods/water/water.hpp"
@@ -330,14 +331,18 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
             ProgressTracker map_tracker = SUBTRACKER(0.65, 1.0, gpkg_tracker);
             if (projection.has_value()) {
               combine_gpkgs(map_sources, combined_dir / "map.gpkg", projection.value(),
-                            SUBTRACKER(0.0, 0.99, map_tracker));
+                            SUBTRACKER(0.0, 0.95, map_tracker));
             } else {
               combine_gpkgs(map_sources, combined_dir / "map.gpkg", "",
-                            SUBTRACKER(0.0, 0.99, map_tracker));
+                            SUBTRACKER(0.0, 0.95, map_tracker));
             }
             if (fs::exists(combined_dir / "map.gpkg")) {
-              write_to_crt(combined_dir / "map.crt", SUBTRACKER(0.99, 1.0, map_tracker));
+              write_to_crt(combined_dir / "map.crt", SUBTRACKER(0.95, 0.96, map_tracker));
             }
+            omap::write_omap(map_sources, combined_dir / "map.omap",
+                             omap::symbol_set_for(config.render.map_spec, config.render.scale),
+                             config.render.map_spec, SUBTRACKER(0.96, 1.0, map_tracker),
+                             omap::default_templates(combined_dir));
           }
         }
 

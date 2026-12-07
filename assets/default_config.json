@@ -116,7 +116,10 @@
   },
   "render": {
     "scale": 15000,
-    "dpi": 600
+    "dpi": 600,
+    // Symbol set of the exported OpenOrienteering Mapper map (map.omap):
+    // "isom" (ISOM 2017-2, forest) or "issprom" (ISSprOM 2019-2, sprint).
+    "map_spec": "isom"
   },
   "colors": {
     "primitive": {
