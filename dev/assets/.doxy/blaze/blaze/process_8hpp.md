@@ -10,6 +10,7 @@
 
 
 
+* `#include <stdexcept>`
 * `#include "config_input/config_input.hpp"`
 * `#include "las/las_file.hpp"`
 
@@ -27,6 +28,11 @@
 
 
 
+## Classes
+
+| Type | Name |
+| ---: | :--- |
+| struct | [**NoGroundPointsError**](structNoGroundPointsError.md) <br> |
 
 
 

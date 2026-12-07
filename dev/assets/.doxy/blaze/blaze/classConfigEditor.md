@@ -63,6 +63,7 @@ Inherits the following classes: QWidget
 | slot void | [**reset\_to\_defaults**](classConfigEditor.md#slot-reset_to_defaults)  <br> |
 | slot void | [**save\_config\_file**](classConfigEditor.md#slot-save_config_file)  <br> |
 | slot void | [**set\_las\_files**](classConfigEditor.md#slot-set_las_files) (const std::vector&lt; fs::path &gt; & files) <br> |
+| slot void | [**set\_use\_only\_ground\_class**](classConfigEditor.md#slot-set_use_only_ground_class) (bool value) <br> |
 | slot void | [**update\_color\_from\_ui**](classConfigEditor.md#slot-update_color_from_ui)  <br> |
 | slot void | [**update\_contour\_from\_ui**](classConfigEditor.md#slot-update_contour_from_ui)  <br> |
 | slot void | [**update\_general\_from\_ui**](classConfigEditor.md#slot-update_general_from_ui)  <br> |
@@ -422,6 +423,19 @@ void ConfigEditor::save_config_file;
 
 ```C++
 void ConfigEditor::set_las_files;
+```
+
+
+
+
+<hr>
+
+
+
+### slot set\_use\_only\_ground\_class 
+
+```C++
+void ConfigEditor::set_use_only_ground_class;
 ```
 
 

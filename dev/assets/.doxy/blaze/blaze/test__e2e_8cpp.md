@@ -86,6 +86,8 @@
 |   | [**INSTANTIATE\_TEST\_SUITE\_P**](#function-instantiate_test_suite_p) (E2E\_New, [**E2ETerrainTest**](classE2ETerrainTest.md), ::testing::Values([**TerrainTestParams**](structTerrainTestParams.md){"FlatTerrainGroundOnly",[](double, double) { return 102.5;}, false, false}, [**TerrainTestParams**](structTerrainTestParams.md){"FlatTerrainWithVegetation",[](double, double) { return 102.5;}, true, false}, [**TerrainTestParams**](structTerrainTestParams.md){"SlopedTerrainGroundOnly",[](double x, double) { return 100.0+x \*0.2;}, false, true}, [**TerrainTestParams**](structTerrainTestParams.md){"SlopedTerrainWithVegetation",[](double x, double) { return 100.0+x \*0.2;}, true, true}, [**TerrainTestParams**](structTerrainTestParams.md){"HillTerrainGroundOnly",[](double x, double y) { double dist=std::sqrt(std::pow(x - 50, 2)+std::pow(y - 50, 2));return 99.0+std::max(0.0, 20.0 - dist \*0.5);}, false, true}, [**TerrainTestParams**](structTerrainTestParams.md){"HillTerrainWithVegetation",[](double x, double y) { double dist=std::sqrt(std::pow(x - 50, 2)+std::pow(y - 50, 2));return 99.0+std::max(0.0, 20.0 - dist \*0.5);}, true, true})) <br> |
 |   | [**TEST**](#function-test) (E2E, ProcessSyntheticData) <br> |
 |   | [**TEST**](#function-test) (E2E, ProcessEmptyData) <br> |
+|   | [**TEST**](#function-test) (E2E, ProcessUnclassifiedData) <br> |
+|   | [**TEST**](#function-test) (E2E, ProcessClassifiedTileWithoutGround) <br> |
 |   | [**TEST**](#function-test) (E2E, ProcessDifferentResolutions) <br> |
 |   | [**TEST**](#function-test) (E2E, VerifyOutputStructure) <br> |
 |   | [**TEST**](#function-test) (E2E, GroundEstimationSlopes) <br> |
@@ -177,6 +179,38 @@ TEST (
 TEST (
     E2E,
     ProcessEmptyData
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    E2E,
+    ProcessUnclassifiedData
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    E2E,
+    ProcessClassifiedTileWithoutGround
 ) 
 ```
 

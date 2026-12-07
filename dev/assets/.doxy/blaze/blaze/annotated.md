@@ -67,6 +67,7 @@ Here are the classes, structs, unions and interfaces with brief descriptions:
 * **class** [**MainWindow**](classMainWindow.md)     
 * **class** [**MeshLayerRenderer**](classMeshLayerRenderer.md)     
 * **class** [**MultiBand**](classMultiBand.md)     
+* **struct** [**NoGroundPointsError**](structNoGroundPointsError.md) 
 * **class** [**OctreeLASLayerRenderer**](classOctreeLASLayerRenderer.md)     
     * **struct** [**NodeStreamState**](structOctreeLASLayerRenderer_1_1NodeStreamState.md)     
 * **struct** [**OctreePoint**](structOctreePoint.md)     

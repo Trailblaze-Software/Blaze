@@ -16,6 +16,7 @@
 * `#include <cstdlib>`
 * `#include "config_input/config_input.hpp"`
 * `#include "error_dialog.hpp"`
+* `#include "process.hpp"`
 * `#include "progress_box.hpp"`
 * `#include "run.hpp"`
 * `#include "ui_main_window.h"`

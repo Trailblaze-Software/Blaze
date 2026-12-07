@@ -299,6 +299,7 @@
     <member refid="classConfigEditor_1a78d2b762fd95574fb3c85839f7047ec6" kind="slot"><name>remove_las_file</name></member>
     <member refid="classConfigEditor_1a99f69fad5f708f9fe6b4b5783e589f8c" kind="slot"><name>add_las_folder</name></member>
     <member refid="classConfigEditor_1a503eb8dae11101e6a6590783e91cce74" kind="slot"><name>set_las_files</name></member>
+    <member refid="classConfigEditor_1a4aa69d014b12e30034a71cf21a16bb5b" kind="slot"><name>set_use_only_ground_class</name></member>
     <member refid="classConfigEditor_1ac7c6cfd68f1395216f2f5c02f9469930" kind="slot"><name>add_contour</name></member>
     <member refid="classConfigEditor_1a6553aee12dd014276643267d83c479ec" kind="slot"><name>remove_contour</name></member>
     <member refid="classConfigEditor_1aaaf8027b19430723cac9b4716b9fc5c8" kind="slot"><name>handle_contour_selected</name></member>
@@ -1164,6 +1165,8 @@
     <member refid="structOctreeLASLayerRenderer_1_1NodeStreamState_1a2000f4cbaca8613028d6fc0ca3d24da3" kind="variable"><name>point_count</name></member>
     <member refid="structOctreeLASLayerRenderer_1_1NodeStreamState_1add652e552d0f9271d3385947d1d042c0" kind="variable"><name>streamed_count</name></member>
     <member refid="structOctreeLASLayerRenderer_1_1NodeStreamState_1a80ecf20df3786cb74e473cdbccc2195b" kind="variable"><name>locked_chunk_size</name></member>
+  </compound>
+  <compound refid="structNoGroundPointsError" kind="struct"><name>NoGroundPointsError</name>
   </compound>
   <compound refid="classOctreeLASLayerRenderer" kind="class"><name>OctreeLASLayerRenderer</name>
     <member refid="classOctreeLASLayerRenderer_1a8d741c0af92c8a56678684468d2d0147" kind="variable"><name>m_layer</name></member>
@@ -2718,6 +2721,8 @@
     <member refid="test__e2e_8cpp_1a5fe579aab7f58f5f3fafb1d7145b4a24" kind="function"><name>create_synthetic_las_data</name></member>
     <member refid="test__e2e_8cpp_1a14d8c09d902f0fdb73df42616e99c684" kind="function"><name>TEST</name></member>
     <member refid="test__e2e_8cpp_1a659d4909714122d3ded5cfb4ce677ce8" kind="function"><name>TEST</name></member>
+    <member refid="test__e2e_8cpp_1a8aedb32f37a753d0b907d4bbb787c64e" kind="function"><name>TEST</name></member>
+    <member refid="test__e2e_8cpp_1a06b86a811bcab5d28b5274d260c01c5b" kind="function"><name>TEST</name></member>
     <member refid="test__e2e_8cpp_1a6af42860a11f64939d9d6b81161b3d74" kind="function"><name>TEST</name></member>
     <member refid="test__e2e_8cpp_1a7fefdfaf42c908ecad61a93df6563b13" kind="function"><name>TEST</name></member>
     <member refid="test__e2e_8cpp_1a83f7200c32bbf6b04d6161c42650d7f9" kind="function"><name>verify_vegetation_tif</name></member>

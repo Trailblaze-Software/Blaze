@@ -2151,6 +2151,11 @@
 <codeline lineno="1414"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>update_color_from_ui<sp/>called<sp/>by<sp/>value<sp/>changes</highlight><highlight class="normal"></highlight></codeline>
 <codeline lineno="1415"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
 <codeline lineno="1416"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="1417"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1418"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>ConfigEditor::set_use_only_ground_class(</highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>value)<sp/>{</highlight></codeline>
+<codeline lineno="1419"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Updates<sp/>m_config<sp/>via<sp/>the<sp/>checkbox&apos;s<sp/>update_general_from_ui<sp/>connection.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="1420"><highlight class="normal"><sp/><sp/>ui-&gt;ground_use_only_ground_class-&gt;setChecked(value);</highlight></codeline>
+<codeline lineno="1421"><highlight class="normal">}</highlight></codeline>
     </programlisting>
     <location file="/home/runner/work/Blaze/Blaze/src/gui/config_editor.cpp"/>
   </compounddef>

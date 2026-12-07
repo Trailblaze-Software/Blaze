@@ -203,6 +203,8 @@ This inheritance list is sorted roughly, but not completely, alphabetically:
     * **class** [**ProgressTrackerBar**](classProgressTrackerBar.md) 
 * **class** **QException**    
     * **class** [**TaskException**](classTaskException.md) 
+* **class** **std::runtime_error**    
+    * **struct** [**NoGroundPointsError**](structNoGroundPointsError.md) 
 * **class** **std::false_type**    
     * **struct** [**is\_specialization**](structis__specialization.md) 
     * **struct** [**is\_specialization&lt; Ref&lt; Args... &gt;, Ref &gt;**](structis__specialization_3_01Ref_3_01Args_8_8_8_01_4_00_01Ref_01_4.md) 
