@@ -125,6 +125,7 @@ Here are the classes, structs, unions and interfaces with brief descriptions:
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/grid/img\_grid.hpp}**](namespace_0d311101373006274315050325226025021346204024315024.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/grid/tests/test\_img\_grid.cpp}**](namespace_0d207364366366003011177066340311345170046256035374.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/io/tests/test\_proj\_data.cpp}**](namespace_0d252047343157142270273066210127157342126340263037.md) 
+* **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/las/tests/test\_elvis\_filename.cpp}**](namespace_0d207260120014133270312125244363334246334253377244.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/utilities/progress\_tracker.cpp}**](namespace_0d052133325231170071162211066173035220120311144366.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/utilities/tests/test\_progress\_tracker.cpp}**](namespace_0d024035270216116170076027020305047213030254020323.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/vegetation/tests/test\_vector\_vege\_render.cpp}**](namespace_0d117110343246201216143151217201026224005112271354.md) 

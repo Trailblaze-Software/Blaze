@@ -180,6 +180,12 @@ inline std::vector<LASFileExtent> load_input_extents(const std::vector<fs::path>
       LASFile las_native(f, SUBTRACKER(0.0, 0.5, file_tracker), "");
       extent.native_wkt = las_native.projection().to_string();
       extent.horizontal_wkt = override_wkt.empty() ? extent.native_wkt : override_wkt;
+      if (override_wkt.empty() && !extent.native_wkt.empty() && las_native.filename_epsg()) {
+        progress_tracker.text_update(
+            f.filename().string() +
+            " has no embedded CRS; using EPSG:" + std::to_string(*las_native.filename_epsg()) +
+            " from its ELVIS file name. Set 'override_crs' if this is wrong.");
+      }
     }
 
     if (extent.native_wkt.empty() && override_wkt.empty())

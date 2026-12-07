@@ -34,6 +34,7 @@
 #include <string>
 #include <vector>
 
+#include "elvis_filename.hpp"
 #include "grid/grid.hpp"
 #include "io/crs.hpp"
 #include "las_point.hpp"
@@ -221,7 +222,10 @@ inline Extent3D as_extent3d(const laspp::Bound3D& b) {
 // Returns embedded CRS WKT from a reader, preferring the WKT VLR but falling back
 // to GeoKeys when the WKT is missing or cannot be parsed (some writers omit the
 // trailing null byte in the WKT VLR, which truncates the string by one character).
-inline std::string reader_embedded_wkt(const laspp::LASReader& reader) {
+// If the file has neither and `path` is an ELVIS tile name, the CRS is inferred
+// from the name (see elvis_filename_epsg); override_crs takes precedence.
+inline std::string reader_embedded_wkt(const laspp::LASReader& reader,
+                                       const std::optional<fs::path>& path = std::nullopt) {
   if (reader.wkt().has_value() && wkt_parses(reader.wkt().value())) {
     return reader.wkt().value();
   }
@@ -231,7 +235,9 @@ inline std::string reader_embedded_wkt(const laspp::LASReader& reader) {
     } catch (const std::exception&) {
     }
   }
-  return {};
+  if (!path) return {};
+  const std::optional<int> epsg = elvis_filename_epsg(*path, as_extent2d(reader.header().bounds()));
+  return epsg ? try_user_crs_to_wkt(std::to_string(*epsg)).wkt : std::string{};
 }
 
 // Returns the normalized horizontal WKT for a reader, honouring override_crs
@@ -239,13 +245,14 @@ inline std::string reader_embedded_wkt(const laspp::LASReader& reader) {
 // the file's embedded WKT/GeoKeys, then to an empty string if nothing is
 // available. Never throws.
 inline std::string reader_horizontal_wkt(const laspp::LASReader& reader,
-                                         const std::string& override_crs = "") {
+                                         const std::string& override_crs = "",
+                                         const std::optional<fs::path>& path = std::nullopt) {
   // Use the non-throwing variant so an invalid override_crs degrades to
   // "fall back to the file's embedded CRS" rather than propagating an
   // exception out of a function documented as never throwing.
   const UserCrsParseResult override_parsed = try_user_crs_to_wkt(override_crs);
   if (override_parsed.ok && !override_parsed.wkt.empty()) return override_parsed.wkt;
-  const std::string embedded = reader_embedded_wkt(reader);
+  const std::string embedded = reader_embedded_wkt(reader, path);
   if (!embedded.empty()) return normalize_crs_wkt(embedded);
   return {};
 }
@@ -255,6 +262,8 @@ inline std::string reader_horizontal_wkt(const laspp::LASReader& reader,
 class LASFile {
  protected:
   std::optional<fs::path> m_filename;
+  // Set when the file has no CRS and one was inferred from its ELVIS file name.
+  std::optional<int> m_filename_epsg;
   Extent3D m_bounds;
   Extent3D m_original_bounds;
   GeoProjection m_projection;
@@ -290,7 +299,12 @@ class LASFile {
     m_original_bounds = m_bounds;
 
     // Keep the raw embedded WKT for compound-CRS preservation (vertical datum).
+    // A file with no CRS at all may get one from its ELVIS file name.
     std::string raw_embedded_wkt = reader_embedded_wkt(reader);
+    if (raw_embedded_wkt.empty() && m_filename) {
+      m_filename_epsg = elvis_filename_epsg(*m_filename, as_extent2d(bounds));
+      raw_embedded_wkt = reader_embedded_wkt(reader, m_filename);
+    }
     const std::string embedded_wkt =
         raw_embedded_wkt.empty() ? std::string{} : normalize_crs_wkt(raw_embedded_wkt);
 
@@ -378,6 +392,7 @@ class LASFile {
   double width() const { return m_bounds.maxx - m_bounds.minx; }
   double height() const { return m_bounds.maxy - m_bounds.miny; }
   const GeoProjection& projection() const { return m_projection; }
+  std::optional<int> filename_epsg() const { return m_filename_epsg; }
   std::size_t header_point_count() const { return m_header_point_count; }
 
   Extent2D export_bounds() const {
@@ -831,6 +846,7 @@ class AsyncLASData : public LASData {
         std::thread([this, filename, &metadata_promise, progress_tracker, callbacks]() mutable {
 #ifndef USE_PDAL
           laspp::LASReader reader(filename);
+          this->m_filename = filename;
           this->from_las_reader(reader);
           metadata_promise.set_value();
           std::lock_guard<std::mutex> lock(m_mutex);

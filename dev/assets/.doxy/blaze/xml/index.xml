@@ -888,6 +888,7 @@
   </compound>
   <compound refid="classLASFile" kind="class"><name>LASFile</name>
     <member refid="classLASFile_1a2586dbdf7c10c2630f102614d67866ec" kind="variable"><name>m_filename</name></member>
+    <member refid="classLASFile_1a2191df557c714a57c877d1048156a5b8" kind="variable"><name>m_filename_epsg</name></member>
     <member refid="classLASFile_1ad8d405f1645125ef8de8c663d53a0126" kind="variable"><name>m_bounds</name></member>
     <member refid="classLASFile_1a54b87f3e0c5b9d5ab8160ef9464ae3b9" kind="variable"><name>m_original_bounds</name></member>
     <member refid="classLASFile_1a403817f7222cb5d9f6b1de03957bf299" kind="variable"><name>m_projection</name></member>
@@ -900,6 +901,7 @@
     <member refid="classLASFile_1a5b755082279eaa000deb7f9980f10512" kind="function"><name>width</name></member>
     <member refid="classLASFile_1ab3ec9489b3a8d302417c45d0a16b3556" kind="function"><name>height</name></member>
     <member refid="classLASFile_1a74988d01c9604f26f0662db81e67fe4d" kind="function"><name>projection</name></member>
+    <member refid="classLASFile_1ad3151e71a891b3f4b3ef23c112a2dbf9" kind="function"><name>filename_epsg</name></member>
     <member refid="classLASFile_1a3725373ab99205f69fc491d5891c941a" kind="function"><name>header_point_count</name></member>
     <member refid="classLASFile_1a172765e45294b24a4250e3f252ef80d4" kind="function"><name>export_bounds</name></member>
     <member refid="classLASFile_1aae95e7f507c4193c4f1bed0d5ae4118b" kind="function"><name>bounds</name></member>
@@ -1633,6 +1635,8 @@
   </compound>
   <compound refid="namespace_0d147034211127102350375025147353041063237244130347" kind="namespace"><name>@147034211127102350375025147353041063237244130347</name>
   </compound>
+  <compound refid="namespace_0d207260120014133270312125244363334246334253377244" kind="namespace"><name>@207260120014133270312125244363334246334253377244</name>
+  </compound>
   <compound refid="namespace_0d207364366366003011177066340311345170046256035374" kind="namespace"><name>@207364366366003011177066340311345170046256035374</name>
   </compound>
   <compound refid="namespace_0d252047343157142270273066210127157342126340263037" kind="namespace"><name>@252047343157142270273066210127157342126340263037</name>
@@ -2326,6 +2330,9 @@
   <compound refid="crs__self__check_8hpp" kind="file"><name>crs_self_check.hpp</name>
     <member refid="crs__self__check_8hpp_1abce693233d7c7ab3c9d9c9f0d1ecb6a7" kind="function"><name>run_crs_self_check</name></member>
   </compound>
+  <compound refid="elvis__filename_8hpp" kind="file"><name>elvis_filename.hpp</name>
+    <member refid="elvis__filename_8hpp_1ac3cb384423589d29759b57a5ecffe5c6" kind="function"><name>elvis_filename_epsg</name></member>
+  </compound>
   <compound refid="las__file_8hpp" kind="file"><name>las_file.hpp</name>
     <member refid="las__file_8hpp_1a62ba43b838957db08d5ecb9b46b8ca90" kind="enum"><name>BorderType</name></member>
     <member refid="las__file_8hpp_1a62ba43b838957db08d5ecb9b46b8ca90a8d9c307cb7f3c4a32822a51922d1ceaa" kind="enumvalue"><name>N</name></member>
@@ -2349,8 +2356,8 @@
     <member refid="las__file_8hpp_1a55c2628eba127a1697df81b235cd83a4" kind="function"><name>convert_geo_keys_to_wkt</name></member>
     <member refid="las__file_8hpp_1acc9c02ee85d16f3b7e4ed9b0a722e011" kind="function"><name>as_extent2d</name></member>
     <member refid="las__file_8hpp_1a9d9230a261d0354a6c2c8ce495859e00" kind="function"><name>as_extent3d</name></member>
-    <member refid="las__file_8hpp_1abb45162178b50fec35cc43e6dacd1cb9" kind="function"><name>reader_embedded_wkt</name></member>
-    <member refid="las__file_8hpp_1a26227b3f699716802e90ab01daaf28ea" kind="function"><name>reader_horizontal_wkt</name></member>
+    <member refid="las__file_8hpp_1ae025b85af3abb5e9be6d6b1bcfe0b552" kind="function"><name>reader_embedded_wkt</name></member>
+    <member refid="las__file_8hpp_1ac1e7e2ebc869ff24e8a35bd85dff7331" kind="function"><name>reader_horizontal_wkt</name></member>
     <member refid="las__file_8hpp_1aa9d4ca3fd8e92f682ea1874956199478" kind="function"><name>extract_borders</name></member>
   </compound>
   <compound refid="las__point_8hpp" kind="file"><name>las_point.hpp</name>
@@ -2366,6 +2373,13 @@
     <member refid="las__point_8hpp_1a2a346cef56ee6b9e631704b04cd96438a3075f89b4ee90468355bd6a3ba2daa81" kind="enumvalue"><name>ModelKeyPoint</name></member>
     <member refid="las__point_8hpp_1a2a346cef56ee6b9e631704b04cd96438a27634ff8002b12e75d98e07ccd005d18" kind="enumvalue"><name>Water</name></member>
     <member refid="las__point_8hpp_1a0d8dc8d0c8e3b6aa898ca3b3c3622794" kind="function"><name>operator&lt;&lt;</name></member>
+  </compound>
+  <compound refid="test__elvis__filename_8cpp" kind="file"><name>test_elvis_filename.cpp</name>
+    <member refid="test__elvis__filename_8cpp_1a9299e2a4a09369d2ed545ec8b42bb35f" kind="function"><name>TEST</name></member>
+    <member refid="test__elvis__filename_8cpp_1a0219807088421809711eb0fbed7f812b" kind="function"><name>TEST</name></member>
+    <member refid="test__elvis__filename_8cpp_1a289bc7753a97f07a8cb04584ecc9679d" kind="function"><name>TEST</name></member>
+    <member refid="test__elvis__filename_8cpp_1a3c2df6c9ea715a2174e5b02483390329" kind="function"><name>TEST</name></member>
+    <member refid="test__elvis__filename_8cpp_1a3be69e9332f83c9fabd80da7e465c8d6" kind="function"><name>TEST</name></member>
   </compound>
   <compound refid="test__las__file_8cpp" kind="file"><name>test_las_file.cpp</name>
     <member refid="test__las__file_8cpp_1a660e518448d5e2c467523f44e1e30107" kind="function"><name>TEST</name></member>

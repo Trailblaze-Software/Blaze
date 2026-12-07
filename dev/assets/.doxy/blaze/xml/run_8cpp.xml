@@ -145,7 +145,7 @@
         <childnode refid="41" relation="include">
         </childnode>
       </node>
-      <node id="81">
+      <node id="83">
         <label>geometry/polygon_subtract.hpp</label>
         <link refid="polygon__subtract_8hpp_source"/>
         <childnode refid="56" relation="include">
@@ -156,7 +156,7 @@
         </childnode>
         <childnode refid="28" relation="include">
         </childnode>
-        <childnode refid="76" relation="include">
+        <childnode refid="78" relation="include">
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
@@ -245,7 +245,7 @@
         <childnode refid="37" relation="include">
         </childnode>
       </node>
-      <node id="70">
+      <node id="72">
         <label>io/crs.hpp</label>
         <link refid="crs_8hpp_source"/>
         <childnode refid="66" relation="include">
@@ -254,7 +254,7 @@
         </childnode>
         <childnode refid="6" relation="include">
         </childnode>
-        <childnode refid="71" relation="include">
+        <childnode refid="73" relation="include">
         </childnode>
         <childnode refid="10" relation="include">
         </childnode>
@@ -266,7 +266,7 @@
         </childnode>
         <childnode refid="24" relation="include">
         </childnode>
-        <childnode refid="72" relation="include">
+        <childnode refid="74" relation="include">
         </childnode>
         <childnode refid="41" relation="include">
         </childnode>
@@ -315,7 +315,7 @@
         <childnode refid="48" relation="include">
         </childnode>
       </node>
-      <node id="72">
+      <node id="74">
         <label>io/proj_data.hpp</label>
         <link refid="proj__data_8hpp_source"/>
         <childnode refid="11" relation="include">
@@ -337,6 +337,20 @@
         <childnode refid="15" relation="include">
         </childnode>
         <childnode refid="16" relation="include">
+        </childnode>
+      </node>
+      <node id="70">
+        <label>elvis_filename.hpp</label>
+        <link refid="elvis__filename_8hpp_source"/>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="71" relation="include">
+        </childnode>
+        <childnode refid="22" relation="include">
+        </childnode>
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
         </childnode>
       </node>
       <node id="63">
@@ -366,11 +380,13 @@
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="24" relation="include">
-        </childnode>
         <childnode refid="70" relation="include">
         </childnode>
-        <childnode refid="73" relation="include">
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="72" relation="include">
+        </childnode>
+        <childnode refid="75" relation="include">
         </childnode>
         <childnode refid="4" relation="include">
         </childnode>
@@ -378,12 +394,12 @@
         </childnode>
         <childnode refid="17" relation="include">
         </childnode>
-        <childnode refid="74" relation="include">
+        <childnode refid="76" relation="include">
         </childnode>
         <childnode refid="42" relation="include">
         </childnode>
       </node>
-      <node id="73">
+      <node id="75">
         <label>las_point.hpp</label>
         <link refid="las__point_8hpp_source"/>
         <childnode refid="37" relation="include">
@@ -393,7 +409,7 @@
         <childnode refid="31" relation="include">
         </childnode>
       </node>
-      <node id="75">
+      <node id="77">
         <label>las/tile_mode.hpp</label>
         <link refid="tile__mode_8hpp_source"/>
         <childnode refid="66" relation="include">
@@ -408,13 +424,13 @@
         </childnode>
         <childnode refid="22" relation="include">
         </childnode>
-        <childnode refid="76" relation="include">
+        <childnode refid="78" relation="include">
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
         <childnode refid="31" relation="include">
         </childnode>
-        <childnode refid="70" relation="include">
+        <childnode refid="72" relation="include">
         </childnode>
         <childnode refid="63" relation="include">
         </childnode>
@@ -453,7 +469,7 @@
         <childnode refid="3" relation="include">
         </childnode>
       </node>
-      <node id="79">
+      <node id="81">
         <label>tif/tif.hpp</label>
         <link refid="tif_8hpp_source"/>
         <childnode refid="24" relation="include">
@@ -521,7 +537,7 @@
         <childnode refid="4" relation="include">
         </childnode>
       </node>
-      <node id="74">
+      <node id="76">
         <label>utilities/timer.hpp</label>
         <link refid="timer_8hpp_source"/>
         <childnode refid="49" relation="include">
@@ -563,7 +579,7 @@
         <childnode refid="44" relation="include">
         </childnode>
       </node>
-      <node id="80">
+      <node id="82">
         <label>vegetation/vegetation_polygon.hpp</label>
         <link refid="vegetation__polygon_8hpp_source"/>
         <childnode refid="56" relation="include">
@@ -594,7 +610,7 @@
         </childnode>
         <childnode refid="51" relation="include">
         </childnode>
-        <childnode refid="81" relation="include">
+        <childnode refid="83" relation="include">
         </childnode>
         <childnode refid="24" relation="include">
         </childnode>
@@ -611,7 +627,7 @@
         <childnode refid="48" relation="include">
         </childnode>
       </node>
-      <node id="77">
+      <node id="79">
         <label>methods/water/water.hpp</label>
         <link refid="water_8hpp_source"/>
         <childnode refid="26" relation="include">
@@ -625,7 +641,7 @@
         <childnode refid="48" relation="include">
         </childnode>
       </node>
-      <node id="78">
+      <node id="80">
         <label>process.hpp</label>
         <link refid="process_8hpp_source"/>
         <childnode refid="9" relation="include">
@@ -660,15 +676,15 @@
         </childnode>
         <childnode refid="63" relation="include">
         </childnode>
-        <childnode refid="75" relation="include">
-        </childnode>
         <childnode refid="77" relation="include">
+        </childnode>
+        <childnode refid="79" relation="include">
         </childnode>
         <childnode refid="34" relation="include">
         </childnode>
-        <childnode refid="78" relation="include">
+        <childnode refid="80" relation="include">
         </childnode>
-        <childnode refid="79" relation="include">
+        <childnode refid="81" relation="include">
         </childnode>
         <childnode refid="41" relation="include">
         </childnode>
@@ -678,7 +694,7 @@
         </childnode>
         <childnode refid="36" relation="include">
         </childnode>
-        <childnode refid="80" relation="include">
+        <childnode refid="82" relation="include">
         </childnode>
       </node>
       <node id="2">
@@ -698,7 +714,7 @@
       <node id="20">
         <label>cassert</label>
       </node>
-      <node id="71">
+      <node id="73">
         <label>cctype</label>
       </node>
       <node id="49">
@@ -791,6 +807,9 @@
       <node id="15">
         <label>ostream</label>
       </node>
+      <node id="71">
+        <label>regex</label>
+      </node>
       <node id="12">
         <label>set</label>
       </node>
@@ -812,7 +831,7 @@
       <node id="30">
         <label>type_traits</label>
       </node>
-      <node id="76">
+      <node id="78">
         <label>unordered_map</label>
       </node>
       <node id="23">

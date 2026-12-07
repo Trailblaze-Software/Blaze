@@ -135,6 +135,7 @@ See [LASFile](classLASFile.md)
 |   | [**LASFile**](classLASFile.md#function-lasfile-22) (const fs::path & filename, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker, const std::string & override\_crs="") <br> |
 |  const [**Extent3D**](structExtent3D.md) & | [**bounds**](classLASFile.md#function-bounds) () const<br> |
 |  [**Extent2D**](structExtent2D.md) | [**export\_bounds**](classLASFile.md#function-export_bounds) () const<br> |
+|  std::optional&lt; int &gt; | [**filename\_epsg**](classLASFile.md#function-filename_epsg) () const<br> |
 |  std::size\_t | [**header\_point\_count**](classLASFile.md#function-header_point_count) () const<br> |
 |  double | [**height**](classLASFile.md#function-height) () const<br> |
 |  std::pair&lt; double, double &gt; | [**height\_range**](classLASFile.md#function-height_range) () const<br> |
@@ -183,6 +184,7 @@ See [LASFile](classLASFile.md)
 | ---: | :--- |
 |  [**Extent3D**](structExtent3D.md) | [**m\_bounds**](classLASFile.md#variable-m_bounds)  <br> |
 |  std::optional&lt; fs::path &gt; | [**m\_filename**](classLASFile.md#variable-m_filename)  <br> |
+|  std::optional&lt; int &gt; | [**m\_filename\_epsg**](classLASFile.md#variable-m_filename_epsg)  <br> |
 |  std::size\_t | [**m\_header\_point\_count**](classLASFile.md#variable-m_header_point_count)   = `0`<br> |
 |  [**Extent3D**](structExtent3D.md) | [**m\_original\_bounds**](classLASFile.md#variable-m_original_bounds)  <br> |
 |  [**GeoProjection**](classGeoProjection.md) | [**m\_projection**](classLASFile.md#variable-m_projection)  <br> |

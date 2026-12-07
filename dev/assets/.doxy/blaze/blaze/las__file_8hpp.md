@@ -22,6 +22,7 @@
 * `#include "las_writer.hpp"`
 * `#include <string>`
 * `#include <vector>`
+* `#include "elvis_filename.hpp"`
 * `#include "grid/grid.hpp"`
 * `#include "io/crs.hpp"`
 * `#include "las_point.hpp"`
@@ -95,8 +96,8 @@
 |  void | [**extract\_borders**](#function-extract_borders) (const fs::path & las\_filename, double border\_width, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker) <br> |
 |  size\_t | [**interval\_point\_count**](#function-interval_point_count) (const std::vector&lt; laspp::PointInterval &gt; & intervals) <br> |
 |  std::ostream & | [**operator&lt;&lt;**](#function-operator) (std::ostream & os, BorderType border\_type) <br> |
-|  std::string | [**reader\_embedded\_wkt**](#function-reader_embedded_wkt) (const laspp::LASReader & reader) <br> |
-|  std::string | [**reader\_horizontal\_wkt**](#function-reader_horizontal_wkt) (const laspp::LASReader & reader, const std::string & override\_crs="") <br> |
+|  std::string | [**reader\_embedded\_wkt**](#function-reader_embedded_wkt) (const laspp::LASReader & reader, const std::optional&lt; fs::path &gt; & path=std::nullopt) <br> |
+|  std::string | [**reader\_horizontal\_wkt**](#function-reader_horizontal_wkt) (const laspp::LASReader & reader, const std::string & override\_crs="", const std::optional&lt; fs::path &gt; & path=std::nullopt) <br> |
 |  long int | [**round**](#function-round) (double x, double resolution=1.0) <br> |
 |  std::string | [**unique\_coord\_name**](#function-unique_coord_name) (const [**Extent2D**](structExtent2D.md) & box) <br> |
 
@@ -352,7 +353,8 @@ inline std::ostream & operator<< (
 
 ```C++
 inline std::string reader_embedded_wkt (
-    const laspp::LASReader & reader
+    const laspp::LASReader & reader,
+    const std::optional< fs::path > & path=std::nullopt
 ) 
 ```
 
@@ -368,7 +370,8 @@ inline std::string reader_embedded_wkt (
 ```C++
 inline std::string reader_horizontal_wkt (
     const laspp::LASReader & reader,
-    const std::string & override_crs=""
+    const std::string & override_crs="",
+    const std::optional< fs::path > & path=std::nullopt
 ) 
 ```
 

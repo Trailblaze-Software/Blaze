@@ -141,9 +141,9 @@
         </childnode>
         <childnode refid="43" relation="include">
         </childnode>
-        <childnode refid="56" relation="include">
+        <childnode refid="58" relation="include">
         </childnode>
-        <childnode refid="62" relation="include">
+        <childnode refid="64" relation="include">
         </childnode>
       </node>
       <node id="35">
@@ -156,6 +156,20 @@
         <childnode refid="36" relation="include">
         </childnode>
         <childnode refid="37" relation="include">
+        </childnode>
+      </node>
+      <node id="50">
+        <label>elvis_filename.hpp</label>
+        <link refid="elvis__filename_8hpp_source"/>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="51" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="25" relation="include">
         </childnode>
       </node>
       <node id="43">
@@ -185,24 +199,26 @@
         </childnode>
         <childnode refid="5" relation="include">
         </childnode>
+        <childnode refid="50" relation="include">
+        </childnode>
         <childnode refid="26" relation="include">
         </childnode>
         <childnode refid="6" relation="include">
         </childnode>
-        <childnode refid="50" relation="include">
+        <childnode refid="52" relation="include">
         </childnode>
         <childnode refid="25" relation="include">
         </childnode>
-        <childnode refid="51" relation="include">
+        <childnode refid="53" relation="include">
         </childnode>
-        <childnode refid="54" relation="include">
+        <childnode refid="56" relation="include">
         </childnode>
-        <childnode refid="55" relation="include">
+        <childnode refid="57" relation="include">
         </childnode>
         <childnode refid="39" relation="include">
         </childnode>
       </node>
-      <node id="50">
+      <node id="52">
         <label>las_point.hpp</label>
         <link refid="las__point_8hpp_source"/>
         <childnode refid="23" relation="include">
@@ -228,28 +244,28 @@
         <childnode refid="5" relation="include">
         </childnode>
       </node>
-      <node id="56">
+      <node id="58">
         <label>testing/output_dir.hpp</label>
         <link refid="output__dir_8hpp_source"/>
         <childnode refid="2" relation="include">
         </childnode>
         <childnode refid="8" relation="include">
         </childnode>
-        <childnode refid="57" relation="include">
+        <childnode refid="59" relation="include">
         </childnode>
         <childnode refid="23" relation="include">
         </childnode>
-        <childnode refid="58" relation="include">
+        <childnode refid="60" relation="include">
         </childnode>
-        <childnode refid="59" relation="include">
+        <childnode refid="61" relation="include">
         </childnode>
         <childnode refid="17" relation="include">
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="60" relation="include">
+        <childnode refid="62" relation="include">
         </childnode>
-        <childnode refid="61" relation="include">
+        <childnode refid="63" relation="include">
         </childnode>
       </node>
       <node id="38">
@@ -272,12 +288,12 @@
         <childnode refid="13" relation="include">
         </childnode>
       </node>
-      <node id="62">
+      <node id="64">
         <label>utilities/env.hpp</label>
         <link refid="utilities_2env_8hpp_source"/>
-        <childnode refid="63" relation="include">
+        <childnode refid="65" relation="include">
         </childnode>
-        <childnode refid="64" relation="include">
+        <childnode refid="66" relation="include">
         </childnode>
         <childnode refid="29" relation="include">
         </childnode>
@@ -298,10 +314,10 @@
         <childnode refid="3" relation="include">
         </childnode>
       </node>
-      <node id="51">
+      <node id="53">
         <label>utilities/progress_tracker.hpp</label>
         <link refid="progress__tracker_8hpp_source"/>
-        <childnode refid="52" relation="include">
+        <childnode refid="54" relation="include">
         </childnode>
         <childnode refid="23" relation="include">
         </childnode>
@@ -313,19 +329,19 @@
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="53" relation="include">
+        <childnode refid="55" relation="include">
         </childnode>
       </node>
-      <node id="54">
+      <node id="56">
         <label>utilities/resources.hpp</label>
         <link refid="resources_8hpp_source"/>
         <childnode refid="25" relation="include">
         </childnode>
       </node>
-      <node id="55">
+      <node id="57">
         <label>utilities/timer.hpp</label>
         <link refid="timer_8hpp_source"/>
-        <childnode refid="52" relation="include">
+        <childnode refid="54" relation="include">
         </childnode>
         <childnode refid="14" relation="include">
         </childnode>
@@ -370,13 +386,13 @@
       <node id="9">
         <label>array</label>
       </node>
-      <node id="57">
+      <node id="59">
         <label>atomic</label>
       </node>
       <node id="10">
         <label>cctype</label>
       </node>
-      <node id="52">
+      <node id="54">
         <label>chrono</label>
       </node>
       <node id="11">
@@ -391,10 +407,10 @@
       <node id="23">
         <label>cstdint</label>
       </node>
-      <node id="63">
+      <node id="65">
         <label>cstdio</label>
       </node>
-      <node id="64">
+      <node id="66">
         <label>cstdlib</label>
       </node>
       <node id="29">
@@ -403,7 +419,7 @@
       <node id="16">
         <label>experimental/source_location</label>
       </node>
-      <node id="58">
+      <node id="60">
         <label>filesystem</label>
       </node>
       <node id="44">
@@ -451,8 +467,11 @@
       <node id="36">
         <label>ostream</label>
       </node>
-      <node id="59">
+      <node id="61">
         <label>random</label>
+      </node>
+      <node id="51">
+        <label>regex</label>
       </node>
       <node id="21">
         <label>set</label>
@@ -472,7 +491,7 @@
       <node id="3">
         <label>string</label>
       </node>
-      <node id="60">
+      <node id="62">
         <label>string_view</label>
       </node>
       <node id="4">
@@ -481,10 +500,10 @@
       <node id="32">
         <label>type_traits</label>
       </node>
-      <node id="61">
+      <node id="63">
         <label>unistd.h</label>
       </node>
-      <node id="53">
+      <node id="55">
         <label>utility</label>
       </node>
       <node id="37">

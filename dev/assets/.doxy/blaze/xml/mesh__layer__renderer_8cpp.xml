@@ -15,7 +15,7 @@
     <includes refid="raster__data_8hpp" local="yes">gui/raster_data.hpp</includes>
     <includes refid="shaders_8hpp" local="yes">gui/shaders.hpp</includes>
     <incdepgraph>
-      <node id="96">
+      <node id="98">
         <label>gui/camera.hpp</label>
         <link refid="camera_8hpp_source"/>
         <childnode refid="64" relation="include">
@@ -24,7 +24,7 @@
         </childnode>
         <childnode refid="6" relation="include">
         </childnode>
-        <childnode refid="97" relation="include">
+        <childnode refid="99" relation="include">
         </childnode>
         <childnode refid="20" relation="include">
         </childnode>
@@ -74,13 +74,13 @@
         </childnode>
         <childnode refid="57" relation="include">
         </childnode>
-        <childnode refid="77" relation="include">
+        <childnode refid="79" relation="include">
         </childnode>
-        <childnode refid="78" relation="include">
+        <childnode refid="80" relation="include">
         </childnode>
         <childnode refid="66" relation="include">
         </childnode>
-        <childnode refid="83" relation="include">
+        <childnode refid="85" relation="include">
         </childnode>
         <childnode refid="70" relation="include">
         </childnode>
@@ -91,36 +91,36 @@
         <childnode refid="55" relation="include">
         </childnode>
       </node>
-      <node id="89">
+      <node id="91">
         <label>gui/layer_renderer.hpp</label>
         <link refid="layer__renderer_8hpp_source"/>
-        <childnode refid="90" relation="include">
+        <childnode refid="92" relation="include">
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="91" relation="include">
+        <childnode refid="93" relation="include">
         </childnode>
         <childnode refid="4" relation="include">
         </childnode>
-        <childnode refid="92" relation="include">
-        </childnode>
-        <childnode refid="93" relation="include">
-        </childnode>
         <childnode refid="94" relation="include">
+        </childnode>
+        <childnode refid="95" relation="include">
+        </childnode>
+        <childnode refid="96" relation="include">
         </childnode>
         <childnode refid="44" relation="include">
         </childnode>
         <childnode refid="20" relation="include">
         </childnode>
-        <childnode refid="95" relation="include">
+        <childnode refid="97" relation="include">
         </childnode>
         <childnode refid="16" relation="include">
         </childnode>
-        <childnode refid="96" relation="include">
+        <childnode refid="98" relation="include">
         </childnode>
         <childnode refid="10" relation="include">
         </childnode>
-        <childnode refid="98" relation="include">
+        <childnode refid="100" relation="include">
         </childnode>
         <childnode refid="61" relation="include">
         </childnode>
@@ -146,11 +146,11 @@
         </childnode>
         <childnode refid="10" relation="include">
         </childnode>
-        <childnode refid="89" relation="include">
+        <childnode refid="91" relation="include">
         </childnode>
-        <childnode refid="78" relation="include">
+        <childnode refid="80" relation="include">
         </childnode>
-        <childnode refid="99" relation="include">
+        <childnode refid="101" relation="include">
         </childnode>
       </node>
       <node id="57">
@@ -189,7 +189,7 @@
         <childnode refid="73" relation="include">
         </childnode>
       </node>
-      <node id="98">
+      <node id="100">
         <label>gui/point_cloud_gl.hpp</label>
         <link refid="point__cloud__gl_8hpp_source"/>
         <childnode refid="3" relation="include">
@@ -201,7 +201,7 @@
         <childnode refid="61" relation="include">
         </childnode>
       </node>
-      <node id="77">
+      <node id="79">
         <label>gui/point_cloud_visualization.hpp</label>
         <link refid="point__cloud__visualization_8hpp_source"/>
         <childnode refid="13" relation="include">
@@ -239,10 +239,10 @@
         <childnode refid="49" relation="include">
         </childnode>
       </node>
-      <node id="78">
+      <node id="80">
         <label>gui/raster_data.hpp</label>
         <link refid="raster__data_8hpp_source"/>
-        <childnode refid="79" relation="include">
+        <childnode refid="81" relation="include">
         </childnode>
         <childnode refid="5" relation="include">
         </childnode>
@@ -262,19 +262,19 @@
         </childnode>
         <childnode refid="66" relation="include">
         </childnode>
-        <childnode refid="80" relation="include">
-        </childnode>
         <childnode refid="82" relation="include">
+        </childnode>
+        <childnode refid="84" relation="include">
         </childnode>
         <childnode refid="55" relation="include">
         </childnode>
       </node>
-      <node id="99">
+      <node id="101">
         <label>gui/shaders.hpp</label>
         <link refid="shaders_8hpp_source"/>
-        <childnode refid="91" relation="include">
+        <childnode refid="93" relation="include">
         </childnode>
-        <childnode refid="100" relation="include">
+        <childnode refid="102" relation="include">
         </childnode>
         <childnode refid="7" relation="include">
         </childnode>
@@ -301,16 +301,16 @@
         <childnode refid="43" relation="include">
         </childnode>
       </node>
-      <node id="86">
+      <node id="88">
         <label>assert/gdal_assert.hpp</label>
         <link refid="gdal__assert_8hpp_source"/>
-        <childnode refid="84" relation="include">
+        <childnode refid="86" relation="include">
         </childnode>
         <childnode refid="45" relation="include">
         </childnode>
         <childnode refid="38" relation="include">
         </childnode>
-        <childnode refid="87" relation="include">
+        <childnode refid="89" relation="include">
         </childnode>
       </node>
       <node id="23">
@@ -465,18 +465,18 @@
         <childnode refid="48" relation="include">
         </childnode>
       </node>
-      <node id="80">
+      <node id="82">
         <label>io/gdal_init.hpp</label>
         <link refid="gdal__init_8hpp_source"/>
-        <childnode refid="81" relation="include">
+        <childnode refid="83" relation="include">
         </childnode>
       </node>
-      <node id="83">
+      <node id="85">
         <label>io/gpkg.hpp</label>
         <link refid="gpkg_8hpp_source"/>
-        <childnode refid="84" relation="include">
+        <childnode refid="86" relation="include">
         </childnode>
-        <childnode refid="85" relation="include">
+        <childnode refid="87" relation="include">
         </childnode>
         <childnode refid="5" relation="include">
         </childnode>
@@ -494,15 +494,15 @@
         </childnode>
         <childnode refid="38" relation="include">
         </childnode>
-        <childnode refid="86" relation="include">
+        <childnode refid="88" relation="include">
         </childnode>
         <childnode refid="17" relation="include">
         </childnode>
-        <childnode refid="81" relation="include">
+        <childnode refid="83" relation="include">
         </childnode>
-        <childnode refid="80" relation="include">
+        <childnode refid="82" relation="include">
         </childnode>
-        <childnode refid="88" relation="include">
+        <childnode refid="90" relation="include">
         </childnode>
         <childnode refid="29" relation="include">
         </childnode>
@@ -533,6 +533,20 @@
         <childnode refid="28" relation="include">
         </childnode>
       </node>
+      <node id="75">
+        <label>elvis_filename.hpp</label>
+        <link refid="elvis__filename_8hpp_source"/>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="76" relation="include">
+        </childnode>
+        <childnode refid="21" relation="include">
+        </childnode>
+        <childnode refid="31" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+      </node>
       <node id="70">
         <label>las/las_file.hpp</label>
         <link refid="las__file_8hpp_source"/>
@@ -560,11 +574,13 @@
         </childnode>
         <childnode refid="16" relation="include">
         </childnode>
+        <childnode refid="75" relation="include">
+        </childnode>
         <childnode refid="31" relation="include">
         </childnode>
         <childnode refid="66" relation="include">
         </childnode>
-        <childnode refid="75" relation="include">
+        <childnode refid="77" relation="include">
         </childnode>
         <childnode refid="29" relation="include">
         </childnode>
@@ -572,12 +588,12 @@
         </childnode>
         <childnode refid="30" relation="include">
         </childnode>
-        <childnode refid="76" relation="include">
+        <childnode refid="78" relation="include">
         </childnode>
         <childnode refid="49" relation="include">
         </childnode>
       </node>
-      <node id="75">
+      <node id="77">
         <label>las_point.hpp</label>
         <link refid="las__point_8hpp_source"/>
         <childnode refid="44" relation="include">
@@ -587,7 +603,7 @@
         <childnode refid="38" relation="include">
         </childnode>
       </node>
-      <node id="88">
+      <node id="90">
         <label>polyline/polyline.hpp</label>
         <link refid="polyline_8hpp_source"/>
         <childnode refid="21" relation="include">
@@ -613,7 +629,7 @@
         <childnode refid="16" relation="include">
         </childnode>
       </node>
-      <node id="82">
+      <node id="84">
         <label>tif/tif.hpp</label>
         <link refid="tif_8hpp_source"/>
         <childnode refid="31" relation="include">
@@ -681,7 +697,7 @@
         <childnode refid="29" relation="include">
         </childnode>
       </node>
-      <node id="76">
+      <node id="78">
         <label>utilities/timer.hpp</label>
         <link refid="timer_8hpp_source"/>
         <childnode refid="56" relation="include">
@@ -732,7 +748,7 @@
       <node id="12">
         <label>QObject</label>
       </node>
-      <node id="90">
+      <node id="92">
         <label>QOpenGLBuffer</label>
       </node>
       <node id="2">
@@ -741,22 +757,22 @@
       <node id="3">
         <label>QOpenGLFunctions</label>
       </node>
-      <node id="91">
+      <node id="93">
         <label>QOpenGLShaderProgram</label>
       </node>
       <node id="4">
         <label>QOpenGLTexture</label>
       </node>
-      <node id="92">
+      <node id="94">
         <label>QOpenGLVertexArrayObject</label>
       </node>
-      <node id="93">
+      <node id="95">
         <label>QPoint</label>
       </node>
-      <node id="100">
+      <node id="102">
         <label>QString</label>
       </node>
-      <node id="94">
+      <node id="96">
         <label>QVector3D</label>
       </node>
       <node id="65">
@@ -786,7 +802,7 @@
       <node id="32">
         <label>concepts</label>
       </node>
-      <node id="84">
+      <node id="86">
         <label>cpl_error.h</label>
       </node>
       <node id="33">
@@ -813,10 +829,10 @@
       <node id="15">
         <label>future</label>
       </node>
-      <node id="79">
+      <node id="81">
         <label>gdal.h</label>
       </node>
-      <node id="81">
+      <node id="83">
         <label>gdal_priv.h</label>
       </node>
       <node id="42">
@@ -846,19 +862,19 @@
       <node id="50">
         <label>new</label>
       </node>
-      <node id="97">
+      <node id="99">
         <label>numbers</label>
       </node>
       <node id="54">
         <label>numeric</label>
       </node>
-      <node id="87">
+      <node id="89">
         <label>ogr_core.h</label>
       </node>
       <node id="67">
         <label>ogr_spatialref.h</label>
       </node>
-      <node id="85">
+      <node id="87">
         <label>ogrsf_frmts.h</label>
       </node>
       <node id="58">
@@ -872,6 +888,9 @@
       </node>
       <node id="62">
         <label>random</label>
+      </node>
+      <node id="76">
+        <label>regex</label>
       </node>
       <node id="24">
         <label>set</label>
@@ -897,7 +916,7 @@
       <node id="37">
         <label>type_traits</label>
       </node>
-      <node id="95">
+      <node id="97">
         <label>unordered_map</label>
       </node>
       <node id="22">

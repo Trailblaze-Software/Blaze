@@ -56,6 +56,7 @@ Inherited by the following classes: [LASData](classLASData.md)
 |   | [**LASFile**](#function-lasfile-22) (const fs::path & filename, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker, const std::string & override\_crs="") <br> |
 |  const [**Extent3D**](structExtent3D.md) & | [**bounds**](#function-bounds) () const<br> |
 |  [**Extent2D**](structExtent2D.md) | [**export\_bounds**](#function-export_bounds) () const<br> |
+|  std::optional&lt; int &gt; | [**filename\_epsg**](#function-filename_epsg) () const<br> |
 |  std::size\_t | [**header\_point\_count**](#function-header_point_count) () const<br> |
 |  double | [**height**](#function-height) () const<br> |
 |  std::pair&lt; double, double &gt; | [**height\_range**](#function-height_range) () const<br> |
@@ -78,6 +79,7 @@ Inherited by the following classes: [LASData](classLASData.md)
 | ---: | :--- |
 |  [**Extent3D**](structExtent3D.md) | [**m\_bounds**](#variable-m_bounds)  <br> |
 |  std::optional&lt; fs::path &gt; | [**m\_filename**](#variable-m_filename)  <br> |
+|  std::optional&lt; int &gt; | [**m\_filename\_epsg**](#variable-m_filename_epsg)  <br> |
 |  std::size\_t | [**m\_header\_point\_count**](#variable-m_header_point_count)   = `0`<br> |
 |  [**Extent3D**](structExtent3D.md) | [**m\_original\_bounds**](#variable-m_original_bounds)  <br> |
 |  [**GeoProjection**](classGeoProjection.md) | [**m\_projection**](#variable-m_projection)  <br> |
@@ -162,6 +164,19 @@ inline const Extent3D & LASFile::bounds () const
 
 ```C++
 inline Extent2D LASFile::export_bounds () const
+```
+
+
+
+
+<hr>
+
+
+
+### function filename\_epsg 
+
+```C++
+inline std::optional< int > LASFile::filename_epsg () const
 ```
 
 
@@ -297,6 +312,19 @@ Extent3D LASFile::m_bounds;
 
 ```C++
 std::optional<fs::path> LASFile::m_filename;
+```
+
+
+
+
+<hr>
+
+
+
+### variable m\_filename\_epsg 
+
+```C++
+std::optional<int> LASFile::m_filename_epsg;
 ```
 
 

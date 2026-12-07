@@ -270,6 +270,7 @@
 * **m\_intensity\_range** ([**LASData**](classLASData.md))
 * **m\_bounds** ([**LASFile**](classLASFile.md))
 * **m\_filename** ([**LASFile**](classLASFile.md))
+* **m\_filename\_epsg** ([**LASFile**](classLASFile.md))
 * **m\_header\_point\_count** ([**LASFile**](classLASFile.md))
 * **m\_original\_bounds** ([**LASFile**](classLASFile.md))
 * **m\_spatial\_index** ([**LASFile**](classLASFile.md))
