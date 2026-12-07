@@ -252,6 +252,8 @@ inline std::string reader_horizontal_wkt(const laspp::LASReader& reader,
 class LASFile {
  protected:
   std::optional<fs::path> m_filename;
+  // Set when the file has no CRS and one was inferred from its ELVIS file name.
+  std::optional<int> m_filename_epsg;
   Extent3D m_bounds;
   Extent3D m_original_bounds;
   GeoProjection m_projection;
@@ -287,7 +289,12 @@ class LASFile {
     m_original_bounds = m_bounds;
 
     // Keep the raw embedded WKT for compound-CRS preservation (vertical datum).
-    std::string raw_embedded_wkt = reader_embedded_wkt(reader, m_filename);
+    // A file with no CRS at all may get one from its ELVIS file name.
+    std::string raw_embedded_wkt = reader_embedded_wkt(reader);
+    if (raw_embedded_wkt.empty() && m_filename) {
+      m_filename_epsg = elvis_filename_epsg(*m_filename, as_extent2d(bounds));
+      raw_embedded_wkt = reader_embedded_wkt(reader, m_filename);
+    }
     const std::string embedded_wkt =
         raw_embedded_wkt.empty() ? std::string{} : normalize_crs_wkt(raw_embedded_wkt);
 
@@ -375,6 +382,7 @@ class LASFile {
   double width() const { return m_bounds.maxx - m_bounds.minx; }
   double height() const { return m_bounds.maxy - m_bounds.miny; }
   const GeoProjection& projection() const { return m_projection; }
+  std::optional<int> filename_epsg() const { return m_filename_epsg; }
   std::size_t header_point_count() const { return m_header_point_count; }
 
   Extent2D export_bounds() const {

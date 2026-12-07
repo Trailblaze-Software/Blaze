@@ -1,15 +1,27 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <fstream>
 #include <vector>
 
 #include "las/elvis_filename.hpp"
 #include "las/las_file.hpp"
+#include "las/tile_mode.hpp"
 #include "testing/output_dir.hpp"
+#include "utilities/progress_tracker.hpp"
 
 namespace {
 const Extent2D k_oberon_tile = {760000.0, 762000.0, 6234000.0, 6236000.0};
-}
+
+class RecordingObserver : public ProgressObserver {
+ public:
+  std::vector<std::string> texts;
+
+ protected:
+  void update_progress(double) override {}
+  void text_update(const std::string& text, int) override { texts.push_back(text); }
+};
+}  // namespace
 
 TEST(ElvisFilename, GDA94ForOlderCaptures) {
   EXPECT_EQ(elvis_filename_epsg("Oberon201311-PHO3-C0-AHD_7606234_55_0002_0002.laz", k_oberon_tile),
@@ -67,6 +79,23 @@ TEST(ElvisFilename, ReaderFallsBackToFileName) {
     OGRSpatialReference srs;
     ASSERT_EQ(srs.importFromWkt(reader_embedded_wkt(reader, file).c_str()), OGRERR_NONE);
     EXPECT_STREQ(srs.GetAuthorityCode(nullptr), "28355");
+  }
+  {
+    LASFile las(file, ProgressTracker(), "");
+    EXPECT_EQ(las.filename_epsg(), 28355);
+    EXPECT_FALSE(las.projection().to_string().empty());
+  }
+  {
+    // A run reports the inferred CRS once per file through its progress tracker.
+    RecordingObserver observer;
+    std::string output_crs_wkt;
+    load_input_extents({file}, "", output_crs_wkt, ProgressTracker(&observer));
+    EXPECT_EQ(std::count_if(observer.texts.begin(), observer.texts.end(),
+                            [](const std::string& t) {
+                              return t.find("using EPSG:28355 from its ELVIS file name") !=
+                                     std::string::npos;
+                            }),
+              1);
   }
   fs::remove_all(dir);
 }
