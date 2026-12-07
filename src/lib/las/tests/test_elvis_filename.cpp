@@ -1,7 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <fstream>
+#include <vector>
+
 #include "las/elvis_filename.hpp"
 #include "las/las_file.hpp"
+#include "testing/output_dir.hpp"
 
 namespace {
 const Extent2D k_oberon_tile = {760000.0, 762000.0, 6234000.0, 6236000.0};
@@ -31,14 +35,39 @@ TEST(ElvisFilename, RejectsOtherNames) {
 }
 
 #ifndef USE_PDAL
-// A real file with no CRS at all, named like its ELVIS source tile.
+// A file with no CRS at all (no WKT, no GeoKeys), named like an ELVIS tile and
+// with its points inside that tile's footprint (768-770 km E, 6048-6050 km N).
 TEST(ElvisFilename, ReaderFallsBackToFileName) {
-  const fs::path file =
-      fs::path(BLAZE_TEST_DATA_DIR) / "Araluen201804-LID2-C3-AHD_7686048_55_0002_0002.laz";
-  laspp::LASReader reader(file);
-  EXPECT_EQ(reader_embedded_wkt(reader), "");
-  OGRSpatialReference srs;
-  ASSERT_EQ(srs.importFromWkt(reader_embedded_wkt(reader, file).c_str()), OGRERR_NONE);
-  EXPECT_STREQ(srs.GetAuthorityCode(nullptr), "28355");
+  const fs::path dir = blaze::test::unique_test_output_dir();
+  fs::create_directories(dir);
+  const fs::path file = dir / "Araluen201804-LID2-C3-AHD_7686048_55_0002_0002.laz";
+  {
+    constexpr double scale = 0.001;
+    const double offset_x = 768000.0;
+    const double offset_y = 6048000.0;
+    std::vector<LASPoint> points;
+    for (const auto& [x, y] : {std::pair{768100.0, 6048100.0}, std::pair{769000.0, 6049000.0},
+                               std::pair{769900.0, 6049900.0}}) {
+      points.emplace_back((x - offset_x) / scale, (y - offset_y) / scale, 500.0 / scale, 1000,
+                          LASClassification::Ground);
+    }
+    std::fstream out(file, std::ios::binary | std::ios::in | std::ios::out | std::ios::trunc);
+    laspp::LASWriter writer(out, 128);
+    writer.header().transform().scale_factors().x() = scale;
+    writer.header().transform().scale_factors().y() = scale;
+    writer.header().transform().scale_factors().z() = scale;
+    writer.header().transform().offsets().x() = offset_x;
+    writer.header().transform().offsets().y() = offset_y;
+    writer.header().transform().offsets().z() = 0.0;
+    writer.write_points(std::span<const LASPoint>(points));
+  }
+  {
+    laspp::LASReader reader(file);
+    EXPECT_EQ(reader_embedded_wkt(reader), "");
+    OGRSpatialReference srs;
+    ASSERT_EQ(srs.importFromWkt(reader_embedded_wkt(reader, file).c_str()), OGRERR_NONE);
+    EXPECT_STREQ(srs.GetAuthorityCode(nullptr), "28355");
+  }
+  fs::remove_all(dir);
 }
 #endif
