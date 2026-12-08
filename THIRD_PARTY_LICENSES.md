@@ -249,6 +249,17 @@ SOFTWARE.
 
 ---
 
+## World Magnetic Model (WMM2025)
+
+`assets/wmm/WMM.COF` (and the test values in `src/lib/io/tests/WMM2025_TestValues.txt`)
+are NOAA's coefficient file for the World Magnetic Model 2025, unmodified, produced by
+NOAA's National Centers for Environmental Information and the British Geological Survey
+(https://doi.org/10.25921/aqfd-sd83). The model is in the public domain (CC0).
+
+**Source:** https://www.ncei.noaa.gov/products/world-magnetic-model
+
+---
+
 ## Google Test (googletest)
 
 Google Test is licensed under the BSD 3-Clause License.

@@ -22,11 +22,14 @@ Sources (downloaded at pinned commits, all GPL-3.0):
     NOT used, as it assigns wrong colours to most vegetation symbols.
   * ISSprOM: Mapper PR #2504 (a complete ISSprOM 2019-2 set), with the fixes
     listed in fix_issprom().
-  * Symbol descriptions: the text of the ISOM / ISSprOM Revision 6 PDFs,
+  * Symbol descriptions: the text of the ISOM / ISSprOM Revision 6 PDFs (© IOF),
     extracted with pdftotext (poppler-utils) by spec_texts().
+  * Colours: the IOF Printing and Colour Definitions PDF (© IOF), whose table
+    check_symbol_sets.py checks the sets against.
 
 The 1:10 000 set is generated from the 1:15 000 one with Mapper's own rules
-(lengths x1.5, areas x2.25), so the two cannot drift apart.
+(lengths x1.5, areas x2.25), so the two cannot drift apart. Do not edit the
+outputs by hand: rebuild them, then run check_symbol_sets.py.
 """
 
 from __future__ import annotations
@@ -806,23 +809,18 @@ def crossing_point_line(
 # --------------------------------------------------------------------------
 # ISOM 2017-2 Revision 6
 # --------------------------------------------------------------------------
-# ISOM dot and triangle patterns (0.001 mm, one cell of a periodic tiling),
-# meeting the spec's neighbour distances and densities (113: 0.5-0.6 mm, 3-4
-# dots / mm²; 208: 0.75-1.2 mm, 0.8-1 / mm²; 209: at most 0.6 mm, 2-3 / mm²;
-# 210: 0.45-0.6 mm, 3-4; 211: 0.32-0.4 mm, 6-8; 212: 0.25-0.32 mm, 10-12),
-# each dot's nearest neighbour within them. Mapper's random patterns break them
-# (113: neighbours 0.43 mm apart; 209: up to 0.64 mm; 210-212 slightly too
-# close) and its triangles are not 8:6:5. Read for every gap between dots, the
-# maximum can only be met by a regular grid, which the text rules out
-# ("randomly"), so instead no hole is larger, relative to the dot spacing, than
-# in Mapper's pattern. Generated once: 208-212 by Lloyd relaxation of random
-# points on the periodic cell, taking the most irregular step within those
-# limits; 113, whose 0.5-0.6 mm band relaxation turns into a grid, by letting
-# 0.5 mm discs jostle at random (a hard-disk Monte Carlo) and taking the most
-# irregular arrangement within them. The triangles are then turned at random
-# until none is closer than 0.15 mm (208) / 0.05 mm (209) to another;
-# check_symbol_sets.py checks the results. Triangles: (x, y, angle in mrad) of
-# TRIANGLE_8_6_5 about its centre of gravity.
+# ISOM dot and triangle patterns (0.001 mm, one cell of a periodic tiling):
+# each dot's nearest neighbour within the spec text's centre-to-centre limits
+# and the density in its range (Mapper's 113 dots are 0.43 mm apart, its 209
+# up to 0.64 mm, and its triangles not 8:6:5); no hole larger, relative to the
+# dot spacing, than in Mapper's pattern (the maximum read for every gap could
+# only be met by a regular grid, which "randomly" rules out); triangles at least
+# 0.05 mm apart. check_symbol_sets.py checks all of it. Generated once, keeping the most
+# irregular result within those limits: 208-212 by Lloyd relaxation of random
+# points; 113, whose narrow 0.5-0.6 mm band relaxation turns into a grid, by
+# jostling 0.505 mm discs at random (a hard-disk Monte Carlo); the triangles
+# then turned at random until clear of each other. Triangles: (x, y, angle in
+# mrad) of TRIANGLE_8_6_5 about its centre of gravity.
 ISOM_PATTERNS: dict[str, dict] = {
     "113": {
         "cell": (2000, 2000),
@@ -1219,9 +1217,6 @@ def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTr
     # --- Audit against the symbol pages (minimum sizes, fonts, options) --------
     set_top(root, "214", "area_symbol", "min_area", 1000)  # 1 x 1 mm
     set_top(root, "215", "line_symbol", "minimum_length", 1000)  # 1 mm
-    # 405: openings may be 0.7 x 0.7 mm inside 408; Mapper's minimum area only
-    # warns, so it is the smallest legal size.
-    set_top(root, "405", "area_symbol", "min_area", 490)
     for code in ("404", "404.1"):
         set_top(root, code, "area_symbol", "min_area", 6250)  # 2.5 x 2.5 mm
     set_top(root, "414.1", "area_symbol", "min_area", 4000)  # 2 x 2 mm, as 414
@@ -1311,8 +1306,9 @@ def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTr
     # Mapper's reach 0.42.
     for code in ("516", "517"):
         edit_coords(sym(root, code), lambda x, y: (240, 416) if (x, y) == (250, 433) else (x, y))
-    # Minimum areas: 405 openings may be 0.55 x 0.55 mm inside 410 (p. 27);
-    # the 408 and 410 variants as their spec symbols (0.7 x 0.7, 0.55 x 0.55).
+    # Minimum areas: 405 openings may be 0.55 x 0.55 mm inside 410 (p. 27) and
+    # Mapper's minimum area only warns, so the smallest legal size; the 408 and
+    # 410 variants as their spec symbols (0.7 x 0.7, 0.55 x 0.55).
     set_top(root, "405", "area_symbol", "min_area", 303)
     for code in ("408", "408.1", "408.2"):
         set_top(root, code, "area_symbol", "min_area", 490)
@@ -1332,8 +1328,6 @@ def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTr
         ls.set("color", str(ci[colour]))
         ls.set("line_width", str(width))
         insert_after(root, after, narrow)
-    # Dot and triangle patterns: the spec's neighbour distances and densities
-    # (113, 208-212); Mapper's patterns put dots too close.
     for code, pattern in ISOM_PATTERNS.items():
         set_pattern(sym(root, code), pattern)
     # 419: green X 0.9 x 0.9 mm (OM) (3.8); Mapper's is 0.907. The 0.36 mm

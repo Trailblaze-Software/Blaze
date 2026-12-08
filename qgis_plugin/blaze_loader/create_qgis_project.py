@@ -16,6 +16,8 @@ Usage:
         create_qgis_project('out/combined', 'out/combined.qgz')
 """
 
+import datetime
+import math
 import os
 import sys
 import tempfile
@@ -163,131 +165,40 @@ def _extent_area_sq_km(extent, crs):
     return None
 
 
-def install_package_via_qpip(package_name):
-    """Try to install a package using QPIP plugin if available.
-
-    Uses the standard Python approach: try to import the module.
-    QGIS automatically adds plugin directories to sys.path when plugins are loaded.
-    """
-    try:
-        from qpip import pip_install
-
-        pip_install([package_name])
-        return True
-    except ImportError:
-        log("  QPIP plugin not available (not installed or not loaded)")
-        return False
-    except Exception as e:
-        log(f"  QPIP error: {e}")
-        return False
-
-
 def get_magnetic_declination(lon, lat):
-    """Calculate magnetic declination using geomag (WMM model).
-
-    Returns None if geomag is not available.
-    To install geomag: install the QPIP plugin, then run: pip.install('geomag')
-    """
+    """Today's magnetic declination (degrees, east positive) by the World Magnetic
+    Model in wmm.py, which reads the same WMM.COF as Blaze."""
     try:
-        import geomag
+        # Executed via exec() by the plugin: no package context, so load the sibling from disk.
+        import importlib.util
 
-        gm = geomag.geomag.GeoMag()
-        result = gm.GeoMag(lat, lon, 0)
-        declination = result.dec
-        log(f"  Magnetic declination at ({lat:.4f}, {lon:.4f}): {declination:.2f}° (via geomag)")
-        return declination
-    except ImportError:
-        log("  geomag not installed - trying QPIP...")
-        if install_package_via_qpip("geomag"):
-            try:
-                import geomag
-
-                gm = geomag.geomag.GeoMag()
-                result = gm.GeoMag(lat, lon, 0)
-                declination = result.dec
-                log(f"  Magnetic declination at ({lat:.4f}, {lon:.4f}): {declination:.2f}° (via geomag)")
-                return declination
-            except Exception:
-                pass
-        log("  geomag not available - magnetic north lines will be skipped")
-        log("  To enable: install QPIP plugin and run: pip.install('geomag')")
-    except Exception as e:
-        log(f"  geomag error: {e}")
-
-    return None
-
-
-def get_grid_convergence(lon, lat, crs_input):
-    """
-    Calculates the exact analytic grid convergence.
-
-    Returns None if pyproj is not available or if calculation fails.
-    To install pyproj: install the QPIP plugin, then run: pip.install('pyproj')
-    """
-
-    def _calculate():
-        from pyproj import Proj
-
-        # Try multiple methods to get a valid CRS string
-        crs_str = None
-
-        # Method 1: Try authid (EPSG:XXXX)
-        if hasattr(crs_input, "authid") and crs_input.authid():
-            try:
-                crs_str = crs_input.authid()
-                # Test if it works
-                p = Proj(crs_str)
-                return p.get_factors(lon, lat).meridian_convergence
-            except Exception:
-                pass
-
-        # Method 2: Try WKT
-        if hasattr(crs_input, "toWkt"):
-            try:
-                crs_wkt = crs_input.toWkt()
-                if crs_wkt:
-                    p = Proj(crs_wkt)
-                    return p.get_factors(lon, lat).meridian_convergence
-            except Exception:
-                pass
-
-        # Method 3: Try PROJ string
-        if hasattr(crs_input, "toProj"):
-            try:
-                proj_str = crs_input.toProj()
-                if proj_str:
-                    p = Proj(proj_str)
-                    return p.get_factors(lon, lat).meridian_convergence
-            except Exception:
-                pass
-
-        # Method 4: Try as string
-        try:
-            crs_str = str(crs_input)
-            if crs_str:
-                p = Proj(crs_str)
-                return p.get_factors(lon, lat).meridian_convergence
-        except Exception:
-            pass
-
-        raise ValueError("Could not convert CRS to a format pyproj can use")
-
-    try:
-        return _calculate()
-    except ImportError:
-        log("  pyproj not installed - trying QPIP...")
-        if install_package_via_qpip("pyproj"):
-            try:
-                result = _calculate()
-                log("  pyproj installed successfully")
-                return result
-            except Exception as e:
-                log(f"  pyproj installation succeeded but usage failed: {e}")
-        log("  pyproj not available - grid convergence calculation will be skipped")
-        log("  To enable: install QPIP plugin and run: pip.install('pyproj')")
+        spec = importlib.util.spec_from_file_location("blaze_loader_wmm", str(SCRIPT_DIR / "wmm.py"))
+        wmm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wmm)
+        model = wmm.load_model()
+    except (OSError, ValueError, AttributeError) as e:
+        log(f"  Magnetic declination unavailable: {e}")
         return None
+    year = wmm.decimal_year(datetime.date.today())
+    if not model.epoch <= year < model.epoch + 5:
+        log(f"  ⚠ {model.name} is valid from {model.epoch:g} to {model.epoch + 5:g}: declination extrapolated")
+    declination = model.declination(lat, lon, 0.0, year)
+    log(f"  Magnetic declination at ({lat:.4f}, {lon:.4f}): {declination:.2f}° ({model.name})")
+    return declination
+
+
+def get_grid_convergence(lon, lat, crs):
+    """Grid north relative to true north (degrees, east positive) in `crs`, from
+    the projected bearing of a short step due north, as Blaze computes it."""
+    from qgis.core import QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsPointXY, QgsProject
+
+    try:
+        to_grid = QgsCoordinateTransform(QgsCoordinateReferenceSystem("EPSG:4326"), crs, QgsProject.instance())
+        a = to_grid.transform(QgsPointXY(lon, lat))
+        b = to_grid.transform(QgsPointXY(lon, lat + 1e-4))
+        return -math.degrees(math.atan2(b.x() - a.x(), b.y() - a.y()))
     except Exception as e:
-        log(f"  pyproj error: {e}")
+        log(f"  Grid convergence failed: {e}")
         return None
 
 

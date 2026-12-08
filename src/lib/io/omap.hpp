@@ -5,7 +5,8 @@
 // The output is built on a Mapper symbol set file (the ISOM 2017-2 and ISSprOM
 // 2019-2 sets in assets/omapper, built from OpenOrienteering Mapper's, GPL-3.0):
 // its colours and symbols are kept as-is, its georeferencing is replaced with
-// the data's CRS, and its example objects are replaced with ours.
+// the data's CRS (map up magnetic north, by the World Magnetic Model), and its
+// example objects are replaced with ours.
 //
 // Features are read from GPKG layers whose names start with an ISOM code, the
 // same convention the CRT files use ("101_Contour" -> 101, "405_Forest" -> 405).
@@ -16,8 +17,10 @@
 #include <ogrsf_frmts.h>
 
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -29,6 +32,7 @@
 
 #include "assert/assert.hpp"
 #include "io/gdal_init.hpp"
+#include "io/wmm.hpp"
 #include "isom/map_spec.hpp"
 #include "printing/to_string.hpp"
 #include "utilities/coordinate.hpp"
@@ -221,12 +225,16 @@ inline void collect_geometry(const OGRGeometry* geom, const std::string& code,
 
 // Georeferencing of the map: projected coordinates -> Mapper map units
 // (0.001 mm on paper, y down) around a reference point, plus what Mapper
-// writes in its <georeferencing> element.
+// writes in its <georeferencing> element. Map up is magnetic north: Mapper
+// turns map coordinates by the grivation (grid north to magnetic north) and
+// keeps the declination and grivation it reads, so the objects are turned by
+// the same rounded grivation that is written.
 struct Georef {
   double e0 = 0, n0 = 0;  // reference point, projected metres
   double scale = 15000;
   double grid_scale_factor = 1.0;
-  double convergence_deg = 0.0;  // grid north relative to true north, east positive
+  double declination_deg = 0.0;  // true north to magnetic north, east positive (0.01 deg)
+  double grivation_deg = 0.0;    // grid north to magnetic north, east positive (0.01 deg)
   double lat0 = 0, lon0 = 0;
   std::string proj4;
 
@@ -234,7 +242,9 @@ struct Georef {
 
   std::pair<long long, long long> to_map(double x, double y) const {
     const double k = units_per_metre();
-    return {std::llround((x - e0) * k), std::llround(-(y - n0) * k)};
+    const double a = grivation_deg * std::numbers::pi / 180, c = std::cos(a), s = std::sin(a);
+    const double dx = x - e0, dy = y - n0;
+    return {std::llround((c * dx - s * dy) * k), std::llround(-(s * dx + c * dy) * k)};
   }
 
   std::string to_xml() const {
@@ -242,11 +252,8 @@ struct Georef {
     ss.precision(10);
     ss << "<georeferencing scale=\"" << static_cast<long long>(std::llround(scale))
        << "\" grid_scale_factor=\"" << grid_scale_factor << "\" auxiliary_scale_factor=\"1\"";
-    // Map up = grid north, i.e. grivation 0, so declination = convergence.
-    // The real magnetic declination can be entered in Mapper (Map > Georeferencing),
-    // which then offers to rotate the map.
-    const double decl = std::round(convergence_deg * 100.0) / 100.0;
-    if (decl != 0.0) ss << " declination=\"" << decl << "\"";
+    if (declination_deg != 0.0) ss << " declination=\"" << declination_deg << "\"";
+    if (grivation_deg != 0.0) ss << " grivation=\"" << grivation_deg << "\"";
     ss << "><projected_crs id=\"PROJ.4\"><spec language=\"PROJ.4\">" << xml_escape(proj4)
        << "</spec><ref_point x=\"" << static_cast<long long>(std::llround(e0)) << "\" y=\""
        << static_cast<long long>(std::llround(n0)) << "\"/></projected_crs>"
@@ -257,9 +264,11 @@ struct Georef {
   }
 };
 
-// Fill in the CRS-dependent parts of `g` (ref point must already be set).
-// Returns an error message on failure.
-inline std::optional<std::string> compute_georef(const OGRSpatialReference& srs_in, Georef& g) {
+// Fill in the CRS-dependent parts of `g` (ref point must already be set), with
+// the magnetic declination at the reference point by `model` at `year` (decimal
+// year). Returns an error message on failure.
+inline std::optional<std::string> compute_georef(const OGRSpatialReference& srs_in, Georef& g,
+                                                 const wmm::Model& model, double year) {
   OGRSpatialReference srs(srs_in);
   if (srs.IsCompound()) srs.StripVertical();
   if (!srs.IsProjected()) return "CRS is not projected";
@@ -307,8 +316,9 @@ inline std::optional<std::string> compute_georef(const OGRSpatialReference& srs_
   double e1 = lon, n1 = lat + DLAT_DEG;
   if (!from_geog->Transform(1, &e1, &n1)) return "cannot transform reference point";
   const double de = e1 - g.e0, dn = n1 - g.n0;
-  // True north points at grid bearing atan2(de, dn); grid north is the opposite rotation.
-  g.convergence_deg = -std::atan2(de, dn) * 180.0 / std::numbers::pi;
+  // True north points at grid bearing atan2(de, dn); grid north is the opposite
+  // rotation: the convergence (grid north relative to true north, east positive).
+  const double convergence_deg = -std::atan2(de, dn) * 180.0 / std::numbers::pi;
   OGRErr err = OGRERR_NONE;
   const double a = srs.GetSemiMajor(&err);
   const double inv_f = srs.GetInvFlattening(&err);
@@ -322,10 +332,13 @@ inline std::optional<std::string> compute_georef(const OGRSpatialReference& srs_
       std::isfinite(gsf) && gsf > 0.5 && gsf < 1.5 ? std::round(gsf * 1e6) / 1e6 : 1.0;
 
   double wlon = g.e0, wlat = g.n0;
-  if (to_wgs84->Transform(1, &wlon, &wlat)) {
-    g.lat0 = wlat;
-    g.lon0 = wlon;
-  }
+  if (!to_wgs84->Transform(1, &wlon, &wlat)) return "cannot transform reference point to WGS 84";
+  g.lat0 = wlat;
+  g.lon0 = wlon;
+  // Rounded as Mapper keeps them (0.01 deg).
+  const double declination = wmm::declination(model, wlat, wlon, 0.0, year);
+  g.declination_deg = std::round(declination * 100.0) / 100.0;
+  g.grivation_deg = std::round((declination - convergence_deg) * 100.0) / 100.0;
   return std::nullopt;
 }
 
@@ -551,7 +564,23 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
   if (features.empty()) minx = maxx = miny = maxy = 0;
   georef.e0 = std::round((minx + maxx) / 2);
   georef.n0 = std::round((miny + maxy) / 2);
-  if (auto err = detail::compute_georef(*map_srs, georef)) {
+  // Magnetic north as of today.
+  const fs::path cof = AssetRetriever::get_asset(fs::path("wmm") / "WMM.COF");
+  const std::optional<wmm::Model> model = wmm::read_model(cof);
+  if (!model) {
+    std::cerr << "Warning: no World Magnetic Model at " << cof << "; skipping " << output.filename()
+              << std::endl;
+    return stats;
+  }
+  const std::chrono::year_month_day today{
+      std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
+  const double year = wmm::decimal_year(today);
+  if (year < model->epoch || year >= model->epoch + 5) {
+    std::cerr << "Warning: " << model->name << " is valid from " << model->epoch << " to "
+              << model->epoch + 5 << "; the declination of " << output.filename()
+              << " is extrapolated" << std::endl;
+  }
+  if (auto err = detail::compute_georef(*map_srs, georef, *model, year)) {
     std::cerr << "Warning: " << *err << "; skipping " << output.filename() << std::endl;
     return stats;
   }
@@ -603,13 +632,20 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
   const std::string parts =
       "<parts count=\"1\" current=\"0\">\n<part name=\"Blaze\"><objects count=\"" +
       std::to_string(stats.objects) + "\">\n" + objects.str() + "</objects></part>\n</parts>";
-  const std::string notes =
-      "<notes>" +
-      detail::xml_escape(
-          "Draft generated by Blaze from LiDAR "
-          "(https://trailblaze-software.github.io/Blaze). Map up is grid north: set "
-          "the magnetic declination in Map > Georeferencing. Field check before use.") +
-      "</notes>";
+  std::ostringstream declination;
+  declination << std::fixed << std::setprecision(2) << std::abs(georef.declination_deg)
+              << " degrees " << (georef.declination_deg < 0 ? 'W' : 'E') << " on "
+              << static_cast<int>(today.year()) << '-' << std::setw(2) << std::setfill('0')
+              << static_cast<unsigned>(today.month()) << '-' << std::setw(2)
+              << static_cast<unsigned>(today.day());
+  const std::string notes = "<notes>" +
+                            detail::xml_escape(
+                                "Draft generated by Blaze from LiDAR "
+                                "(https://trailblaze-software.github.io/Blaze). Map up is magnetic "
+                                "north: declination " +
+                                declination.str() + " (World Magnetic Model " + model->name +
+                                "). Field check before use.") +
+                            "</notes>";
   Assert(detail::replace_element(xml, "parts", parts), "symbol set has no <parts>");
   Assert(detail::replace_element(xml, "georeferencing", georef.to_xml()),
          "symbol set has no <georeferencing>");

@@ -2,18 +2,24 @@
 #include <gtest/gtest.h>
 #include <ogr_spatialref.h>
 
+#include <chrono>
+#include <cmath>
 #include <fstream>
+#include <memory>
+#include <numbers>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "io/gpkg.hpp"
 #include "io/omap.hpp"
+#include "io/wmm.hpp"
 #include "polyline/polyline.hpp"
 #include "testing/output_dir.hpp"
 #include "utilities/coordinate.hpp"
 #include "utilities/filesystem.hpp"
 #include "utilities/progress_tracker.hpp"
+#include "utilities/resources.hpp"
 
 namespace {
 
@@ -32,6 +38,12 @@ std::string read_file(const fs::path& p) {
   std::ostringstream ss;
   ss << in.rdbuf();
   return ss.str();
+}
+
+// The number after `key` (e.g. `declination="`), or NaN if it is missing.
+double number_after(const std::string& xml, const std::string& key) {
+  const size_t p = xml.find(key);
+  return p == std::string::npos ? NAN : std::stod(xml.substr(p + key.size(), 20));
 }
 
 size_t count_of(const std::string& haystack, const std::string& needle) {
@@ -127,8 +139,14 @@ TEST(Omap, WritesGeoreferencedMap) {
     const size_t p = xml.find("grid_scale_factor=\"") + 19;
     EXPECT_NEAR(std::stod(xml.substr(p, 12)), 1.000093, 2e-6);
   }
-  // Convergence ~ dlon * sin(lat) = 2.22 deg * sin(-36.1 deg) ~ -1.31 deg; grivation 0.
-  EXPECT_NE(xml.find("declination=\"-1.31\""), std::string::npos);
+  // Map up is magnetic north: south-east Australia, declination about 12.5 deg E.
+  // Mapper takes the convergence as declination - grivation: ~ dlon * sin(lat) =
+  // 2.22 deg * sin(-36.1 deg) ~ -1.31 deg.
+  const double declination = number_after(xml, "declination=\""),
+               grivation = number_after(xml, "grivation=\"");
+  EXPECT_GT(declination, 11);
+  EXPECT_LT(declination, 14);
+  EXPECT_NEAR(declination - grivation, -1.31, 0.011);
   // Ref point: centre of the data extent (E-50..E+200, N-50..N+200).
   EXPECT_NE(xml.find("<ref_point x=\"700075\" y=\"6000075\"/>"), std::string::npos);
   // Southern hemisphere, east of the central meridian (147E).
@@ -143,13 +161,61 @@ TEST(Omap, WritesGeoreferencedMap) {
   const std::string forest_xml = xml.substr(forest, forest_end - forest);
   EXPECT_NE(forest_xml.find("<coords count=\"9\">"), std::string::npos);
   EXPECT_EQ(count_of(forest_xml, " 18;"), 2u);
-  // 1:15000, 1 m = 66.67 map units; (E, N) is 75 m west and south of the ref point
-  // -> x = -75 m, y = +75 m (Mapper's y axis points down).
-  const double k = 1e6 / 15000.0;
-  const auto gsf_pos = xml.find("grid_scale_factor=\"") + 19;
-  const double gsf = std::stod(xml.substr(gsf_pos, 12));
-  const long long x = std::llround(-75 * k / gsf), y = std::llround(75 * k / gsf);
+  // 1:15000, 1 m = 66.67 map units; (E, N) is 75 m west and south of the ref point,
+  // turned by the grivation (Mapper's y axis points down).
+  const double k = 1e6 / 15000.0 / number_after(xml, "grid_scale_factor=\"");
+  const double a = grivation * std::numbers::pi / 180;
+  const long long x = std::llround((-75 * std::cos(a) + 75 * std::sin(a)) * k),
+                  y = std::llround((75 * std::sin(a) + 75 * std::cos(a)) * k);
   EXPECT_NE(forest_xml.find(std::to_string(x) + " " + std::to_string(y) + ";"), std::string::npos);
+}
+
+TEST(Omap, MapUpIsMagneticNorth) {
+  // A 200 m line from (E, N) due magnetic north (today, by the World Magnetic
+  // Model) is vertical on the map and points up. Unturned, it would lean ~14 deg.
+  const double E = 700000, N = 6000000, L = 200, RAD = std::numbers::pi / 180;
+  OGRSpatialReference utm, wgs84;
+  utm.importFromEPSG(32755);
+  wgs84.SetWellKnownGeogCS("WGS84");
+  utm.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+  wgs84.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+  std::unique_ptr<OGRCoordinateTransformation> to_wgs84(
+      OGRCreateCoordinateTransformation(&utm, &wgs84)),
+      to_utm(OGRCreateCoordinateTransformation(&wgs84, &utm));
+  double lon = E, lat = N;
+  ASSERT_TRUE(to_wgs84->Transform(1, &lon, &lat));
+  const std::chrono::year_month_day today{
+      std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
+  const auto model = wmm::read_model(AssetRetriever::get_asset("wmm/WMM.COF"));
+  ASSERT_TRUE(model.has_value());
+  const double d = wmm::declination(*model, lat, lon, 0, wmm::decimal_year(today)) * RAD;
+  // Step L metres along azimuth d on the WGS 84 ellipsoid (radii of curvature).
+  const double a = 6378137, f = 1 / 298.257223563, e2 = f * (2 - f), s = std::sin(lat * RAD);
+  const double meridian = a * (1 - e2) / std::pow(1 - e2 * s * s, 1.5),
+               normal = a / std::sqrt(1 - e2 * s * s);
+  double lon_b = lon + L * std::sin(d) / (normal * std::cos(lat * RAD)) / RAD,
+         lat_b = lat + L * std::cos(d) / meridian / RAD;
+  ASSERT_TRUE(to_utm->Transform(1, &lon_b, &lat_b));
+
+  const fs::path gpkg = blaze::test::unique_test_output_path("omap_north_src", ".gpkg");
+  const fs::path out = blaze::test::unique_test_output_path("omap_north_out", ".omap");
+  {
+    GPKGWriter writer(gpkg.string(), utm55s_wkt(), "Contour");
+    writer.write_polyline(Polyline{"101_Contour", "", {{E, N}, {lon_b, lat_b}}});
+  }
+  ASSERT_EQ(omap::write_omap({gpkg}, out, omap::symbol_set_for(MapSpec::ISOM, 15000), MapSpec::ISOM,
+                             ProgressTracker())
+                .objects,
+            1u);
+  const std::string xml = read_file(out);
+  const size_t c = xml.find("<coords count=\"2\">", xml.find("<parts "));
+  ASSERT_NE(c, std::string::npos);
+  long long x1, y1, x2, y2;
+  char sep;
+  std::istringstream(xml.substr(c + 18)) >> x1 >> y1 >> sep >> x2 >> y2;
+  // 0.01 deg (Mapper's precision) over 200 m is 0.035 m, 2.3 map units.
+  EXPECT_NEAR(static_cast<double>(x2 - x1), 0, 5);
+  EXPECT_NEAR(static_cast<double>(y2 - y1), -L * 1e6 / 15000, 5);  // up: Mapper's y points down
 }
 
 TEST(Omap, AddsExistingTemplatesBehindTheMap) {

@@ -1275,12 +1275,15 @@ def all_coords(e: ET.Element) -> list[tuple[int, int]]:
 
 
 def pattern_items(s: Set, code: str):
-    """(cell width, cell height, [element paths]) of a symbol's point pattern, in mm at the spec's scale."""
+    """(cell width, cell height, [element paths], [their centres in the cell]) of a
+    symbol's point pattern, in mm at the spec's scale; a triangle's centre is its centroid."""
     p = next(e for e in s.syms[code].iter(NS + "pattern") if e.get("type") == "2")
     k = 1000 * s.k
     w, h = int(need(p.get("point_distance"), "dx")) / k, int(need(p.get("line_spacing"), "dy")) / k
     sym = need(p.find(f"{NS}symbol/{NS}point_symbol"), "pattern symbol")
-    return w, h, [[(x / k, y / k) for x, y in all_coords(e)] for e in sym.findall(NS + "element")]
+    paths = [[(x / k, y / k) for x, y in all_coords(e)] for e in sym.findall(NS + "element")]
+    centres = [(sum(x for x, _ in p[:3]) / len(p[:3]) % w, sum(y for _, y in p[:3]) / len(p[:3]) % h) for p in paths]
+    return w, h, paths, centres
 
 
 NEIGHBOURS = re.compile(r"(maximum|minimum) centre to centre distance between neighbouring \w+ is ([\d.]+) mm")
@@ -1293,9 +1296,10 @@ TRIANGLES = {
 
 
 def largest_hole(w: float, h: float, centres: list) -> float:
-    """Radius (mm) of the largest empty circle of the tiled centres: every point
-    of a coarse grid that could be within reach of the maximum, climbed uphill."""
-    pts = [(x % w + i * w, y % h + j * h) for x, y in centres for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    """Radius (mm) of the largest empty circle of the tiled centres (in the cell):
+    every point of a coarse grid that could be within reach of the maximum, climbed
+    uphill. Within 0.003 mm of the exact (Voronoi) value, never above it."""
+    pts = [(x + i * w, y + j * h) for x, y in centres for i in (-1, 0, 1) for j in (-1, 0, 1)]
 
     def gap(px: float, py: float) -> float:
         return min(math.hypot(px - x, py - y) for x, y in pts)
@@ -1323,12 +1327,9 @@ def largest_hole(w: float, h: float, centres: list) -> float:
 
 
 # Largest hole of Mapper's own random patterns (ISOM: upstream master, ISSprOM:
-# PR #2504), by largest_hole(), relative to the dot spacing (times the square
-# root of the density, so a sparser legal pattern may have proportionally wider
-# gaps). The regenerated patterns must be at least as even: the spec's "maximum
-# distance between neighbouring dots" read for every gap, not only each dot's
-# nearest neighbour, can only be met by a regular grid, which the text rules out
-# ("randomly").
+# PR #2504) by largest_hole(), times the square root of the density to make it
+# relative to the dot spacing. The regenerated patterns must be at least as even
+# (ISOM_PATTERNS in build_symbol_sets.py says why).
 MAPPER_HOLES = {
     "ISOM": {"113": 0.736, "208": 0.748, "209": 0.745, "210": 0.749, "211": 0.805, "212": 0.738},
     "ISSprOM": {"208": 0.748},
@@ -1371,8 +1372,7 @@ def hole_checks(s: Set, holes: dict) -> list:
     """Holes no larger than Mapper's; triangles of a pattern clear of each other."""
     R = []
     for code, limit in holes.items():
-        w, h, items = pattern_items(s, code)
-        centres = [(sum(x for x, _ in it[:3]) / len(it[:3]), sum(y for _, y in it[:3]) / len(it[:3])) for it in items]
+        w, h, items, centres = pattern_items(s, code)
         hole = largest_hole(w, h, centres)
         got = hole * math.sqrt(len(centres) / (w * h))
         R.append(
@@ -1405,8 +1405,7 @@ def pattern_checks(s: Set, texts: dict, triangles: dict) -> list:
         dens = DENSITY.search(text)
         if not limits and not dens:
             continue
-        w, h, items = pattern_items(s, code)
-        centres = [(sum(x for x, _ in it[:3]) / len(it[:3]), sum(y for _, y in it[:3]) / len(it[:3])) for it in items]
+        w, h, items, centres = pattern_items(s, code)
         nn = [
             min(
                 math.hypot(a[0] - b[0] - i * w, a[1] - b[1] - j * h)
