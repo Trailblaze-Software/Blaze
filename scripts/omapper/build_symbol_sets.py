@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import hashlib
 import html
 import math
@@ -99,7 +100,9 @@ def fetch(sha: str, path: str, cache: Path) -> Path:
 # --------------------------------------------------------------------------
 # Symbol descriptions: the text of the specs themselves (Revision 6). The IOF
 # site refuses scripted downloads; these are Orienteering Austria's copies,
-# pinned by checksum. Reading them needs pdftotext (poppler-utils).
+# pinned by checksum. Reading them needs pdftotext (poppler-utils). The colour
+# definitions (read by check_symbol_sets.py) are the IOF's InDesign export of
+# Revision 4 as mirrored by o-maps.spb.ru.
 # --------------------------------------------------------------------------
 SPEC_PDFS = {
     "ISOM": (
@@ -110,6 +113,10 @@ SPEC_PDFS = {
         "https://www.orienteeringaustria.at/wp-content/uploads/2025/01/"
         "IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf",
         "2c811fbba178f26b1c117f79cf0b32d648e40cf28f9d24451fb65cf0abcf59bb",
+    ),
+    "PCD": (  # IOF Map Specifications - Printing and Colour Definitions, Revision 4 (September 2024)
+        "https://o-maps.spb.ru/rules/iof_printing_rev_4_2024_omaps.pdf",
+        "67527e94c967ee7776ed28626ebb0a40345ea5834a4985d2fc12ed9f3b936abd",
     ),
 }
 
@@ -122,7 +129,7 @@ def fetch_spec(which: str, cache: Path) -> Path:
         with urllib.request.urlopen(url) as r:
             dest.write_bytes(r.read())
     if hashlib.sha256(dest.read_bytes()).hexdigest() != sha256:
-        raise ValueError(f"{dest}: not the pinned {which} Revision 6 PDF")
+        raise ValueError(f"{dest}: not the pinned {which} PDF")
     return dest
 
 
@@ -136,6 +143,24 @@ def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
     in the right-hand column under its heading, up to the next heading, without
     the drawing's labels (smaller type, left of the column) or the "Colour:" line.
     Paragraphs are separated by newlines."""
+    return {
+        code: (name, "\n".join(x for x in (re.sub(r"\s*Colour:.*$", "", x) for x in paras) if x))
+        for code, (name, paras) in _spec_entries(pdf).items()
+    }
+
+
+def spec_colours(pdf: Path) -> dict[str, str | None]:
+    """{code: the text of its "Colour:" line, e.g. "brown." or None} of an IOF spec."""
+    out = {}
+    for code, (_, paras) in _spec_entries(pdf).items():
+        m = re.search(r"Colour:\s*(.*)$", " ".join(paras))
+        out[code] = m.group(1).strip() if m else None
+    return out
+
+
+@functools.cache
+def _spec_entries(pdf: Path) -> dict[str, tuple[str, list[str]]]:
+    """{code: (name, paragraphs)} for spec_texts and spec_colours."""
     try:
         out = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
     except FileNotFoundError:
@@ -207,7 +232,7 @@ def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
                 found[cur][1].append((text, x1 < right - 15))  # a short line may end a paragraph
         if breaks:  # a section starts below the last line of text
             cur = None
-    res = {}
+    res: dict[str, tuple[str, list[str]]] = {}
     for code, (name, lines_) in found.items():
         paras, p = [], ""
         for text, short in lines_:
@@ -222,7 +247,7 @@ def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
                 paras.append(p)
                 p = ""
         paras.append(p)
-        res[code] = (name, "\n".join(x for x in (re.sub(r"\s*Colour:.*$", "", x) for x in paras) if x))
+        res[code] = (name, paras)
     return res
 
 
@@ -262,9 +287,10 @@ def spec_descriptions(root: ET.Element, spec: dict[str, tuple[str, str]]) -> Non
 # --------------------------------------------------------------------------
 # Colours: IOF Printing and Colour Definitions Rev 4, p. 6 (ISOM / ISSprOM
 # columns), in its order (top = printed last). "(extra)" colours are not in
-# the IOF table; Mapper needs them to layer some symbols (narrow ride
-# backgrounds, undergrowth stripes) and its logo. Spot definitions keep
-# Mapper's spot-colour printing working; the CMYK values are the IOF ones.
+# the IOF table: ISOM 508 draws a narrow ride on "a slightly thicker line of
+# yellow, green 30% or green 60% as background", which must lie above the
+# green it crosses, and no IOF colour of those tints does. Spot definitions
+# keep Mapper's spot-colour printing working; the CMYK values are the IOF ones.
 # --------------------------------------------------------------------------
 PURPLE, BLACK, BLUE, BROWN, GREEN, YELLOW = "PURPLE", "BLACK", "BLUE", "BROWN", "GREEN", "YELLOW"
 
@@ -297,7 +323,6 @@ ISOM_COLOURS = [
     ("Green 60% area symbols", (48, 0, 60, 0), [(0.6, GREEN)], False),
     ("Green 30% area symbols", (24, 0, 30, 0), [(0.3, GREEN)], False),
     ("Black 35% area symbols", (0, 0, 0, 35), [(0.35, BLACK)], False),
-    ("Green 100% for undergrowth (extra)", (80, 0, 100, 0), [(1, GREEN)], False),
     ("White over Yellow", (0, 0, 0, 0), [(0, YELLOW)], True),
     ("Black for cultivated land and sandy ground", (0, 0, 0, 100), [(1, BLACK)], False),
     ("Yellow 100% area symbols", (0, 27, 79, 0), YELLOW, False),
@@ -338,7 +363,7 @@ MASTER_TO_IOF = {
     "Green 100% for area features": "Green 100% area symbols",
     "Green 60%": "Green 60% area symbols",
     "Green 30%": "Green 30% area symbols",
-    "Green 100% for undergrowth": "Green 100% for undergrowth (extra)",
+    "Green 100% for undergrowth": "Green 100% area symbols",  # 407, 409, 413, 414
     "White over yellow": "White over Yellow",
     "Black for open land": "Black for cultivated land and sandy ground",
     "Yellow": "Yellow 100% area symbols",
@@ -408,6 +433,8 @@ def isom_colour_map(old_name: str, typ: int, code: str):
         return "Lower purple for course overprint"
     if code.startswith("501") and target == "Brown 50% for road infill":
         return "Brown 50% for paved area"  # Mapper's 501.1 uses its road brown
+    if code == "502.2" and target == "Brown 50% for paved area":
+        return "Brown 50% for road infill"  # Mapper's outer carriageway fill (a road)
     return target
 
 
@@ -779,6 +806,220 @@ def crossing_point_line(
 # --------------------------------------------------------------------------
 # ISOM 2017-2 Revision 6
 # --------------------------------------------------------------------------
+# ISOM dot and triangle patterns (0.001 mm, one cell of a periodic tiling),
+# meeting the spec's neighbour distances and densities (113: 0.5-0.6 mm, 3-4
+# dots / mm²; 208: 0.75-1.2 mm, 0.8-1 / mm²; 209: at most 0.6 mm, 2-3 / mm²;
+# 210: 0.45-0.6 mm, 3-4; 211: 0.32-0.4 mm, 6-8; 212: 0.25-0.32 mm, 10-12),
+# each dot's nearest neighbour within them. Mapper's random patterns break them
+# (113: neighbours 0.43 mm apart; 209: up to 0.64 mm; 210-212 slightly too
+# close) and its triangles are not 8:6:5. Read for every gap between dots, the
+# maximum can only be met by a regular grid, which the text rules out
+# ("randomly"), so instead no hole is larger, relative to the dot spacing, than
+# in Mapper's pattern. Generated once: 208-212 by Lloyd relaxation of random
+# points on the periodic cell, taking the most irregular step within those
+# limits; 113, whose 0.5-0.6 mm band relaxation turns into a grid, by letting
+# 0.5 mm discs jostle at random (a hard-disk Monte Carlo) and taking the most
+# irregular arrangement within them. The triangles are then turned at random
+# until none is closer than 0.15 mm (208) / 0.05 mm (209) to another;
+# check_symbol_sets.py checks the results. Triangles: (x, y, angle in mrad) of
+# TRIANGLE_8_6_5 about its centre of gravity.
+ISOM_PATTERNS: dict[str, dict] = {
+    "113": {
+        "cell": (2000, 2000),
+        "dots": [
+            (46, 318),
+            (1270, 325),
+            (744, 454),
+            (1648, 679),
+            (252, 798),
+            (916, 945),
+            (1888, 1165),
+            (1380, 1207),
+            (584, 1400),
+            (124, 1632),
+            (1145, 1667),
+            (1629, 1840),
+            (615, 1910),
+        ],
+    },
+    "208": {
+        "cell": (3000, 3330),
+        "triangles": [
+            (337, 290, 33),
+            (2261, 336, 1886),
+            (1089, 1084, 5160),
+            (2773, 1316, 5008),
+            (1796, 1725, 1415),
+            (828, 2206, 3928),
+            (2985, 2508, 5489),
+            (2062, 2601, 5637),
+            (1287, 3286, 4874),
+        ],
+    },
+    "209": {
+        "cell": (2000, 2000),
+        "triangles": [
+            (1417, 80, 389),
+            (592, 178, 6032),
+            (124, 532, 5099),
+            (1084, 586, 2868),
+            (1661, 644, 3563),
+            (778, 984, 2128),
+            (1622, 1187, 3937),
+            (381, 1325, 2939),
+            (1083, 1605, 1134),
+            (9, 1772, 3230),
+        ],
+    },
+    "210": {
+        "cell": (2000, 2000),
+        "dots": [
+            (508, 307),
+            (4, 313),
+            (1530, 387),
+            (1031, 569),
+            (98, 782),
+            (1507, 922),
+            (638, 960),
+            (103, 1271),
+            (1055, 1326),
+            (1603, 1438),
+            (522, 1600),
+            (10, 1839),
+            (1392, 1898),
+            (903, 1958),
+        ],
+    },
+    "211": {
+        "cell": (2000, 2000),
+        "dots": [
+            (1087, 37),
+            (1819, 58),
+            (269, 127),
+            (1454, 216),
+            (593, 379),
+            (959, 395),
+            (1802, 425),
+            (207, 493),
+            (1347, 567),
+            (1883, 759),
+            (994, 798),
+            (270, 822),
+            (638, 863),
+            (1526, 892),
+            (1203, 1114),
+            (1876, 1130),
+            (307, 1150),
+            (860, 1271),
+            (1503, 1338),
+            (562, 1412),
+            (81, 1443),
+            (1094, 1587),
+            (1727, 1621),
+            (400, 1730),
+            (51, 1807),
+            (1423, 1818),
+            (728, 1896),
+        ],
+    },
+    "212": {
+        "cell": (2000, 2000),
+        "dots": [
+            (1164, 32),
+            (1932, 65),
+            (688, 99),
+            (1500, 145),
+            (407, 167),
+            (938, 250),
+            (116, 285),
+            (1747, 294),
+            (1220, 322),
+            (402, 438),
+            (687, 448),
+            (1476, 456),
+            (1903, 512),
+            (954, 591),
+            (165, 612),
+            (1216, 622),
+            (1641, 668),
+            (467, 730),
+            (759, 817),
+            (1900, 820),
+            (1373, 835),
+            (201, 905),
+            (1082, 949),
+            (1614, 988),
+            (510, 1046),
+            (1869, 1123),
+            (836, 1143),
+            (141, 1157),
+            (1364, 1161),
+            (1113, 1312),
+            (350, 1317),
+            (1654, 1326),
+            (624, 1372),
+            (28, 1424),
+            (1370, 1479),
+            (902, 1506),
+            (1794, 1583),
+            (323, 1608),
+            (1550, 1669),
+            (661, 1676),
+            (1149, 1690),
+            (21, 1742),
+            (483, 1874),
+            (896, 1877),
+            (1394, 1879),
+            (1718, 1908),
+            (204, 1949),
+        ],
+    },
+}
+# 208.1: sides 0.8, 0.6 and 0.5 mm, about its centre of gravity.
+TRIANGLE_8_6_5 = [(124.67, 377.0), (124.67, -423.0), (-249.33, 46.0)]
+
+
+def scaled_pattern(pattern: dict, k: float) -> dict:
+    """An ISOM_PATTERNS entry enlarged by k (ISSprOM 208: 120 %)."""
+    out = {"cell": tuple(round(v * k) for v in pattern["cell"]), "scale": pattern.get("scale", 1.0) * k}
+    if "dots" in pattern:
+        out["dots"] = [(round(x * k), round(y * k)) for x, y in pattern["dots"]]
+    else:
+        out["triangles"] = [(round(x * k), round(y * k), a) for x, y, a in pattern["triangles"]]
+    return out
+
+
+def set_pattern(s: ET.Element, pattern: dict) -> None:
+    """Replace the elements of area symbol s's point pattern with `pattern`'s
+    dots or triangles, each a copy of the pattern's first element."""
+    p = next(e for e in s.iter(q("pattern")) if e.get("type") == "2")
+    w, h = pattern["cell"]
+    p.attrib.update(point_distance=str(w), line_spacing=str(h), line_offset="0", offset_along_line="0")
+    ps = child(p, "symbol", "point_symbol")
+    elements = ps.findall(q("element"))
+    template = copy.deepcopy(elements[0])
+    for e in elements:
+        ps.remove(e)
+    if "dots" in pattern:
+        paths = [f"{x} {y};" for x, y in pattern["dots"]]
+    else:
+        k = pattern.get("scale", 1.0)
+        paths = []
+        for x, y, a in pattern["triangles"]:
+            c, sn = math.cos(a / 1000), math.sin(a / 1000)
+            v = [(round(x + k * (u * c - w_ * sn)), round(y + k * (u * sn + w_ * c))) for u, w_ in TRIANGLE_8_6_5]
+            paths.append("".join(f"{px} {py};" for px, py in v) + f"{v[0][0]} {v[0][1]} 18;")
+    for path in paths:
+        e = copy.deepcopy(template)
+        cs = child(e, "object", "coords")
+        for c in list(cs):
+            cs.remove(c)
+        cs.text = path
+        cs.set("count", str(path.count(";")))
+        ps.append(e)
+    ps.set("elements", str(len(paths)))
+
+
 def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTree[ET.Element]:
     tree = ET.parse(master_path)
     root = root_of(tree)
@@ -880,7 +1121,36 @@ def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTr
     # --- Man-made features -----------------------------------------------
     set_attr(root, "501.2", "line_symbol", "line_width", 140, 100)  # bordered with 0.1 mm
     set_top(root, "501.1", "area_symbol", "min_area", 1000)  # 1 x 1 mm
+    # 501.2 on its own in the road-outline black, as inside 501, so a road joining
+    # the paved area covers it either way (Mapper: the black above purple).
+    set_top(root, "501.2", "line_symbol", "color", ci["Black 100% for road outline"])
     rename(root, "508", "Narrow ride or linear trace through the terrain")
+    # Private parts: Mapper's names carry its old colours and codes.
+    for top, names in (
+        ("501", {"501.1": ("501.1", "Paved area, fill"), "501.2": ("501.2", "Paved area, bounding line")}),
+        (
+            "502.2",
+            {
+                "501.1": ("502.2.1", "Road with two carriageways, outer part"),
+                "501.2": ("502.2.2", "Road with two carriageways, inner part"),
+            },
+        ),
+        ("508.2", {"508.4.1": ("508.2.1", "White background")}),
+        ("508.3", {"508.2.1": ("508.3.1", "Green 30% background")}),
+        ("508.4", {"508.3.1": ("508.4.1", "Green 60% background")}),
+    ):
+        for part in sym(root, top).iter(q("part")):
+            s = part.find(q("symbol"))
+            if s is None:  # a reference to a symbol of the set (508)
+                continue
+            code, name = names[attr(s, "code")]
+            s.set("code", code)
+            s.set("name", name)
+    # 532 Stairway: "Colour: black." (p. 36), where symbols with white say so
+    # (203.2, 417, 509). Mapper fills it white over green, hiding what is
+    # under the steps; nothing between the lines here.
+    for code in ("532", "532.1"):
+        set_top(root, code, "line_symbol", "color", -1)
     # 509 Railway (p. 32): black, 0.35 mm between the 0.1 mm edges (0.45 mm
     # overall), white dashes 1.0 mm every 2.5 mm. IOF colour order puts white
     # above black, so draw it as Mapper PR #2524 does: a solid black 0.45 mm
@@ -1010,6 +1280,62 @@ def build_isom(master_path: Path, pr_path: Path, spec_pdf: Path) -> ET.ElementTr
     # (the 1:7 500 drawings measure 1.651 / 0.349); Mapper's dashes are 2.0 mm.
     for code in ("106", "514", "517"):
         set_top(root, code, "line_symbol", "dash_length", 1650)
+
+    # --- Full audit against the drawings and text (labels are map mm) ---------
+    # Ticks: the labelled length is the part beyond the line's edge (3.8: 104,
+    # 201, 202, 518, 528, 529), as Mapper draws most of them.
+    # 103: slope line 0.4 mm (OM) beyond the 0.1 mm form line (Mapper: 0.42).
+    edit_coords(sym(root, "103.1"), lambda x, y: (x, -450 if y == -470 else y))
+    # 102: the drawing has a slope line on the index contour too (0.14 mm,
+    # 0.4 mm beyond the 0.25 mm line); Mapper has none.
+    slope = copy.deepcopy(sym(root, "101.1"))
+    slope.set("code", "102.2")
+    slope.set("name", "Slope line, index contour")
+    child(slope, "description").text = "Use this symbol for slope lines on index contours."
+    edit_coords(slope, lambda x, y: (x, -525 if y == -470 else y))
+    insert_after(root, "102.1", slope)
+    # 202 with tags: tags 0.4 mm beyond the line (3.8); Mapper's inner ones 0.375.
+    edit_coords(sym(root, "202.2"), lambda x, y: (x, 525 if y == 500 else y))
+    # 202 without tags: "min. 0.65 (OM)" with round ends (p. 19): 0.4 mm of line.
+    set_top(root, "202", "line_symbol", "minimum_length", 400)
+    edit_coords(sym(root, "202.1"), lambda x, y: (200 if x == 300 else -200 if x == -300 else x, y))
+    # 105.1: "Minimum length: 1.4 mm" (Mapper: none).
+    set_top(root, "105.1", "line_symbol", "minimum_length", 1400)
+    # 512: end ticks at 60° (p. 32), 0.4 mm beyond the 0.18 mm line; Mapper's
+    # are at 55°. 512.2 footbridge: 0.5 mm (OM) past each side of a 0.3 mm
+    # watercourse, 1.3 mm long (Mapper: 1.25).
+    for code in ("512", "512.1"):
+        edit_coords(sym(root, code), lambda x, y: (x - 48 * (x > 0) + 48 * (x < 0), y) if y == -436 else (x, y))
+    edit_coords(sym(root, "512.2"), lambda x, y: (x, 650 if y == 625 else -650 if y == -625 else y))
+    # 516, 517: ticks at 60°, 0.40 mm beyond the 0.14 mm line (3.8), as 518;
+    # Mapper's reach 0.42.
+    for code in ("516", "517"):
+        edit_coords(sym(root, code), lambda x, y: (240, 416) if (x, y) == (250, 433) else (x, y))
+    # Minimum areas: 405 openings may be 0.55 x 0.55 mm inside 410 (p. 27);
+    # the 408 and 410 variants as their spec symbols (0.7 x 0.7, 0.55 x 0.55).
+    set_top(root, "405", "area_symbol", "min_area", 303)
+    for code in ("408", "408.1", "408.2"):
+        set_top(root, code, "area_symbol", "min_area", 490)
+    for code in ("410", "410.1", "410.2", "410.3"):
+        set_top(root, code, "area_symbol", "min_area", 303)
+    # 406 / 408 "Minimum width: 0.4 mm / 0.3 mm": line symbols for them, as
+    # Mapper has for 410 (410.4).
+    for code, after, name, colour, width in (
+        ("406.2", "406.1", "Vegetation: slow running, minimum width", "Green 30% area symbols", 400),
+        ("408.3", "408.2", "Vegetation: walk, minimum width", "Green 60% area symbols", 300),
+    ):
+        narrow = copy.deepcopy(sym(root, "410.4"))
+        narrow.set("code", code)
+        narrow.set("name", name)
+        child(narrow, "description").text = "Use this symbol for areas at the minimum width."
+        ls = child(narrow, "line_symbol")
+        ls.set("color", str(ci[colour]))
+        ls.set("line_width", str(width))
+        insert_after(root, after, narrow)
+    # Dot and triangle patterns: the spec's neighbour distances and densities
+    # (113, 208-212); Mapper's patterns put dots too close.
+    for code, pattern in ISOM_PATTERNS.items():
+        set_pattern(sym(root, code), pattern)
     # 419: green X 0.9 x 0.9 mm (OM) (3.8); Mapper's is 0.907. The 0.36 mm
     # white mask (0.09 mm all round) keeps its line ends at ±0.45 mm.
     edit_coords(sym(root, "419"), lambda x, y: (x * 386 / 390, y * 386 / 390) if abs(x) == 390 else (x, y))
@@ -1130,7 +1456,6 @@ ISSPROM_COLOURS = [
     ("Green 100% area symbols", (80, 0, 100, 0), [(1, GREEN)], False),
     ("Green 60% area symbols", (48, 0, 60, 0), [(0.6, GREEN)], False),
     ("Green 30% area symbols", (24, 0, 30, 0), [(0.3, GREEN)], False),
-    ("Green 100% for undergrowth (extra)", (80, 0, 100, 0), [(1, GREEN)], False),
     ("Black 35% area symbols", (0, 0, 0, 35), [(0.35, BLACK)], False),
     ("White over Yellow", (0, 0, 0, 0), [(0, YELLOW)], True),
     ("Black for cultivated land and sandy ground", (0, 0, 0, 100), [(1, BLACK)], False),
@@ -1145,7 +1470,7 @@ PR2504_TO_IOF = {
     "Dark green line symbols ISSprOM": "Dark green line symbols",
     "Black 50% for large buildings and tramway": "Black 50% for large buildings",
     "Yellow 100% + Green 50%": "Olive green",
-    "dev Green100% above Yellow (ISOM 407 & 409)": "Green 100% for undergrowth (extra)",
+    "dev Green100% above Yellow (ISOM 407 & 409)": "Green 100% area symbols",
     "Black 30% area symbols": None,  # unused
     "White over yellow": "White over Yellow",
     # Mapper logo colours: the logo (999) is removed.
@@ -1251,10 +1576,25 @@ def fix_issprom(path: Path, spec_pdf: Path) -> ET.ElementTree[ET.Element]:
     set_top(root, "510", "line_symbol", "minimum_length", 3750)  # 3.75 mm
     set_top(root, "520", "area_symbol", "min_area", 250)  # 0.25 mm²
     set_attr(root, "714", "area_symbol", "min_area", 500, 250)  # 0.25 mm²
-    # 532 Stairway: "Colour: black", white between the border lines (p. 27);
-    # the PR fills it brown. White masks a paved area underneath, as in ISOM.
+    # 532 Stairway: "Colour: black." (p. 27), where symbols with white say so;
+    # the PR fills it brown. Nothing between the lines, as in ISOM.
     for code in ("532", "532.1", "532.8", "532.9"):
-        next(sym(root, code).iter(q("line_symbol"))).set("color", str(ci["White over green and brown"]))
+        set_top(root, code, "line_symbol", "color", -1)
+    # 501.4.4 and 505 (the 1.4 / 1.6 mm paths): fill in the road-infill brown like
+    # the wider ones; the PR's paved-area brown lies below green and blue areas,
+    # so the path's fill vanished wherever it crossed them.
+    for code, brown in (("501.4.4", "Brown 50% for road infill"), ("505", "Brown 30% for road infill")):
+        set_top(root, code, "line_symbol", "color", ci[brown])
+    # 509.2 Tramway: "Colour: black." Black 100%, not the road-outline black the
+    # PR uses, which a path's infill covers where it crosses the tramway.
+    for b in sym(root, "509.2").iter(q("border")):
+        b.set("color", str(ci["Black 100%"]))
+    # 512.3 over 709: "replaced with colour 100% upper purple within striped area"
+    # (p. 23). Upper purple between the area's own white stripes (the PR: lower
+    # purple and the course-overprint white).
+    stripes, purple = sym(root, "512.3.1").iter(q("pattern"))
+    stripes.set("color", str(ci["White stripes for area passable at two levels"]))
+    purple.set("color", str(ci["Upper purple for course overprint"]))
     # 207: "permitted to enlarge this symbol by 20% (edge length 1.44 mm)".
     insert_after(root, "207", enlarged(sym(root, "207"), "207.1", "Boulder cluster, large", 1.2))
     # 410: "green / green 60% / green 30%" (errata 01.02.2024): better running in
@@ -1278,9 +1618,13 @@ def fix_issprom(path: Path, spec_pdf: Path) -> ET.ElementTree[ET.Element]:
             ci["Green 30% area symbols"],
         ),
     )
-    # 512.1 "Minimum: one triangle in complex situation" (p. 22): the line's
-    # triangle (0.7 mm base, 0.7 mm high, black) as a point for a single one,
-    # its origin on the base like the line's.
+    # 512.1: equilateral triangles of side 0.7 mm (4.8, p. 30: 0.606 mm high),
+    # side by side every 0.7 mm (p. 22). The PR's are 0.7 mm high, every 0.65 mm,
+    # so they overlap.
+    edit_coords(sym(root, "512.1"), lambda x, y: (x, -606 if y == -700 else y))
+    set_top(root, "512.1", "line_symbol", "segment_length", 700)
+    # "Minimum: one triangle in complex situation" (p. 22): the line's triangle
+    # as a point for a single one, its origin on the base like the line's.
     tri = ET.Element(
         q("symbol"), {"type": "1", "id": "0", "code": "512.1.1", "name": "Bridge or tunnel entrance, single triangle"}
     )
@@ -1341,6 +1685,49 @@ def fix_issprom(path: Path, spec_pdf: Path) -> ET.ElementTree[ET.Element]:
     # 527: arms end 1.5 mm apart and the stem 1.5 mm below the apex (centre
     # lines), centre 0.59 mm below the apex; the PR's centre is 0.481 down.
     edit_coords(sym(root, "527"), lambda x, y: (x, y - 109))
+
+    # --- Full audit against the drawings and text (labels are map mm) ---------
+    # 105.1.1 (minimum size): the 105.1 dot (ø0.7) and line (0.27); the PR has
+    # ø0.6 and 0.21. 107.1: 0.37 mm wide like 107 (the PR: 0.36).
+    set_attr(root, "105.1.1", "point_symbol", "inner_radius", 300, 350)
+    set_attr(root, "105.1.1", "line_symbol", "line_width", 210, 270)
+    edit_coords(sym(root, "107.1"), lambda x, y: (185 if x == 180 else -185 if x == -180 else x, y))
+    # 202.1 (round ends): 1.1 mm (OM) like 202.3, its minimum size: 0.8 mm of line.
+    set_top(root, "202.1", "line_symbol", "minimum_length", 800)
+    # 408.1 / 410.1: white stripes over the screen as 406.1 and ISOM (the PR
+    # leaves gaps, which show whatever lies below), at the spec symbols'
+    # minimum areas (408: 0.5, 410: 0.3 mm²).
+    for code, colour in (("408.1", "Green 60% area symbols"), ("410.1", "Green 100% area symbols")):
+        a = child(sym(root, code), "area_symbol")
+        a.set("inner_color", str(ci[colour]))
+        p = child(a, "pattern")
+        p.set("color", str(ci["White over green and brown"]))
+        p.set("line_width", "400")
+    for code, mm2 in (("408.1", 500), ("408.2", 500), ("410.1", 300), ("410.3", 300), ("410.4", 300)):
+        set_top(root, code, "area_symbol", "min_area", mm2)
+    # 414: alternate rows offset by half the 2.9 mm repeat (p. 19); the PR: 1.0.
+    for code in ("414", "414.1"):
+        sym(root, code).findall(f"{q('area_symbol')}/{q('pattern')}")[1].set("offset_along_line", "1450")
+    # 501 "Minimum width: 0.35 mm (IM)": the narrowest paved path lines (the PR:
+    # 0.4 mm, footprint 1.6 m).
+    for code, traffic in (("501.4", "light"), ("501.4.4", "heavy")):
+        set_top(root, code, "line_symbol", "line_width", 350)
+        sym(root, code).set("name", f"Paved footpath or track, {traffic} traffic, footprint: 1.4 m, minimum width")
+    # 532 at 2, 3 and 4 m: the borders inside the width as 532 (1.6 m); the PR
+    # centres them on its edges, 0.1 mm narrower than named.
+    for code in ("532.1", "532.8", "532.9"):
+        for b in sym(root, code).iter(q("border")):
+            b.set("shift", "50")
+    # 533 "Minimum area: 65 m²" is 4.06 mm² at 1:4 000 (the PR: 4.0).
+    set_top(root, "533", "area_symbol", "min_area", 4063)
+    # 704: "The numbers are orientated to north."
+    for code in ("704", "704.1"):
+        child(sym(root, code), "text_symbol").attrib.pop("rotatable", None)
+    # 714.1 (minimum size): "Minimum width: 0.5 mm" outside (the PR: 0.8 mm).
+    edit_coords(sym(root, "714.1"), lambda x, y: (x * 200 / 350, y * 200 / 350))
+    # 208: triangles of 0.6, 0.72 and 0.96 mm (p. 13, 4.8), ISOM's pattern
+    # enlarged 120 % (the PR's triangles are Mapper's ISOM ones enlarged).
+    set_pattern(sym(root, "208"), scaled_pattern(ISOM_PATTERNS["208"], 1.2))
 
     spec_descriptions(root, spec_texts(spec_pdf))
     # 511.1: 511 with 0.8 mm mast squares (p. 22); split so only the bar scales at bends.

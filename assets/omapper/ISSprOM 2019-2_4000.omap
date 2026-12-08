@@ -4,7 +4,7 @@
 <georeferencing scale="4000">
 <projected_crs id="Local" />
 </georeferencing>
-<colors count="35">
+<colors count="34">
 <color priority="0" name="Upper purple for course overprint" c="0.35" m="0.85" y="0" k="0" opacity="1">
 <spotcolors knockout="true">
 <namedcolor>PURPLE</namedcolor>
@@ -170,7 +170,7 @@
 <color priority="23" name="Olive green" c="0.38" m="0.27" y="1" k="0" opacity="1">
 <spotcolors>
 <component factor="0.5" spotcolor="5" />
-<component factor="1" spotcolor="32" />
+<component factor="1" spotcolor="31" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="0.62" g="0.73" b="0" />
@@ -204,51 +204,44 @@
 <cmyk method="custom" />
 <rgb method="cmyk" r="0.76" g="1" b="0.7" />
 </color>
-<color priority="28" name="Green 100% for undergrowth (extra)" c="0.8" m="0" y="1" k="0" opacity="1">
-<spotcolors>
-<component factor="1" spotcolor="5" />
-</spotcolors>
-<cmyk method="custom" />
-<rgb method="cmyk" r="0.2" g="1" b="0" />
-</color>
-<color priority="29" name="Black 35% area symbols" c="0" m="0" y="0" k="0.35" opacity="1">
+<color priority="28" name="Black 35% area symbols" c="0" m="0" y="0" k="0.35" opacity="1">
 <spotcolors>
 <component factor="0.35" spotcolor="4" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="0.65" g="0.65" b="0.65" />
 </color>
-<color priority="30" name="White over Yellow" c="0" m="0" y="0" k="0" opacity="1">
+<color priority="29" name="White over Yellow" c="0" m="0" y="0" k="0" opacity="1">
 <spotcolors knockout="true">
-<component factor="0" spotcolor="32" />
+<component factor="0" spotcolor="31" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="1" g="1" b="1" />
 </color>
-<color priority="31" name="Black for cultivated land and sandy ground" c="0" m="0" y="0" k="1" opacity="1">
+<color priority="30" name="Black for cultivated land and sandy ground" c="0" m="0" y="0" k="1" opacity="1">
 <spotcolors>
 <component factor="1" spotcolor="4" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="0" g="0" b="0" />
 </color>
-<color priority="32" name="Yellow 100% area symbols" c="0" m="0.27" y="0.79" k="0" opacity="1">
+<color priority="31" name="Yellow 100% area symbols" c="0" m="0.27" y="0.79" k="0" opacity="1">
 <spotcolors>
 <namedcolor>YELLOW</namedcolor>
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="1" g="0.73" b="0.21" />
 </color>
-<color priority="33" name="Yellow 75% area symbols" c="0" m="0.2" y="0.59" k="0" opacity="1">
+<color priority="32" name="Yellow 75% area symbols" c="0" m="0.2" y="0.59" k="0" opacity="1">
 <spotcolors>
-<component factor="0.75" spotcolor="32" />
+<component factor="0.75" spotcolor="31" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="1" g="0.8" b="0.41" />
 </color>
-<color priority="34" name="Yellow 50% area symbols" c="0" m="0.14" y="0.4" k="0" opacity="1">
+<color priority="33" name="Yellow 50% area symbols" c="0" m="0.14" y="0.4" k="0" opacity="1">
 <spotcolors>
-<component factor="0.5" spotcolor="32" />
+<component factor="0.5" spotcolor="31" />
 </spotcolors>
 <cmyk method="custom" />
 <rgb method="cmyk" r="1" g="0.86" b="0.6" />
@@ -473,7 +466,7 @@ Minimum length: 1.4 mm (footprint 5.6 m).</description>
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="2">
 <element>
 <symbol type="1" code="">
-<point_symbol inner_radius="300" inner_color="9" outer_width="0" outer_color="-1" elements="0" />
+<point_symbol inner_radius="350" inner_color="9" outer_width="0" outer_color="-1" elements="0" />
 </symbol>
 <object type="0">
 <coords count="1">
@@ -483,7 +476,7 @@ Minimum length: 1.4 mm (footprint 5.6 m).</description>
 </element>
 <element>
 <symbol type="2" code="">
-<line_symbol color="9" line_width="210" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0" />
+<line_symbol color="9" line_width="270" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0" />
 </symbol>
 <object type="1">
 <coords count="2">
@@ -548,11 +541,11 @@ Minimum length: 2.0 mm (footprint 8 m).</description>
 <object type="1">
 <coords count="7">
 <coord x="0" y="1000" />
-<coord x="180" y="250" />
-<coord x="180" y="-250" />
+<coord x="185" y="250" />
+<coord x="185" y="-250" />
 <coord x="0" y="-1000" />
-<coord x="-180" y="-250" />
-<coord x="-180" y="250" />
+<coord x="-185" y="-250" />
+<coord x="-185" y="250" />
 <coord x="0" y="1000" />
 </coords>
 <pattern rotation="0">
@@ -928,7 +921,7 @@ Minimum length: 1.1 mm (footprint 4.4 m).</description>
 <description>A passable cliff or quarry.
 A small vertical rock face may be shown without tags. If the direction of fall of the rock face is not apparent from the contours, or to improve legibility, short tags should be drawn in the direction of the fall. For non-vertical cliffs, the tags should be drawn to show the full horizontal extent. For passable rock faces shown without tags the end of the line must be rounded to improve legibility. Minimum height: 0.6 m.
 Minimum length: 1.1 mm (footprint 4.4 m).</description>
-<line_symbol color="4" line_width="300" minimum_length="900" join_style="1" cap_style="1" start_offset="150" end_offset="150" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0" />
+<line_symbol color="4" line_width="300" minimum_length="800" join_style="1" cap_style="1" start_offset="150" end_offset="150" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0" />
 </symbol>
 <symbol type="1" id="33" code="202.2" name="Passable rock face, minimum size">
 <description>A passable cliff or quarry.
@@ -1129,11 +1122,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="-936" y="-1692" />
-<coord x="-372" y="-1476" flags="32" />
-<coord x="-792" y="-2340" />
-</coords>
+<coords count="4">539 805;570 -154;103 393;539 805 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1144,11 +1133,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="1692" y="-852" />
-<coord x="1068" y="-864" flags="32" />
-<coord x="1752" y="-192" />
-</coords>
+<coords count="4">2237 405;3149 703;2753 101;2237 405 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1159,11 +1144,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="876" y="924" />
-<coord x="288" y="1080" flags="32" />
-<coord x="1128" y="1548" />
-</coords>
+<coords count="4">1780 1362;914 946;1227 1595;1780 1362 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1174,11 +1155,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="312" y="-1572" />
-<coord x="588" y="-1008" flags="32" />
-<coord x="876" y="-1944" />
-</coords>
+<coords count="4">3804 1568;2886 1288;3294 1881;3804 1568 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1189,11 +1166,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="1716" y="-1476" />
-<coord x="2160" y="-1032" flags="32" />
-<coord x="2136" y="-2004" />
-</coords>
+<coords count="4">1731 2288;2680 2139;2054 1783;1731 2288 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1204,11 +1177,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="-828" y="-300" />
-<coord x="-600" y="-876" flags="32" />
-<coord x="-1488" y="-468" />
-</coords>
+<coords count="4">1209 2222;529 2900;1244 2820;1209 2222 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1219,11 +1188,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="-756" y="660" />
-<coord x="-228" y="1008" flags="32" />
-<coord x="-456" y="60" />
-</coords>
+<coords count="4">4010 3220;3325 2548;3412 3262;4010 3220 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1234,11 +1199,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="384" y="-228" />
-<coord x="828" y="216" flags="32" />
-<coord x="804" y="-756" />
-</coords>
+<coords count="4">2866 3392;2288 2626;2268 3345;2866 3392 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1249,11 +1210,7 @@ Footprint: 4.8 m x 4.0 m</description>
 <area_symbol inner_color="4" min_area="0" patterns="0" />
 </symbol>
 <object type="1">
-<coords count="3">
-<coord x="1428" y="756" />
-<coord x="1764" y="1284" flags="32" />
-<coord x="1944" y="324" />
-</coords>
+<coords count="4">2015 3868;1067 3714;1550 4247;2015 3868 18;</coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
 </pattern>
@@ -1434,10 +1391,10 @@ Density: Minimum 3 dots.</description>
 </symbol>
 <symbol type="4" id="49" code="213" name="Open sandy ground">
 <description>An area of sandy ground or soft gravel with no vegetation which reduces runnability. Where an area of sandy ground is open and has good runnability, it is represented with symbol Open land (401), Open land with scattered trees (402) or Paved area (501). Black dots shall not interfere with black objects. Minimum width: 0.3 mm Minimum area: 1 mm² (footprint 16 m²).</description>
-<area_symbol inner_color="34" min_area="1000" patterns="1">
+<area_symbol inner_color="33" min_area="1000" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="500" line_offset="0" offset_along_line="0" point_distance="500">
 <symbol type="1" code="" name="Pattern fill 1">
-<point_symbol rotatable="true" inner_radius="90" inner_color="31" outer_width="0" outer_color="-1" elements="0" />
+<point_symbol rotatable="true" inner_radius="90" inner_color="30" outer_width="0" outer_color="-1" elements="0" />
 </symbol>
 </pattern>
 </area_symbol>
@@ -1445,7 +1402,7 @@ Density: Minimum 3 dots.</description>
 <symbol type="4" id="50" code="214" name="Bare rock">
 <description>An area of runnable rock without earth or vegetation.
 An area of rock covered with grass, moss or other low vegetation shall be represented according to its openness and runnability (401/402/403/404). Minimum width: 0.25 mm Minimum area: 1 mm² (footprint 16 m²).</description>
-<area_symbol inner_color="29" min_area="1000" patterns="0" />
+<area_symbol inner_color="28" min_area="1000" patterns="0" />
 </symbol>
 <symbol type="16" id="51" code="301" name="Uncrossable body of water (full colour)">
 <description>An area of deep water such as a lake, pond, river or fountain which may constitute a danger to the competitor. The dark blue colour and the bordering black line indicate that the feature cannot be crossed.
@@ -1843,21 +1800,21 @@ Footprint: 4.8 m in diameter.</description>
 <description>An area of cultivated land, lawn, field, meadow, grassland, bark mulch etc. without trees, offering very good runnability. If yellow coloured areas become dominant, a screen (75% instead of full yellow) may be used.
 Minimum width: 0.3 mm.
 Minimum area: 0.5 mm² (footprint 8 m²).</description>
-<area_symbol inner_color="32" min_area="500" patterns="0" />
+<area_symbol inner_color="31" min_area="500" patterns="0" />
 </symbol>
 <symbol type="4" id="74" code="401.1" name="Open land, yellow 75%">
 <description>An area of cultivated land, lawn, field, meadow, grassland, bark mulch etc. without trees, offering very good runnability. If yellow coloured areas become dominant, a screen (75% instead of full yellow) may be used.
 Minimum width: 0.3 mm.
 Minimum area: 0.5 mm² (footprint 8 m²).</description>
-<area_symbol inner_color="33" min_area="500" patterns="0" />
+<area_symbol inner_color="32" min_area="500" patterns="0" />
 </symbol>
 <symbol type="4" id="75" code="402" name="Open land with scattered trees">
 <description>An area of meadows with scattered trees or bushes, with grass or similar ground cover offering very good runnability. The dots may be white (scattered trees) or green (scattered bushes / thickets). Symbols Prominent large tree (417) and Prominent bush or small tree (418) may be added. The symbol is orientated to north.
 Minimum width: 2.2 mm Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas must be left out, exaggerated or shown using the symbol Open land (401).</description>
-<area_symbol inner_color="32" min_area="6250" patterns="1">
+<area_symbol inner_color="31" min_area="6250" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="750" line_offset="0" offset_along_line="0" point_distance="750">
 <symbol type="1" code="" name="Pattern fill 1">
-<point_symbol rotatable="true" inner_radius="300" inner_color="30" outer_width="0" outer_color="-1" elements="0" />
+<point_symbol rotatable="true" inner_radius="300" inner_color="29" outer_width="0" outer_color="-1" elements="0" />
 </symbol>
 </pattern>
 </area_symbol>
@@ -1865,7 +1822,7 @@ Minimum width: 2.2 mm Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas 
 <symbol type="4" id="76" code="402.1" name="Open land with scattered bushes/thickets">
 <description>An area of meadows with scattered trees or bushes, with grass or similar ground cover offering very good runnability. The dots may be white (scattered trees) or green (scattered bushes / thickets). Symbols Prominent large tree (417) and Prominent bush or small tree (418) may be added. The symbol is orientated to north.
 Minimum width: 2.2 mm Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas must be left out, exaggerated or shown using the symbol Open land (401).</description>
-<area_symbol inner_color="32" min_area="6250" patterns="1">
+<area_symbol inner_color="31" min_area="6250" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="750" line_offset="0" offset_along_line="0" point_distance="750">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="300" inner_color="26" outer_width="0" outer_color="-1" elements="0" />
@@ -1876,16 +1833,16 @@ Minimum width: 2.2 mm Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas 
 <symbol type="4" id="77" code="403" name="Rough open land">
 <description>An area of heath or moorland, a felled area, a newly planted area (trees lower than ca. 1 m) or other generally open land with rough ground vegetation, i.e. heather or tall grass. This symbol may be combined with symbols Vegetation: slow running, good visibility (407) and Vegetation: walk, good visibility (409) to show reduced runnability.
 Minimum width: 0.4 mm Minimum area: 1 mm² (footprint 16 m²).</description>
-<area_symbol inner_color="34" min_area="1000" patterns="0" />
+<area_symbol inner_color="33" min_area="1000" patterns="0" />
 </symbol>
 <symbol type="4" id="78" code="404" name="Rough open land with scattered trees">
 <description>An area of rough open land with scattered trees or bushes. The dots may be white (scattered trees) or green (scattered bushes / thickets). Symbols Prominent large tree (417) and Prominent bush or small tree (418) may be added. Only the white dot variant can be combined with symbol Vegetation: slow running, good visibility (407) or Vegetation: walk, good visibility (409) to show reduced runnability.
 Minimum width: 2.5 mm.
 Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas must be left out, exaggerated or shown using either the symbol Rough open land (403) or Forest (405).</description>
-<area_symbol inner_color="34" min_area="6250" patterns="1">
+<area_symbol inner_color="33" min_area="6250" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="1000" line_offset="0" offset_along_line="0" point_distance="1000">
 <symbol type="1" code="" name="Pattern fill 1">
-<point_symbol rotatable="true" inner_radius="350" inner_color="30" outer_width="0" outer_color="-1" elements="0" />
+<point_symbol rotatable="true" inner_radius="350" inner_color="29" outer_width="0" outer_color="-1" elements="0" />
 </symbol>
 </pattern>
 </area_symbol>
@@ -1894,7 +1851,7 @@ Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas must be left out, exag
 <description>An area of rough open land with scattered trees or bushes. The dots may be white (scattered trees) or green (scattered bushes / thickets). Symbols Prominent large tree (417) and Prominent bush or small tree (418) may be added. Only the white dot variant can be combined with symbol Vegetation: slow running, good visibility (407) or Vegetation: walk, good visibility (409) to show reduced runnability.
 Minimum width: 2.5 mm.
 Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas must be left out, exaggerated or shown using either the symbol Rough open land (403) or Forest (405).</description>
-<area_symbol inner_color="34" min_area="6250" patterns="1">
+<area_symbol inner_color="33" min_area="6250" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="1000" line_offset="0" offset_along_line="0" point_distance="1000">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="350" inner_color="26" outer_width="0" outer_color="-1" elements="0" />
@@ -1934,7 +1891,7 @@ Minimum area: 1 mm² (footprint 16 m²).</description>
 <symbol type="4" id="84" code="407" name="Vegetation: slow running, good visibility">
 <description>An area of good visibility and reduced runnability due to, for instance, undergrowth (brambles, heather, low bushes, cut branches, etc.). Running speed is reduced to about 60-80% of normal speed. This symbol shall not be combined with the symbol Vegetation: slow running (406) or Vegetation: walk (408). Minimum width: 2 lines.</description>
 <area_symbol inner_color="-1" min_area="0" patterns="1">
-<pattern type="1" angle="1.5708" line_spacing="840" line_offset="0" offset_along_line="0" color="28" line_width="120" />
+<pattern type="1" angle="1.5708" line_spacing="840" line_offset="0" offset_along_line="0" color="25" line_width="120" />
 </area_symbol>
 </symbol>
 <symbol type="4" id="85" code="408" name="Vegetation: walk">
@@ -1950,8 +1907,8 @@ An area with dense trees or thicket (low visibility) which reduces running to ab
 When runnability is better in one direction, a regular pattern of white / green 30% stripes is left in the screen to show the direction of better running. At least two stripes shall be clearly visible.
 Minimum width: 0.4 mm.
 Minimum area: 0.5 mm² (footprint 8 m²).</description>
-<area_symbol inner_color="-1" min_area="1000" patterns="1">
-<pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="26" line_width="1100" />
+<area_symbol inner_color="26" min_area="500" patterns="1">
+<pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="20" line_width="400" />
 </area_symbol>
 </symbol>
 <symbol type="4" id="87" code="408.2" name="Vegetation: walk, slow running in one direction">
@@ -1960,7 +1917,7 @@ An area with dense trees or thicket (low visibility) which reduces running to ab
 When runnability is better in one direction, a regular pattern of white / green 30% stripes is left in the screen to show the direction of better running. At least two stripes shall be clearly visible.
 Minimum width: 0.4 mm.
 Minimum area: 0.5 mm² (footprint 8 m²).</description>
-<area_symbol inner_color="27" min_area="1000" patterns="1">
+<area_symbol inner_color="27" min_area="500" patterns="1">
 <pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="26" line_width="1100" />
 </area_symbol>
 </symbol>
@@ -1974,7 +1931,7 @@ Minimum area: 0.5 mm² (footprint 8 m²).</description>
 <symbol type="4" id="89" code="409" name="Vegetation: walk, good visibility">
 <description>An area of good visibility and reduced runnability due to, for instance, undergrowth (brambles, heather, low bushes, cut branches, etc.). Running speed is reduced to about 20-60% of normal speed. This symbol shall not be combined with the symbol Vegetation: slow running (406) or Vegetation: walk (408). Minimum width: 2 lines.</description>
 <area_symbol inner_color="-1" min_area="0" patterns="1">
-<pattern type="1" angle="1.5708" line_spacing="420" line_offset="0" offset_along_line="0" color="28" line_width="140" />
+<pattern type="1" angle="1.5708" line_spacing="420" line_offset="0" offset_along_line="0" color="25" line_width="140" />
 </area_symbol>
 </symbol>
 <symbol type="4" id="90" code="410" name="Vegetation: fight">
@@ -1990,8 +1947,8 @@ An area of dense vegetation (trees or undergrowth) which is barely passable. Run
 When runnability is better in one direction a regular pattern of white / green 30% / green 60% stripes is left in the screen to show the direction of better running. At least two stripes shall be clearly visible.
 Minimum area: 0.3 mm² (footprint 5 m²).
 Minimum width: 0.25 mm.</description>
-<area_symbol inner_color="-1" min_area="4000" patterns="1">
-<pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="25" line_width="1100" />
+<area_symbol inner_color="25" min_area="300" patterns="1">
+<pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="20" line_width="400" />
 </area_symbol>
 </symbol>
 <symbol type="2" id="92" code="410.2" name="Vegetation: fight, minimum width">
@@ -2007,7 +1964,7 @@ An area of dense vegetation (trees or undergrowth) which is barely passable. Run
 When runnability is better in one direction a regular pattern of white / green 30% / green 60% stripes is left in the screen to show the direction of better running. At least two stripes shall be clearly visible.
 Minimum area: 0.3 mm² (footprint 5 m²).
 Minimum width: 0.25 mm.</description>
-<area_symbol inner_color="27" min_area="4000" patterns="1">
+<area_symbol inner_color="27" min_area="300" patterns="1">
 <pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="25" line_width="1100" />
 </area_symbol>
 </symbol>
@@ -2017,7 +1974,7 @@ An area of dense vegetation (trees or undergrowth) which is barely passable. Run
 When runnability is better in one direction a regular pattern of white / green 30% / green 60% stripes is left in the screen to show the direction of better running. At least two stripes shall be clearly visible.
 Minimum area: 0.3 mm² (footprint 5 m²).
 Minimum width: 0.25 mm.</description>
-<area_symbol inner_color="26" min_area="4000" patterns="1">
+<area_symbol inner_color="26" min_area="300" patterns="1">
 <pattern type="1" angle="5.93412" rotatable="true" line_spacing="1500" line_offset="0" offset_along_line="0" color="25" line_width="1100" />
 </area_symbol>
 </symbol>
@@ -2049,7 +2006,7 @@ Minimum area: 9 mm² (footprint 144 m²).</description>
 <area_symbol inner_color="-1" min_area="9000" patterns="1">
 <pattern type="2" angle="0" line_spacing="800" line_offset="0" offset_along_line="0" point_distance="800">
 <symbol type="1" code="" name="Pattern fill 1">
-<point_symbol rotatable="true" inner_radius="100" inner_color="31" outer_width="0" outer_color="-1" elements="0" />
+<point_symbol rotatable="true" inner_radius="100" inner_color="30" outer_width="0" outer_color="-1" elements="0" />
 </symbol>
 </pattern>
 </area_symbol>
@@ -2058,7 +2015,7 @@ Minimum area: 9 mm² (footprint 144 m²).</description>
 <description>Land planted with fruit trees or bushes, normally in regular pattern. The dot lines may be orientated to show the direction of planting. At least four dots shall be clearly visible. Must be combined with either symbol Open land (401) or Rough open land (403).
 Minimum width: 2 mm.
 Minimum area: 4 mm² (footprint 64 m²)</description>
-<area_symbol inner_color="32" min_area="4000" patterns="1">
+<area_symbol inner_color="31" min_area="4000" patterns="1">
 <pattern type="2" angle="0" rotatable="true" line_spacing="1200" line_offset="0" offset_along_line="0" point_distance="1200">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="340" inner_color="25" outer_width="0" outer_color="-1" elements="0" />
@@ -2070,7 +2027,7 @@ Minimum area: 4 mm² (footprint 64 m²)</description>
 <description>Land planted with fruit trees or bushes, normally in regular pattern. The dot lines may be orientated to show the direction of planting. At least four dots shall be clearly visible. Must be combined with either symbol Open land (401) or Rough open land (403).
 Minimum width: 2 mm.
 Minimum area: 4 mm² (footprint 64 m²)</description>
-<area_symbol inner_color="34" min_area="4000" patterns="1">
+<area_symbol inner_color="33" min_area="4000" patterns="1">
 <pattern type="2" angle="0" rotatable="true" line_spacing="1200" line_offset="0" offset_along_line="0" point_distance="1200">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="340" inner_color="25" outer_width="0" outer_color="-1" elements="0" />
@@ -2082,7 +2039,7 @@ Minimum area: 4 mm² (footprint 64 m²)</description>
 <description>A vineyard or similar cultivated land containing dense rows of plants offering good or normal runnability in the direction of planting. The lines shall be orientated to show the direction of planting. At least three lines shall be clearly visible. Must be combined with either symbol Open land (401) or Rough open land (403).
 Minimum width: 2 mm.
 Minimum area: 4 mm² (footprint 64 m²)</description>
-<area_symbol inner_color="32" min_area="4000" patterns="2">
+<area_symbol inner_color="31" min_area="4000" patterns="2">
 <pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="0" offset_along_line="0" point_distance="2900">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="0" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -2103,7 +2060,7 @@ Minimum area: 4 mm² (footprint 64 m²)</description>
 </point_symbol>
 </symbol>
 </pattern>
-<pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="1300" offset_along_line="1000" point_distance="2900">
+<pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="1300" offset_along_line="1450" point_distance="2900">
 <symbol type="1" code="" name="Pattern fill 2">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
 <element>
@@ -2129,7 +2086,7 @@ Minimum area: 4 mm² (footprint 64 m²)</description>
 <description>A vineyard or similar cultivated land containing dense rows of plants offering good or normal runnability in the direction of planting. The lines shall be orientated to show the direction of planting. At least three lines shall be clearly visible. Must be combined with either symbol Open land (401) or Rough open land (403).
 Minimum width: 2 mm.
 Minimum area: 4 mm² (footprint 64 m²)</description>
-<area_symbol inner_color="34" min_area="4000" patterns="2">
+<area_symbol inner_color="33" min_area="4000" patterns="2">
 <pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="0" offset_along_line="0" point_distance="2900">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="0" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -2150,7 +2107,7 @@ Minimum area: 4 mm² (footprint 64 m²)</description>
 </point_symbol>
 </symbol>
 </pattern>
-<pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="1300" offset_along_line="1000" point_distance="2900">
+<pattern type="2" angle="1.5708" rotatable="true" line_spacing="2600" line_offset="1300" offset_along_line="1450" point_distance="2900">
 <symbol type="1" code="" name="Pattern fill 2">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
 <element>
@@ -2319,11 +2276,11 @@ Minimum width: 2.2 mm Minimum area: 6.25 mm² (footprint 100 m²) Smaller areas 
 </pattern>
 </area_symbol>
 </symbol>
-<symbol type="2" id="114" code="501.4" name="Paved footpath or track, light traffic, footprint: 1.6 m, minimum width">
+<symbol type="2" id="114" code="501.4" name="Paved footpath or track, light traffic, footprint: 1.4 m, minimum width">
 <description>A paved area is an area with a firm surface such as asphalt, hard gravel, tiles, concrete or the like. It should be bordered (or framed) by the symbol Step or edge of paved area (501.1). Distinct differences within the paved area can be represented with the symbol Step or edge of paved area (501.1), if they serve navigation. The black border line can be omitted where it is logical (e.g. indistinct / gradual gravel-to-grass transitions).
 Differences in the brown colour shall be used to show differences in the traffic of vehicles or pedestrians.
 Minimum width: 0.35 mm (IM)</description>
-<line_symbol color="12" line_width="400" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="12" line_width="350" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <borders>
 <border color="13" width="100" shift="50" />
 </borders>
@@ -2359,11 +2316,11 @@ Minimum width: 0.35 mm (IM)</description>
 </borders>
 </line_symbol>
 </symbol>
-<symbol type="2" id="118" code="501.4.4" name="Paved footpath or track, heavy traffic, footprint: 1.6 m minimum width">
+<symbol type="2" id="118" code="501.4.4" name="Paved footpath or track, heavy traffic, footprint: 1.4 m, minimum width">
 <description>A paved area is an area with a firm surface such as asphalt, hard gravel, tiles, concrete or the like. It should be bordered (or framed) by the symbol Step or edge of paved area (501.1). Distinct differences within the paved area can be represented with the symbol Step or edge of paved area (501.1), if they serve navigation. The black border line can be omitted where it is logical (e.g. indistinct / gradual gravel-to-grass transitions).
 Differences in the brown colour shall be used to show differences in the traffic of vehicles or pedestrians.
 Minimum width: 0.35 mm (IM)</description>
-<line_symbol color="21" line_width="400" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="11" line_width="350" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <borders>
 <border color="13" width="100" shift="50" />
 </borders>
@@ -2402,7 +2359,7 @@ Minimum width: 0.35 mm (IM)</description>
 <symbol type="2" id="122" code="505" name="Unpaved footpath or track, footprint: 1.4 m">
 <description>An unpaved footpath or rough vehicle track is a way for passing mainly by foot, without a smooth, hard surface. The colour shall be the same as for the symbol Paved area (501).
 Minimum width: 0.35 mm (IM)</description>
-<line_symbol color="22" line_width="350" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="12" line_width="350" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="2000" break_length="250" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <borders>
 <border color="13" width="120" shift="60" dashed="true" dash_length="2000" break_length="250" />
 </borders>
@@ -2477,7 +2434,7 @@ Minimum length (isolated): two black dashes (4 mm - footprint 16 m).</descriptio
 <description>A tramway is a public vehicle running regularly along certain streets, usually on rails. The track can be easily crossed by the competitor. Tramways are generally not represented. However, if they serve navigation or orientation, they can be represented.</description>
 <line_symbol color="-1" line_width="300" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="3000" end_length="1500" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="1500" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <borders>
-<border color="13" width="80" shift="0" />
+<border color="4" width="80" shift="0" />
 </borders>
 </line_symbol>
 </symbol>
@@ -2575,7 +2532,7 @@ Major power lines should be drawn with a double line. The gap between the lines 
 <description>A bridge is a structure spanning and permitting passage over a river, chasm, road or the like. A simple bridge, where it is possible to pass underneath, is represented by this symbol. A cartographic gap of 0.15 mm shall apply to the black objects pointing towards the peaks of the triangles. Special attention must be paid to the drawing of sharp angles.
 A simple bridge, which cannot be passed underneath, shall be represented using symbol Uncrossable wall (515).
 Minimum: one triangle in complex situation (should be avoided), two triangles in a standalone situation.</description>
-<line_symbol color="-1" line_width="0" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="650" end_length="350" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="0" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="700" end_length="350" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -2586,7 +2543,7 @@ Minimum: one triangle in complex situation (should be avoided), two triangles in
 <object type="1">
 <coords count="3">
 <coord x="-350" y="0" />
-<coord x="0" y="-700" />
+<coord x="0" y="-606" />
 <coord x="350" y="0" />
 </coords>
 <pattern rotation="0">
@@ -2612,7 +2569,7 @@ Minimum: one triangle in complex situation (should be avoided), two triangles in
 <object type="1">
 <coords count="3">
 <coord x="-350" y="0" />
-<coord x="0" y="-700" />
+<coord x="0" y="-606" />
 <coord x="350" y="0" />
 </coords>
 <pattern rotation="0">
@@ -2663,8 +2620,8 @@ Combinations possible with the symbols Open sandy ground (213) (replaced with sy
 <description>Upper part of a two-level structure which can be passed at two levels (except the symbols Uncrossable body of water (301), Area that shall not be entered (520) and Building (521)). The angle of the pattern is approximately 45° to the direction of the axis of the described area.
 Combinations possible with the symbols Open sandy ground (213) (replaced with symbol Open land (401) within striped area), Bare rock (214), Uncrossable body of water (301), Shallow body of water (302) (replaced with symbol Uncrossable body of water (301) within striped area), Open land (401), Open land with scattered trees (402) (replaced with symbol Open land (401) within striped area), Rough open land (403) (replaced with symbol Open land (401) within striped area), Rough open land with scattered trees (404) (replaced with symbol Open land (401) within striped area), Vegetation: slow running (406) (replaced with symbol Vegetation: walk (408) within striped area), Vegetation: walk (408), Vegetation: fight (410), Uncrossable vegetation (411), Cultivated land (412) (replaced with symbol Open land (401) within striped area), Orchard (413) and Vineyard or similar (414) (replaced with symbol Open land (401) within striped area), Paved area (501), Paved area with scattered trees (501.3) (replaced with symbol Paved area (501) within striped area), Area that shall not be entered (520), Building (521), Canopy (522), Out-of-bounds area (709) (replaced with colour 100% upper purple within striped area), Temporary construction or closed area (714) (replaced with colour 100% upper purple within striped area) in the striped area.</description>
 <area_symbol inner_color="-1" min_area="0" patterns="2">
-<pattern type="1" angle="0.785398" rotatable="true" line_spacing="600" line_offset="0" offset_along_line="0" color="1" line_width="300" />
-<pattern type="1" angle="0.785398" rotatable="true" line_spacing="600" line_offset="300" offset_along_line="0" color="6" line_width="300" />
+<pattern type="1" angle="0.785398" rotatable="true" line_spacing="600" line_offset="0" offset_along_line="0" color="10" line_width="300" />
+<pattern type="1" angle="0.785398" rotatable="true" line_spacing="600" line_offset="300" offset_along_line="0" color="0" line_width="300" />
 </area_symbol>
 </symbol>
 <symbol type="2" id="141" code="513.1" name="Passable wall">
@@ -3161,7 +3118,7 @@ Footprint: 4.8 m x 4.8 m.</description>
 <description>Steps of a stairway shall be represented in a generalized manner.
 Minimum length: 3 (graphical) steps.
 Minimum width: 0.4 mm (IM).</description>
-<line_symbol color="20" line_width="400" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="400" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -3191,7 +3148,7 @@ Minimum width: 0.4 mm (IM).</description>
 <description>Steps of a stairway shall be represented in a generalized manner.
 Minimum length: 3 (graphical) steps.
 Minimum width: 0.4 mm (IM).</description>
-<line_symbol color="20" line_width="500" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="500" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -3213,7 +3170,7 @@ Minimum width: 0.4 mm (IM).</description>
 </symbol>
 </mid_symbol>
 <borders>
-<border color="4" width="100" shift="0" />
+<border color="4" width="100" shift="50" />
 </borders>
 </line_symbol>
 </symbol>
@@ -3221,7 +3178,7 @@ Minimum width: 0.4 mm (IM).</description>
 <description>Steps of a stairway shall be represented in a generalized manner.
 Minimum length: 3 (graphical) steps.
 Minimum width: 0.4 mm (IM).</description>
-<line_symbol color="20" line_width="750" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="750" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -3243,7 +3200,7 @@ Minimum width: 0.4 mm (IM).</description>
 </symbol>
 </mid_symbol>
 <borders>
-<border color="4" width="100" shift="0" />
+<border color="4" width="100" shift="50" />
 </borders>
 </line_symbol>
 </symbol>
@@ -3251,7 +3208,7 @@ Minimum width: 0.4 mm (IM).</description>
 <description>Steps of a stairway shall be represented in a generalized manner.
 Minimum length: 3 (graphical) steps.
 Minimum width: 0.4 mm (IM).</description>
-<line_symbol color="20" line_width="1000" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="1000" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="500" end_length="50" show_at_least_one_symbol="true" minimum_mid_symbol_count="3" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">
@@ -3273,14 +3230,14 @@ Minimum width: 0.4 mm (IM).</description>
 </symbol>
 </mid_symbol>
 <borders>
-<border color="4" width="100" shift="0" />
+<border color="4" width="100" shift="50" />
 </borders>
 </line_symbol>
 </symbol>
 <symbol type="4" id="169" code="533" name="Area with obstacles">
 <description>An area with several man-made features that are too small or close to be mapped individually and that constitute obstacles to the runners. The area cannot be crossed at full speed.
 Minimum area: 65 m²</description>
-<area_symbol inner_color="-1" min_area="4000" patterns="1">
+<area_symbol inner_color="-1" min_area="4063" patterns="1">
 <pattern type="2" angle="0.785398" line_spacing="750" line_offset="0" offset_along_line="0" point_distance="750">
 <symbol type="1" code="" name="Pattern fill 1">
 <point_symbol rotatable="true" inner_radius="275" inner_color="14" outer_width="0" outer_color="-1" elements="0" />
@@ -3355,7 +3312,7 @@ Minimum area: 65 m²</description>
 <symbol type="8" id="177" code="704" name="Control number">
 <description>The number of the control is placed close to the control point circle in such a way that it does not obscure important detail. The numbers are orientated to north. An option for heavily building filled map is the possibility to have a white border with 0.1 or 0.15 mm in width.
 Font: Arial, 4.0 mm, non-bold, non-italic.</description>
-<text_symbol icon_text="5" rotatable="true">
+<text_symbol icon_text="5">
 <font family="Arial" size="5588" />
 <text color="0" line_spacing="1" paragraph_spacing="0" character_spacing="0" kerning="true" />
 </text_symbol>
@@ -3363,7 +3320,7 @@ Font: Arial, 4.0 mm, non-bold, non-italic.</description>
 <symbol type="8" id="178" code="704.1" name="Control number, with white border">
 <description>The number of the control is placed close to the control point circle in such a way that it does not obscure important detail. The numbers are orientated to north. An option for heavily building filled map is the possibility to have a white border with 0.1 or 0.15 mm in width.
 Font: Arial, 4.0 mm, non-bold, non-italic.</description>
-<text_symbol icon_text="5" rotatable="true">
+<text_symbol icon_text="5">
 <font family="Arial" size="5588" />
 <text color="0" line_spacing="1" paragraph_spacing="0" character_spacing="0" kerning="true" />
 <framing color="1" mode="1" line_half_width="100" shadow_x_offset="200" shadow_y_offset="200" />
@@ -3561,10 +3518,10 @@ Minimum area: 0.25 mm² (footprint 4 m²).</description>
 </symbol>
 <object type="1">
 <coords count="4">
-<coord x="350" y="-350" />
-<coord x="350" y="350" />
-<coord x="-350" y="350" />
-<coord x="-350" y="-350" />
+<coord x="200" y="-200" />
+<coord x="200" y="200" />
+<coord x="-200" y="200" />
+<coord x="-200" y="-200" />
 </coords>
 <pattern rotation="0">
 <coord x="0" y="0" />
@@ -3577,11 +3534,11 @@ Minimum area: 0.25 mm² (footprint 4 m²).</description>
 </symbol>
 <object type="1">
 <coords count="5">
-<coord x="350" y="-350" />
-<coord x="350" y="350" />
-<coord x="-350" y="350" />
-<coord x="-350" y="-350" />
-<coord x="350" y="-350" flags="18" />
+<coord x="200" y="-200" />
+<coord x="200" y="200" />
+<coord x="-200" y="200" />
+<coord x="-200" y="-200" />
+<coord x="200" y="-200" flags="18" />
 </coords>
 <pattern rotation="0">
 <coord x="0" y="0" />

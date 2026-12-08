@@ -9,86 +9,55 @@ spec text it verifies. The descriptions are compared with the spec PDFs, which
 are downloaded (or taken from build_symbol_sets.py's cache) and read with
 pdftotext. Exit status 1 if any check fails."""
 
+import html
 import math
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_symbol_sets import USAGE_NOTE, _norm, fetch_spec, sentences, spec_texts  # noqa: E402
+from build_symbol_sets import USAGE_NOTE, _norm, fetch_spec, sentences, spec_colours, spec_texts  # noqa: E402
 
 NS = "{http://openorienteering.org/apps/mapper/xml/v2}"
 
-# IOF Printing and Colour Definitions Rev 4, p. 6: ISOM 2017-2 colours in order.
-PCD_ISOM = [
-    ("Upper purple for course overprint", (35, 85, 0, 0)),
-    ("White for railroad", (0, 0, 0, 0)),
-    ("Black 100%", (0, 0, 0, 100)),
-    ("Blue 100% point symbols", (100, 0, 0, 0)),
-    ("Brown 100% point symbols", (25, 75, 100, 0)),
-    ("Green 100% point symbols", (80, 0, 100, 0)),
-    ("Blue 100% line symbols", (100, 0, 0, 0)),
-    ("Dark green for forest edges", (100, 0, 80, 30)),
-    ("Brown 100% line symbols", (25, 75, 100, 0)),
-    ("Lower purple for course overprint", (35, 85, 0, 0)),
-    ("Brown 50% for road infill", (10, 35, 50, 0)),
-    ("Black 100% for road outline", (0, 0, 0, 100)),
-    ("Black 50% for large buildings", (0, 0, 0, 50)),
-    ("Black 20% for canopy", (0, 0, 0, 20)),
-    ("Blue 100% area symbols", (100, 0, 0, 0)),
-    ("Blue 70% area symbols", (70, 0, 0, 0)),
-    ("Blue 50% area symbols", (50, 0, 0, 0)),
-    ("White over green and brown", (0, 0, 0, 0)),
-    ("Brown 50% for paved area", (10, 35, 50, 0)),
-    ("Olive green", (38, 27, 100, 0)),
-    ("Green 100% area symbols", (80, 0, 100, 0)),
-    ("Green 60% area symbols", (48, 0, 60, 0)),
-    ("Green 30% area symbols", (24, 0, 30, 0)),
-    ("Black 35% area symbols", (0, 0, 0, 35)),
-    ("White over Yellow", (0, 0, 0, 0)),
-    ("Black for cultivated land and sandy ground", (0, 0, 0, 100)),
-    ("Yellow 100% area symbols", (0, 27, 79, 0)),
-    ("Yellow 75% area symbols", (0, 20, 59, 0)),
-    ("Yellow 50% area symbols", (0, 14, 40, 0)),
-]
+SPEC_COLUMNS = ("ISOM", "ISSprOM", "ISSkiOM", "ISMTBOM")
 
-# The same, ISSprOM 2019-2 column ("levles" in the IOF table spelled "levels").
-PCD_ISSPROM = [
-    ("Upper purple for course overprint", (35, 85, 0, 0)),
-    ("White for course overprint", (0, 0, 0, 0)),
-    ("Purple 50% area symbol", (18, 43, 0, 0)),
-    ("White for railroad", (0, 0, 0, 0)),
-    ("Black 100%", (0, 0, 0, 100)),
-    ("Green 100% point symbols", (80, 0, 100, 0)),
-    ("Lower purple for course overprint", (35, 85, 0, 0)),
-    ("Dark green line symbols", (100, 0, 80, 30)),
-    ("Blue 100% point and line symbols", (100, 0, 0, 0)),
-    ("Brown 100%", (25, 75, 100, 0)),
-    ("White stripes for area passable at two levels", (0, 0, 0, 0)),
-    ("Brown 50% for road infill", (10, 35, 50, 0)),
-    ("Brown 30% for road infill", (6, 23, 33, 0)),
-    ("Black 100% for road outline", (0, 0, 0, 100)),
-    ("Black 50% for large buildings", (0, 0, 0, 50)),
-    ("Black 20% for canopy", (0, 0, 0, 20)),
-    ("Blue 100% area symbols", (100, 0, 0, 0)),
-    ("Blue 70% area symbols", (70, 0, 0, 0)),
-    ("Blue 50% area symbols", (50, 0, 0, 0)),
-    ("Blue 30% area symbols", (30, 0, 0, 0)),
-    ("White over green and brown", (0, 0, 0, 0)),
-    ("Brown 50% for paved area", (10, 35, 50, 0)),
-    ("Brown 30% for paved area", (6, 23, 33, 0)),
-    ("Olive green", (38, 27, 100, 0)),
-    ("Dark green area symbols", (100, 0, 80, 30)),
-    ("Green 100% area symbols", (80, 0, 100, 0)),
-    ("Green 60% area symbols", (48, 0, 60, 0)),
-    ("Green 30% area symbols", (24, 0, 30, 0)),
-    ("Black 35% area symbols", (0, 0, 0, 35)),
-    ("White over Yellow", (0, 0, 0, 0)),
-    ("Black for cultivated land and sandy ground", (0, 0, 0, 100)),
-    ("Yellow 100% area symbols", (0, 27, 79, 0)),
-    ("Yellow 50% area symbols", (0, 14, 40, 0)),
-]
+
+def pcd_table(pdf: Path) -> dict[str, list[tuple[str, tuple[float, ...]]]]:
+    """Section 6 "Colour order" of IOF Printing and Colour Definitions: {spec column:
+    [(colour name, CMYK)] in the table's order} for the colours ticked in it."""
+    out = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+    table: dict[str, list[tuple[str, tuple[float, ...]]]] = {k: [] for k in SPEC_COLUMNS}
+    for page in re.findall(r"<page [^>]*>(.*?)</page>", out, re.S):
+        words = [
+            (float(x0), float(y0), float(x1), html.unescape(w))
+            for x0, y0, x1, w in re.findall(
+                r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="[\d.]+">([^<]*)<', page
+            )
+        ]
+        heads = {w: (x0 + x1) / 2 for x0, _, x1, w in words if w in SPEC_COLUMNS}
+        c_col = [x0 for x0, _, _, w in words if w == "C"]
+        if len(heads) < len(SPEC_COLUMNS) or not c_col:
+            continue
+        rows: list[list[tuple[float, float, float, str]]] = []
+        for w in sorted(words, key=lambda w: (w[1], w[0])):
+            row = next((r for r in rows if abs(r[0][1] - w[1]) < 2), None)
+            row.append(w) if row else rows.append([w])
+        for row in rows:
+            name = " ".join(w for x0, _, x1, w in sorted(row) if x1 < c_col[0] - 2)
+            cmyk = [w for x0, _, _, w in sorted(row) if c_col[0] - 10 < x0 < min(heads.values()) - 10]
+            ticks = [x0 for x0, _, _, w in row if w == "ü"]  # Wingdings check mark
+            if len(cmyk) != 4 or not all(v.isdigit() for v in cmyk):
+                continue
+            for x in ticks:
+                col = min(heads, key=lambda k: abs(heads[k] - x))
+                table[col].append((name.replace("levles", "levels"), tuple(float(v) for v in cmyk)))
+    if min(len(v) for v in table.values()) < 10:
+        raise SystemExit(f"{pdf}: colour order table not found")
+    return table
+
 
 ISOM_SYMBOLS = {  # code: (name, type), every symbol heading of ISOM 2017-2 Rev 6 (pp. 14-39)
     "101": ("Contour", "L"),
@@ -622,7 +591,13 @@ def description_checks(s: Set, spec: dict, texts: dict) -> list:
     return R
 
 
-def colour_checks(s: Set, pcd, c, allowed_extra=frozenset()):
+def colour_checks(s: Set, pcd, allowed_extra=frozenset()) -> list:
+    """The colour table against the IOF one (PCD Rev 4, section 6)."""
+    R = []
+
+    def c(row: str, ok: object, detail: object = "") -> None:
+        R.append((row, bool(ok), detail))
+
     names = [n for n, _ in s.colours]
     order = [names.index(n) for n, _ in pcd if n in names]
     c("PCD rev 4: all IOF colours present", all(n in names for n, _ in pcd), [n for n, _ in pcd if n not in names])
@@ -633,6 +608,136 @@ def colour_checks(s: Set, pcd, c, allowed_extra=frozenset()):
     c("PCD rev 4: CMYK values", not bad, bad)
     extra = [n for n in names if n not in dict(pcd) and n not in allowed_extra]
     c("PCD rev 4: only marked extras besides IOF colours", all("(extra)" in n for n in extra), extra)
+    return R
+
+
+COLOUR_WORD = re.compile(
+    r"(upper purple|lower purple|dark green|olive green|purple|white|black|blue|brown|green|yellow)(?:\s+(\d+)\s*%)?"
+    r"|(\d+)\s*%"
+)
+
+
+def colour_word(name: str) -> str:
+    """A set colour as the spec text names it: "Green 60% area symbols" -> "green 60%"."""
+    n = name.lower().replace("black for cultivated", "black 100% for cultivated")
+    m = need(COLOUR_WORD.match(n), f"colour {name}")
+    word, pct = m.group(1), m.group(2)
+    return word if pct in (None, "100") else f"{word} {pct}%"
+
+
+def statement_words(text: str) -> set[str]:
+    """The colours of a "Colour:" line: "blue 100% or 70% for dominant areas" ->
+    {"blue", "blue 70%"}; "yellow + green 50%" also allows olive green, its CMYK mix."""
+    out, last = set(), None
+    for word, pct, bare in COLOUR_WORD.findall(text.lower()):
+        if word:
+            last = word.split()[-1] if word.endswith("purple") else word
+            out.add(word if pct in ("", "100") else f"{word} {pct}%")
+            if word.endswith("purple"):
+                out.add("purple")
+        elif last and bare != "100":
+            out.add(f"{last} {bare}%")
+    if "purple" in out and not out & {"upper purple", "lower purple"}:
+        out |= {"upper purple", "lower purple"}
+    if {"yellow", "green 50%"} <= out:
+        out.add("olive green")
+    return out
+
+
+# Colours a symbol uses that its "Colour:" line does not list, but its text does.
+COLOURS_FROM_TEXT = {
+    "ISOM": {
+        "301.3": ({"blue 70%"}, "Dominant areas of water may be shown with 70% colour"),
+        "406.1": ({"white"}, "a regular pattern of white stripes is left in the screen"),
+        "408.1": ({"white"}, "a regular pattern of white / green 30% stripes"),
+        "410.1": ({"white"}, "a regular pattern of white / green 30% / green 60% stripes"),
+        "508.3": ({"green 30%"}, "Green 30%: slow running"),
+        "508.4": ({"green 60%"}, "Green 60%: walk"),
+        "520.1": ({"black"}, "bounded by a black boundary line"),
+    },
+    "ISSprOM": {
+        "105.2": ({"brown"}, "no Colour: line in the spec; brown as 105.1"),
+        "406.1": ({"white"}, "a regular pattern of white stripes is left in the screen"),
+        "408.1": ({"white"}, "a regular pattern of white / green 30% stripes"),
+        "410.1": ({"white"}, "a regular pattern of white / green 30% / green 60% stripes"),
+        "408.2": ({"green 30%"}, "a regular pattern of white / green 30% stripes"),
+        "509.1.3": ({"olive green"}, "the forbidden area ... with symbol Area that shall not be entered (520)"),
+        "512.3.1": ({"upper purple"}, "replaced with colour 100% upper purple within striped area"),
+        "520.1": ({"black"}, "The area shall always be delineated by a boundary line"),
+    },
+}
+
+
+def colour_use_checks(s: Set, statements: dict, from_text: dict) -> list:
+    """Every symbol's colours against its spec symbol's "Colour:" line, and the
+    IOF colour for its kind: point symbols in the point-symbol colours, lines in
+    the road infill and areas in the paved-area brown, the road-outline black for
+    roads and paved areas only."""
+    R = []
+    names = [n for n, _ in s.colours]
+    wrong = []
+    for code, sym in s.syms.items():
+        base = code
+        while base and base not in statements:
+            base = base.rsplit(".", 1)[0] if "." in base else ""
+        if not base:
+            continue  # 799, Mapper's own
+        allowed = statement_words(statements[base] or "") | from_text.get(code, (set(), ""))[0]
+        used = {colour_word(n) for n in s.colour_names(code)}
+        if not used <= allowed:
+            wrong.append((code, sorted(used - allowed), statements[base]))
+    R.append(('colours as the spec\'s "Colour:" line (or text)', not wrong, wrong))
+
+    kind = []
+    point_colours = {n for n in names if n.endswith(" point symbols")}
+    for code, sym in s.syms.items():
+        point = sym.get("type") in ("1", "8")
+        for n in s.colour_names(code):
+            sibling = any(n != p and n.split()[:2] == p.split()[:2] and n.endswith("symbols") for p in point_colours)
+            if point and sibling:
+                kind.append((code, n, "point symbol in a line/area colour"))
+            if not point and n in point_colours:
+                kind.append((code, n, "line/area symbol in a point colour"))
+            if n == "Black 100% for road outline" and not code.startswith(("501", "502", "505")):
+                kind.append((code, n, "not a road or paved area"))
+        for e in sym.iter():
+            tag = e.tag.removeprefix(NS)
+            own = [e.get(a) for a in ("color", "inner_color")] + [
+                b.get("color") for b in e.findall(NS + "borders/" + NS + "border")
+            ]
+            own += [p.get("color") for p in e.findall(NS + "pattern") if p.get("type") == "1"]
+            for v in own:
+                n = names[int(v)] if v is not None and int(v) >= 0 else ""
+                if tag == "line_symbol" and (
+                    n.endswith(" for paved area") or n.endswith("area symbols") and n.startswith("Dark green")
+                ):
+                    kind.append((code, n, "line in an area colour"))
+                if tag == "area_symbol" and (n.endswith(" for road infill") or n == "Dark green line symbols"):
+                    kind.append((code, n, "area in a line colour"))
+    R.append(("IOF colour for the symbol kind (point/line/area, road/paved area)", not kind, kind))
+    return R
+
+
+def ys(s: Set, code: str) -> list[float]:
+    """|y| of every coordinate of a symbol, mm at the spec's scale ([] if missing)."""
+    if code not in s.syms:
+        return []
+    return sorted({round(abs(y) / 1000 / s.k, 3) for _, y in all_coords(s.syms[code])})
+
+
+def ticks(s: Set, code: str) -> list[tuple[float, float]]:
+    """(angle to the line in degrees, length in mm) of the slanted ticks drawn
+    by a line symbol's parts (mid, start, end and dash symbols)."""
+    out = []
+    for el in s.syms[code].iter(NS + "element"):
+        if el.find(f"{NS}symbol/{NS}line_symbol") is None:
+            continue
+        pts = all_coords(need(el.find(NS + "object"), "object"))
+        for a, b in zip(pts, pts[1:]):
+            dx, dy = (b[0] - a[0]) / 1000 / s.k, (b[1] - a[1]) / 1000 / s.k
+            if dx and dy:
+                out.append((round(math.degrees(math.atan2(abs(dy), abs(dx))), 1), math.hypot(dx, dy)))
+    return out
 
 
 def checks(s: Set):
@@ -640,8 +745,6 @@ def checks(s: Set):
 
     def c(row: str, ok: object, detail: object = "") -> None:
         R.append((row, bool(ok), detail))
-
-    colour_checks(s, PCD_ISOM, c)
 
     def has(code):
         ok = code in s.syms
@@ -775,11 +878,17 @@ def checks(s: Set):
         only(f"{code} colour", code, {col})
     for code in ("101", "102", "103"):
         only(f"{code} brown line", code, {"Brown 100% line symbols"})
+    for code in ("532", "532.1"):
+        c(
+            f"p.36 {code} stairway black, nothing between the lines",
+            s.colour_names(code) == {"Black 100%"} and s.first(code, "line_symbol", "color") == "-1",
+            s.colour_names(code),
+        )
     coverage_checks(s, ISOM_SYMBOLS, c)
     # Audit fixes (symbol pages)
     for code, mm2 in (
         ("214", 1.0),
-        ("405", 0.49),
+        ("405", 0.303),
         ("404", 6.25),
         ("404.1", 6.25),
         ("414.1", 4.0),
@@ -866,6 +975,35 @@ def checks(s: Set):
         ("715", dict(w=5.35)),
     ):
         drawn_box(s, c, "3.7/3.8", code, **kw)
+    # Audit against the drawings (3.8 at 10x) and text
+    for code, line, mm in (("101.1", 0.14, 0.4), ("102.2", 0.25, 0.4), ("103.1", 0.1, 0.4)):
+        c(
+            f"p.14-15 {code} slope line {mm} mm (OM) beyond the line",
+            ys(s, code)[-1:] == [round(line / 2 + mm, 3)],
+            ys(s, code),
+        )
+    c("3.8 202 tags 0.40 mm beyond the 0.25 mm line", set(ys(s, "202.2")) <= {0.0, 0.525}, ys(s, "202.2"))
+    c(
+        "p.19 202 without tags: min. 0.65 mm (OM), round ends",
+        near(s.mm(s.first("202", "line_symbol", "minimum_length")), 0.4)
+        and near(max(abs(x) for x, _ in all_coords(s.syms["202.1"])) / 1000 / s.k, 0.2),
+    )
+    c("105.1 minimum length 1.4 mm", near(s.mm(s.first("105.1", "line_symbol", "minimum_length")), 1.4))
+    for code, angle, line in (("512", 60, 0.18), ("516", 60, 0.14), ("517", 60, 0.14), ("518", 60, 0.25)):
+        t = ticks(s, code)
+        c(
+            f"{code} ticks at {angle}°, 0.4 mm beyond the {line} mm line",
+            t
+            and all(abs(a - angle) < 0.2 and near(n - line / 2 / math.sin(math.radians(a)), 0.4, 0.003) for a, n in t),
+            t,
+        )
+    c("p.32 512.2 footbridge 1.3 mm (0.5 mm past a 0.3 mm stream)", ys(s, "512.2")[-1:] == [0.65], ys(s, "512.2"))
+    width("406 minimum width 0.4 mm (406.2)", "406.2", 0.4)
+    width("408 minimum width 0.3 mm (408.3)", "408.3", 0.3)
+    for code, mm2 in (("408", 0.49), ("408.1", 0.49), ("408.2", 0.49), ("410", 0.303)) + tuple(
+        (k, 0.303) for k in ("410.1", "410.2", "410.3")
+    ):
+        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")) / s.k, mm2))
     return R
 
 
@@ -875,7 +1013,6 @@ def checks_issprom(s: Set):
     def c(row: str, ok: object, detail: object = "") -> None:
         R.append((row, bool(ok), detail))
 
-    colour_checks(s, PCD_ISSPROM, c, allowed_extra=frozenset({"Yellow 75% area symbols"}))
     common_checks(s, c)
     coverage_checks(s, ISSPROM_SYMBOLS, c)
     names = [n for e in s.root.iter(NS + "symbol") if (n := e.get("name"))]  # nested parts too
@@ -944,12 +1081,13 @@ def checks_issprom(s: Set):
         and near(s.mm(rail["White for railroad"].get("break_length")), 1.5),
     )
     width("01.02.2024 509.2 tramway 0.08 mm", "509.2", 0.08, "border", "width")
-    c(
-        "01.02.2024 509.2 tramway black 100%",
-        s.colour_names("509.2") <= {"Black 100%", "Black 100% for road outline"},
-        s.colour_names("509.2"),
-    )
+    only("01.02.2024 509.2 tramway black 100%", "509.2", {"Black 100%"})
     only("512.3 white stripes", "512.3", {"White stripes for area passable at two levels"})
+    only(
+        "p.23 512.3 over 709: 100% upper purple in the striped area",
+        "512.3.1",
+        {"White stripes for area passable at two levels", "Upper purple for course overprint"},
+    )
     c("16.09.2022 515 minimum length 1 mm", near(s.mm(s.first("515", "line_symbol", "minimum_length")), 1.0))
     only("02.01.2022 521 large building black 50%", "521.3", {"Black 50% for large buildings"})
     only("01.02.2024 533 new, black 50%", "533", {"Black 50% for large buildings"})
@@ -1025,7 +1163,11 @@ def checks_issprom(s: Set):
     only("410.4 walk stripes (green 60%)", "410.4", {"Green 60% area symbols", "Green 100% area symbols"})
     only("401.1 yellow 75% option", "401.1", {"Yellow 75% area symbols"})
     for code in ("532", "532.1", "532.8", "532.9"):
-        only(f"p.27 {code} stairway black, white inside", code, {"Black 100%", "White over green and brown"})
+        c(
+            f"p.27 {code} stairway black, nothing between the lines",
+            s.colour_names(code) == {"Black 100%"} and s.first(code, "line_symbol", "color") == "-1",
+            s.colour_names(code),
+        )
     # 202: "For passable rock faces shown without tags the end of the line must be
     # rounded" (p. 12); 201 and tagged 202 square.
     caps = {code: s.first(code, "line_symbol", "cap_style") for code in ("201", "202", "202.1", "202.3")}
@@ -1039,7 +1181,7 @@ def checks_issprom(s: Set):
         and s.syms["512.1.1"].get("type") == "1"
         and s.first("512.1.1", "point_symbol", "rotatable") == "true",
     )
-    drawn_box(s, c, "4.8", "512.1.1", w=0.7, h=0.7, top=0.7, bottom=0.0)
+    drawn_box(s, c, "4.8", "512.1.1", w=0.7, h=0.606, top=0.606, bottom=0.0)  # equilateral, sides 0.7
     # Outer measures and centres of gravity measured on the drawings: 4.8 (10x)
     # and, for course symbols, 4.7 (at 1:4 000). 701's 7.0 mm is centre to
     # centre. 527's box is the centre lines (arm ends 1.5 mm apart, apex to stem
@@ -1073,13 +1215,271 @@ def checks_issprom(s: Set):
         ("715", dict(w=6.35)),
     ):
         drawn_box(s, c, "4.7/4.8", code, **kw)
+    # Audit against the drawings (4.8 at 10x) and text
+    p = next(s.syms["105.1.1"].iter(NS + "point_symbol"))
+    c(
+        "105.1.1 minimum size: ø0.7 dot, 0.27 mm line (as 105.1)",
+        any(e.get("inner_radius") == "350" for e in s.syms["105.1.1"].iter(NS + "point_symbol"))
+        and s.widths("105.1.1") == [0.27],
+        (p.get("inner_radius"), s.widths("105.1.1")),
+    )
+    c("107.1 0.37 mm wide (as 107)", max(abs(x) for x, _ in all_coords(s.syms["107.1"])) == 185)
+    c("202.1 minimum 1.1 mm (OM) with round ends", near(s.mm(s.first("202.1", "line_symbol", "minimum_length")), 0.8))
+    for code, fill in (("408.1", "Green 60% area symbols"), ("410.1", "Green 100% area symbols")):
+        a = s.syms[code].find(NS + "area_symbol")
+        stripes = need(a, "area").find(NS + "pattern")
+        c(
+            f"{code} white 0.4 mm stripes over the screen",
+            s.colours[int(need(need(a, "area").get("inner_color"), "fill"))][0] == fill
+            and stripes is not None
+            and s.colours[int(need(stripes.get("color"), "c"))][0] == "White over green and brown"
+            and near(s.mm(need(stripes.get("line_width"), "w")), 0.4),
+        )
+    for code, mm2 in (("408.1", 0.5), ("408.2", 0.5), ("410.1", 0.3), ("410.3", 0.3), ("410.4", 0.3), ("533", 4.063)):
+        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
+    for code in ("414", "414.1"):
+        pats = s.syms[code].findall(f"{NS}area_symbol/{NS}pattern")
+        c(
+            f"p.19 {code} rows offset by half the repeat",
+            near(s.mm(need(pats[1].get("offset_along_line"), "o")) * 2, s.mm(need(pats[1].get("point_distance"), "d"))),
+        )
+    for code in ("501.4", "501.4.4"):
+        width(f"501 minimum width 0.35 mm (IM): {code}", code, 0.35)
+    for code in ("512.1", "512.1.1"):
+        pts = sorted({(x, y) for x, y in all_coords(s.syms[code])})
+        sides = sorted(round(math.dist(pts[i], pts[(i + 1) % 3]) / 1000, 3) for i in range(3)) if len(pts) == 3 else pts
+        c(f"4.8 {code} equilateral triangles, sides 0.7 mm", sides == [0.7, 0.7, 0.7], sides)
+    c(
+        "p.22 512.1 triangles side by side (every 0.7 mm)",
+        near(s.mm(s.first("512.1", "line_symbol", "segment_length")), 0.7),
+    )
+    for code in ("532", "532.1", "532.8", "532.9"):
+        ls = need(s.syms[code].find(NS + "line_symbol"), "line")
+        b = need(ls.find(f"{NS}borders/{NS}border"), "border")
+        c(
+            f"{code} stairway: borders inside the named width",
+            near(s.mm(need(b.get("shift"), "s")), s.mm(need(b.get("width"), "w")) / 2),
+        )
+    c("714.1 minimum size 0.5 mm (OM)", max(abs(x) for x, _ in all_coords(s.syms["714.1"])) == 200)
     return R
+
+
+def all_coords(e: ET.Element) -> list[tuple[int, int]]:
+    """Every coordinate under element e (0.001 mm), in either of Mapper's notations."""
+    out = []
+    for cs in e.iter(NS + "coords"):
+        if cs.text and cs.text.strip():
+            out += [(int(v.split()[0]), int(v.split()[1])) for v in cs.text.split(";") if v.strip()]
+        out += [(int(need(c.get("x"), "x")), int(need(c.get("y"), "y"))) for c in cs.iter(NS + "coord")]
+    return out
+
+
+def pattern_items(s: Set, code: str):
+    """(cell width, cell height, [element paths]) of a symbol's point pattern, in mm at the spec's scale."""
+    p = next(e for e in s.syms[code].iter(NS + "pattern") if e.get("type") == "2")
+    k = 1000 * s.k
+    w, h = int(need(p.get("point_distance"), "dx")) / k, int(need(p.get("line_spacing"), "dy")) / k
+    sym = need(p.find(f"{NS}symbol/{NS}point_symbol"), "pattern symbol")
+    return w, h, [[(x / k, y / k) for x, y in all_coords(e)] for e in sym.findall(NS + "element")]
+
+
+NEIGHBOURS = re.compile(r"(maximum|minimum) centre to centre distance between neighbouring \w+ is ([\d.]+) mm")
+DENSITY = re.compile(r"Density: ([\d.]+)\s*-\s*([\d.]+) \w+ / mm²")
+# Triangle sides (mm) of the boulder field symbols: ISOM p. 21 / 3.8, ISSprOM p. 13 / 4.8.
+TRIANGLES = {
+    "ISOM": {"208": (0.5, 0.6, 0.8), "208.1": (0.5, 0.6, 0.8), "209": (0.5, 0.6, 0.8)},
+    "ISSprOM": {"208": (0.6, 0.72, 0.96), "208.1": (0.6, 0.72, 0.96)},
+}
+
+
+def largest_hole(w: float, h: float, centres: list) -> float:
+    """Radius (mm) of the largest empty circle of the tiled centres: every point
+    of a coarse grid that could be within reach of the maximum, climbed uphill."""
+    pts = [(x % w + i * w, y % h + j * h) for x, y in centres for i in (-1, 0, 1) for j in (-1, 0, 1)]
+
+    def gap(px: float, py: float) -> float:
+        return min(math.hypot(px - x, py - y) for x, y in pts)
+
+    step = 0.05
+    coarse = [
+        (gap(i * step, j * step), i * step, j * step) for i in range(round(w / step)) for j in range(round(h / step))
+    ]
+    top = max(g for g, _, _ in coarse)
+    best = top
+    for g, x, y in coarse:
+        if g < top - step / math.sqrt(2):  # the gap moves at most 1:1 with position
+            continue
+        s = step / 2
+        while s > 0.0005:
+            for dx, dy in ((s, 0), (-s, 0), (0, s), (0, -s), (s, s), (s, -s), (-s, s), (-s, -s)):
+                v = gap(x + dx, y + dy)
+                if v > g:
+                    x, y, g = x + dx, y + dy, v
+                    break
+            else:
+                s /= 2
+        best = max(best, g)
+    return best
+
+
+# Largest hole of Mapper's own random patterns (ISOM: upstream master, ISSprOM:
+# PR #2504), by largest_hole(), relative to the dot spacing (times the square
+# root of the density, so a sparser legal pattern may have proportionally wider
+# gaps). The regenerated patterns must be at least as even: the spec's "maximum
+# distance between neighbouring dots" read for every gap, not only each dot's
+# nearest neighbour, can only be met by a regular grid, which the text rules out
+# ("randomly").
+MAPPER_HOLES = {
+    "ISOM": {"113": 0.736, "208": 0.748, "209": 0.745, "210": 0.749, "211": 0.805, "212": 0.738},
+    "ISSprOM": {"208": 0.748},
+}
+
+
+def segment_gap(a, b, c, d) -> float:
+    """Distance between segments ab and cd (0 if they cross)."""
+
+    def cross(o, p, q):
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+
+    if cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0:
+        return 0.0
+
+    def point(p, u, v):
+        dx, dy = v[0] - u[0], v[1] - u[1]
+        t = max(0.0, min(1.0, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(p[0] - u[0] - t * dx, p[1] - u[1] - t * dy)
+
+    return min(point(a, c, d), point(b, c, d), point(c, a, b), point(d, a, b))
+
+
+def triangle_gap(p: list, q: list) -> float:
+    """Distance between two triangles (0 if they touch or one holds a corner of the other)."""
+
+    def inside(pt, t):
+        s = [
+            (t[(i + 1) % 3][0] - t[i][0]) * (pt[1] - t[i][1]) - (t[(i + 1) % 3][1] - t[i][1]) * (pt[0] - t[i][0])
+            for i in range(3)
+        ]
+        return all(v >= 0 for v in s) or all(v <= 0 for v in s)
+
+    if any(inside(v, q) for v in p) or any(inside(v, p) for v in q):
+        return 0.0
+    return min(segment_gap(p[i], p[(i + 1) % 3], q[j], q[(j + 1) % 3]) for i in range(3) for j in range(3))
+
+
+def hole_checks(s: Set, holes: dict) -> list:
+    """Holes no larger than Mapper's; triangles of a pattern clear of each other."""
+    R = []
+    for code, limit in holes.items():
+        w, h, items = pattern_items(s, code)
+        centres = [(sum(x for x, _ in it[:3]) / len(it[:3]), sum(y for _, y in it[:3]) / len(it[:3])) for it in items]
+        hole = largest_hole(w, h, centres)
+        got = hole * math.sqrt(len(centres) / (w * h))
+        R.append(
+            (
+                f"{code} pattern: holes, relative to the dot spacing, no larger than Mapper's ({limit})",
+                got <= limit,
+                f"{got:.3f} ({hole:.3f} mm)",
+            )
+        )
+        tris = [it[:3] for it in items if len(it) >= 3]
+        if tris:
+            gap = min(
+                triangle_gap(p, [(x + i * w, y + j * h) for x, y in q])
+                for m, p in enumerate(tris)
+                for n, q in enumerate(tris)
+                for i in (-1, 0, 1)
+                for j in (-1, 0, 1)
+                if (n, i, j) != (m, 0, 0)
+            )
+            R.append((f"{code} pattern: triangles at least 0.05 mm apart", gap >= 0.05, f"{gap:.3f} mm"))
+    return R
+
+
+def pattern_checks(s: Set, texts: dict, triangles: dict) -> list:
+    """Dot and triangle patterns against the spec text's neighbour distances and
+    densities (nearest neighbour of each item, the pattern tiled), and triangle sides."""
+    R = []
+    for code, (_, text) in texts.items():
+        limits = {m.group(1): float(m.group(2)) for m in NEIGHBOURS.finditer(text)}
+        dens = DENSITY.search(text)
+        if not limits and not dens:
+            continue
+        w, h, items = pattern_items(s, code)
+        centres = [(sum(x for x, _ in it[:3]) / len(it[:3]), sum(y for _, y in it[:3]) / len(it[:3])) for it in items]
+        nn = [
+            min(
+                math.hypot(a[0] - b[0] - i * w, a[1] - b[1] - j * h)
+                for n, b in enumerate(centres)
+                for i in (-1, 0, 1)
+                for j in (-1, 0, 1)
+                if (n, i, j) != (m, 0, 0)
+            )
+            for m, a in enumerate(centres)
+        ]
+        density = len(items) / (w * h)
+        ok = (
+            min(nn) >= limits.get("minimum", 0) - 0.001
+            and max(nn) <= limits.get("maximum", 9) + 0.001
+            and (not dens or float(dens.group(1)) <= density <= float(dens.group(2)))
+        )
+        R.append(
+            (
+                f"{code} pattern: neighbours {limits}, density {dens.group(0) if dens else '-'} (spec text)",
+                ok,
+                f"nearest {min(nn):.3f}-{max(nn):.3f} mm, {density:.2f} / mm²",
+            )
+        )
+    for code, sides in triangles.items():
+        paths = (
+            pattern_items(s, code)[2]
+            if s.syms[code].get("type") == "4"
+            else [[(x / 1000 / s.k, y / 1000 / s.k) for x, y in all_coords(s.syms[code])]]
+        )
+        got = sorted(
+            {tuple(sorted(round(math.dist(p[i], p[(i + 1) % 3]), 3) for i in range(3))) for p in paths if len(p) >= 3}
+        )
+        R.append(
+            (  # vertices are whole µm: sides within 3 µm
+                f"{code} triangles {sides} mm",
+                all(all(near(a, b, 0.003) for a, b in zip(g, sides)) for g in got) and got,
+                got,
+            )
+        )
+    return R
+
+
+NORTH = re.compile(r"orien\w+ to (?:the )?north", re.I)
+
+
+def north_checks(s: Set, texts: dict) -> list:
+    """Symbols the spec orientates to north cannot be rotated (point, pattern or
+    text), apart from caves with a distinct entrance, which point into the cave."""
+    north = {c for c, (_, t) in texts.items() if NORTH.search(t)}
+    rotatable = []
+    for code, sym in s.syms.items():
+        base = code
+        while base and base not in texts:
+            base = base.rsplit(".", 1)[0] if "." in base else ""
+        if base not in north or "entrance" in s.name(code):
+            continue
+        top = {"1": "point_symbol", "4": "area_symbol", "8": "text_symbol"}.get(need(sym.get("type"), "type"))
+        e = sym.find(NS + top) if top else None
+        if e is not None and (
+            e.get("rotatable") == "true" or any(p.get("rotatable") == "true" for p in e.findall(NS + "pattern"))
+        ):
+            rotatable.append(code)
+    return [(f"north-orientated symbols not rotatable ({len(north)} in the spec text)", not rotatable, rotatable)]
 
 
 def main():
     d = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "omapper")
     cache = Path(__file__).resolve().parent / ".cache"
     texts = {w: spec_texts(fetch_spec(w, cache)) for w in ("ISOM", "ISSprOM")}
+    statements = {w: spec_colours(fetch_spec(w, cache)) for w in ("ISOM", "ISSprOM")}
+    pcd = pcd_table(fetch_spec("PCD", cache))
+    # Yellow 75%: not ticked for ISSprOM in the IOF table, but its 401 allows it.
+    extras = {"ISOM": frozenset(), "ISSprOM": frozenset({"Yellow 75% area symbols"})}
     failed = 0
     for name, k, fn, spec in (
         ("ISOM 2017-2_15000.omap", 1.0, checks, "ISOM"),
@@ -1087,7 +1487,15 @@ def main():
         ("ISSprOM 2019-2_4000.omap", 1.0, checks_issprom, "ISSprOM"),
     ):
         s = Set(d / name, k)
-        R = fn(s) + description_checks(s, ISOM_SYMBOLS if spec == "ISOM" else ISSPROM_SYMBOLS, texts[spec])
+        R = (
+            colour_checks(s, pcd[spec], extras[spec])
+            + colour_use_checks(s, statements[spec], COLOURS_FROM_TEXT[spec])
+            + fn(s)
+            + pattern_checks(s, texts[spec], TRIANGLES[spec])
+            + hole_checks(s, MAPPER_HOLES[spec])
+            + north_checks(s, texts[spec])
+            + description_checks(s, ISOM_SYMBOLS if spec == "ISOM" else ISSPROM_SYMBOLS, texts[spec])
+        )
         bad = [r for r in R if not r[1]]
         failed += len(bad)
         print(f"{name}: {len(R) - len(bad)}/{len(R)} checks pass")
