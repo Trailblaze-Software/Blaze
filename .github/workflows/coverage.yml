@@ -76,6 +76,7 @@ jobs:
             '*/googletest*' \
             '*/las++*' \
             '*/nlohmann_json*' \
+            '*/pugixml*' \
             '*/vcpkg*' \
             --output-file coverage.info \
             --rc branch_coverage=1 \

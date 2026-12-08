@@ -19,18 +19,17 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <numbers>
 #include <optional>
+#include <pugixml.hpp>
 #include <sstream>
 #include <string>
 #include <vector>
 
-#include "assert/assert.hpp"
 #include "io/gdal_init.hpp"
 #include "io/wmm.hpp"
 #include "isom/map_spec.hpp"
@@ -115,58 +114,11 @@ inline std::optional<std::string> isom_code_for_layer(const std::string& layer,
 
 namespace detail {
 
-inline std::optional<std::string> xml_attr(const std::string& tag, const std::string& name) {
-  const std::string key = " " + name + "=\"";
-  const size_t pos = tag.find(key);
-  if (pos == std::string::npos) return std::nullopt;
-  const size_t start = pos + key.size();
-  const size_t end = tag.find('"', start);
-  if (end == std::string::npos) return std::nullopt;
-  return tag.substr(start, end - start);
-}
-
-inline std::string xml_escape(const std::string& s) {
-  std::string out;
-  out.reserve(s.size());
-  for (char c : s) {
-    switch (c) {
-      case '&':
-        out += "&amp;";
-        break;
-      case '<':
-        out += "&lt;";
-        break;
-      case '>':
-        out += "&gt;";
-        break;
-      case '"':
-        out += "&quot;";
-        break;
-      default:
-        out += c;
-    }
-  }
-  return out;
-}
-
-// Replace the first <name ...>...</name> or <name .../> element in `xml`.
-inline bool replace_element(std::string& xml, const std::string& name,
-                            const std::string& replacement) {
-  const size_t start = xml.find("<" + name);
-  if (start == std::string::npos) return false;
-  const size_t tag_end = xml.find('>', start);
-  if (tag_end == std::string::npos) return false;
-  size_t end;
-  if (xml[tag_end - 1] == '/') {
-    end = tag_end + 1;
-  } else {
-    const std::string close = "</" + name + ">";
-    const size_t close_pos = xml.find(close, tag_end);
-    if (close_pos == std::string::npos) return false;
-    end = close_pos + close.size();
-  }
-  xml.replace(start, end - start, replacement);
-  return true;
+// `node`, emptied of its attributes and children.
+inline pugi::xml_node cleared(pugi::xml_node node) {
+  node.remove_attributes();
+  node.remove_children();
+  return node;
 }
 
 struct Feature {
@@ -247,20 +199,29 @@ struct Georef {
     return {std::llround((c * dx - s * dy) * k), std::llround(-(s * dx + c * dy) * k)};
   }
 
-  std::string to_xml() const {
-    std::ostringstream ss;
-    ss.precision(10);
-    ss << "<georeferencing scale=\"" << static_cast<long long>(std::llround(scale))
-       << "\" grid_scale_factor=\"" << grid_scale_factor << "\" auxiliary_scale_factor=\"1\"";
-    if (declination_deg != 0.0) ss << " declination=\"" << declination_deg << "\"";
-    if (grivation_deg != 0.0) ss << " grivation=\"" << grivation_deg << "\"";
-    ss << "><projected_crs id=\"PROJ.4\"><spec language=\"PROJ.4\">" << xml_escape(proj4)
-       << "</spec><ref_point x=\"" << static_cast<long long>(std::llround(e0)) << "\" y=\""
-       << static_cast<long long>(std::llround(n0)) << "\"/></projected_crs>"
-       << "<geographic_crs id=\"Geographic coordinates\"><spec language=\"PROJ.4\">"
-          "+proj=latlong +datum=WGS84</spec><ref_point_deg lat=\""
-       << lat0 << "\" lon=\"" << lon0 << "\"/></geographic_crs></georeferencing>";
-    return ss.str();
+  // Fill an empty <georeferencing> element.
+  void write_to(pugi::xml_node g) const {
+    g.append_attribute("scale") = std::llround(scale);
+    g.append_attribute("grid_scale_factor").set_value(grid_scale_factor, 10);
+    g.append_attribute("auxiliary_scale_factor") = 1;
+    if (declination_deg != 0.0) g.append_attribute("declination").set_value(declination_deg, 10);
+    if (grivation_deg != 0.0) g.append_attribute("grivation").set_value(grivation_deg, 10);
+    pugi::xml_node projected = g.append_child("projected_crs");
+    projected.append_attribute("id") = "PROJ.4";
+    pugi::xml_node spec = projected.append_child("spec");
+    spec.append_attribute("language") = "PROJ.4";
+    spec.text() = proj4.c_str();
+    pugi::xml_node ref = projected.append_child("ref_point");
+    ref.append_attribute("x") = std::llround(e0);
+    ref.append_attribute("y") = std::llround(n0);
+    pugi::xml_node geographic = g.append_child("geographic_crs");
+    geographic.append_attribute("id") = "Geographic coordinates";
+    pugi::xml_node geographic_spec = geographic.append_child("spec");
+    geographic_spec.append_attribute("language") = "PROJ.4";
+    geographic_spec.text() = "+proj=latlong +datum=WGS84";
+    pugi::xml_node ref_deg = geographic.append_child("ref_point_deg");
+    ref_deg.append_attribute("lat").set_value(lat0, 10);
+    ref_deg.append_attribute("lon").set_value(lon0, 10);
   }
 };
 
@@ -397,19 +358,28 @@ inline bool is_display_raster(const fs::path& raster) {
   return ok;
 }
 
-// <templates> (in the map file) and the matching <map_view> (visibility of
-// each template), for the rasters of `templates` that exist. The GeoTIFFs are
-// referenced in place as GDAL templates ("GdalTemplate"): Mapper reads them,
-// and their georeferencing, through GDAL. (As plain image templates they need a
-// Qt TIFF plugin that not every build has; Ubuntu's Mapper 0.9.5 shows them
-// blank.) Paths are written absolute and relative to the .omap; Mapper tries
-// the absolute path first and falls back to the relative one, so the folder
-// can be moved.
-inline std::pair<std::string, std::string> templates_xml(const std::vector<OmapTemplate>& templates,
-                                                         const fs::path& output,
-                                                         const std::string& proj4, size_t& count) {
-  std::ostringstream tpl, refs;
-  count = 0;
+// <templates> (in the map's <barrier>) and the matching <map_view> in its
+// <view> (visibility of each template), for the rasters of `templates` that
+// exist; returns their number. The GeoTIFFs are referenced in place as GDAL
+// templates ("GdalTemplate"): Mapper reads them, and their georeferencing,
+// through GDAL. (As plain image templates they need a Qt TIFF plugin that not
+// every build has; Ubuntu's Mapper 0.9.5 shows them blank.) Paths are written
+// absolute and relative to the .omap; Mapper tries the absolute path first and
+// falls back to the relative one, so the folder can be moved.
+inline size_t write_templates(pugi::xml_node barrier, const std::vector<OmapTemplate>& templates,
+                              const fs::path& output, const std::string& proj4) {
+  pugi::xml_node list = cleared(barrier.child("templates")), view = barrier.child("view");
+  view.remove_child("map_view");  // any existing view state
+  pugi::xml_node map_view = view.append_child("map_view");
+  map_view.append_attribute("zoom") = 1;
+  map_view.append_attribute("position_x") = 0;
+  map_view.append_attribute("position_y") = 0;
+  pugi::xml_node map = map_view.append_child("map");
+  map.append_attribute("opacity") = 1;
+  map.append_attribute("visible") = true;
+  pugi::xml_node refs = map_view.append_child("templates");
+
+  size_t count = 0;
   const fs::path omap_dir = fs::absolute(output).parent_path();
   for (const OmapTemplate& t : templates) {
     if (!fs::exists(t.path)) continue;
@@ -419,45 +389,44 @@ inline std::pair<std::string, std::string> templates_xml(const std::vector<OmapT
       continue;
     }
     const fs::path abs = fs::absolute(t.path).lexically_normal();
-    const std::string rel = fs::relative(abs, omap_dir).generic_string();
-    tpl << "<template type=\"GdalTemplate\" open=\"true\" name=\""
-        << xml_escape(abs.filename().string()) << "\" path=\"" << xml_escape(abs.generic_string())
-        << "\" relpath=\"" << xml_escape(rel) << "\" georef=\"true\"><crs_spec language=\"PROJ.4\">"
-        << xml_escape(proj4) << "</crs_spec></template>\n";
-    refs << "<ref template=\"" << count << "\" visible=\"" << (t.visible ? "true" : "false")
-         << "\" opacity=\"1\"/>";
+    pugi::xml_node e = list.append_child("template");
+    e.append_attribute("type") = "GdalTemplate";
+    e.append_attribute("open") = true;
+    e.append_attribute("name") = abs.filename().string().c_str();
+    e.append_attribute("path") = abs.generic_string().c_str();
+    e.append_attribute("relpath") = fs::relative(abs, omap_dir).generic_string().c_str();
+    e.append_attribute("georef") = true;
+    pugi::xml_node crs = e.append_child("crs_spec");
+    crs.append_attribute("language") = "PROJ.4";
+    crs.text() = proj4.c_str();
+    pugi::xml_node ref = refs.append_child("ref");
+    ref.append_attribute("template") = count;
+    ref.append_attribute("visible") = t.visible;
+    ref.append_attribute("opacity") = 1;
     count++;
   }
-  // All templates go behind the map: first_front_template = count.
-  const std::string templates_el =
-      "<templates count=\"" + std::to_string(count) + "\" first_front_template=\"" +
-      std::to_string(count) + "\">\n" + tpl.str() +
-      "<defaults use_meters_per_pixel=\"true\" meters_per_pixel=\"0\" dpi=\"0\" scale=\"0\"/>\n"
-      "</templates>";
-  const std::string map_view =
-      "<map_view zoom=\"1\" position_x=\"0\" position_y=\"0\"><map opacity=\"1\" "
-      "visible=\"true\"/><templates count=\"" +
-      std::to_string(count) + "\">" + refs.str() + "</templates></map_view>";
-  return {templates_el, map_view};
+  list.append_attribute("count") = count;
+  list.append_attribute("first_front_template") = count;  // all behind the map
+  pugi::xml_node defaults = list.append_child("defaults");
+  defaults.append_attribute("use_meters_per_pixel") = true;
+  defaults.append_attribute("meters_per_pixel") = 0;
+  defaults.append_attribute("dpi") = 0;
+  defaults.append_attribute("scale") = 0;
+  refs.append_attribute("count") = count;
+  return count;
 }
 
 }  // namespace detail
 
-// Symbol code -> (id, type) for every top-level symbol in a Mapper file.
-// Point symbols contain nested <symbol> elements without an id; those are skipped.
-inline std::map<std::string, SymbolInfo> parse_symbols(const std::string& xml) {
+// Symbol code -> (id, type) for every symbol of a Mapper map (its <map>
+// element); the parts of point symbols, nested inside them, are not included.
+inline std::map<std::string, SymbolInfo> parse_symbols(pugi::xml_node map) {
   std::map<std::string, SymbolInfo> out;
-  size_t pos = 0;
-  while ((pos = xml.find("<symbol ", pos)) != std::string::npos) {
-    const size_t end = xml.find('>', pos);
-    if (end == std::string::npos) break;
-    const std::string tag = xml.substr(pos, end - pos);
-    pos = end;
-    const auto id = detail::xml_attr(tag, "id");
-    const auto code = detail::xml_attr(tag, "code");
-    const auto type = detail::xml_attr(tag, "type");
-    if (!id || !code || !type || code->empty()) continue;
-    out.try_emplace(*code, SymbolInfo{std::stoi(*id), std::stoi(*type)});
+  for (pugi::xml_node s : map.child("barrier").child("symbols").children("symbol")) {
+    const pugi::xml_attribute id = s.attribute("id"), type = s.attribute("type");
+    const std::string code = s.attribute("code").as_string();
+    if (!id || !type || code.empty()) continue;
+    out.try_emplace(code, SymbolInfo{id.as_int(), type.as_int()});
   }
   return out;
 }
@@ -473,30 +442,24 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
   START_TRACKER("writing OMAP " + output.filename().string());
   OmapExportStats stats;
 
-  std::string xml;
-  {
-    std::ifstream in(symbol_set, std::ios::binary);
-    if (!in) {
-      std::cerr << "Warning: symbol set " << symbol_set << " not found; skipping "
-                << output.filename() << std::endl;
-      return stats;
-    }
-    std::ostringstream buf;
-    buf << in.rdbuf();
-    xml = buf.str();
+  if (!fs::exists(symbol_set)) {
+    std::cerr << "Warning: symbol set " << symbol_set << " not found; skipping "
+              << output.filename() << std::endl;
+    return stats;
   }
-  if (xml.find("<symbols") == std::string::npos || xml.find("<parts") == std::string::npos) {
+  pugi::xml_document doc;
+  const pugi::xml_parse_result parsed = doc.load_file(symbol_set.c_str());
+  const pugi::xml_node map = doc.child("map"), barrier = map.child("barrier");
+  if (!parsed || !map.child("notes") || !map.child("georeferencing") || !barrier.child("symbols") ||
+      !barrier.child("parts") || !barrier.child("templates") || !barrier.child("view")) {
     std::cerr << "Warning: " << symbol_set << " is not an uncompressed Mapper symbol set; skipping "
               << output.filename() << std::endl;
     return stats;
   }
-  const std::map<std::string, SymbolInfo> symbols = parse_symbols(xml);
+  const std::map<std::string, SymbolInfo> symbols = parse_symbols(map);
 
   detail::Georef georef;
-  if (const size_t g = xml.find("<georeferencing"); g != std::string::npos) {
-    const size_t e = xml.find('>', g);
-    if (auto s = detail::xml_attr(xml.substr(g, e - g), "scale")) georef.scale = std::stod(*s);
-  }
+  georef.scale = map.child("georeferencing").attribute("scale").as_double(georef.scale);
 
   // Read every feature, transformed into the CRS of the first layer that has one.
   ensure_gdal_initialized();
@@ -585,7 +548,12 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
     return stats;
   }
 
-  std::ostringstream objects;
+  pugi::xml_node parts = detail::cleared(barrier.child("parts"));
+  parts.append_attribute("count") = 1;
+  parts.append_attribute("current") = 0;
+  pugi::xml_node part = parts.append_child("part");
+  part.append_attribute("name") = "Blaze";
+  pugi::xml_node objects = part.append_child("objects");
   for (const auto& feat : features) {
     const auto sym = symbols.find(feat.code);
     if (sym == symbols.end()) {
@@ -617,64 +585,44 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
       stats.skipped_degenerate++;
       continue;
     }
-    if (feat.kind == detail::Feature::Kind::Point) {
-      objects << "<object type=\"0\" symbol=\"" << sym->second.id << "\" rotation=\"0\">"
-              << "<coords count=\"1\">" << coords.str() << "</coords></object>\n";
-    } else {
-      objects << "<object type=\"1\" symbol=\"" << sym->second.id << "\"><coords count=\"" << n
-              << "\">" << coords.str()
-              << "</coords><pattern rotation=\"0\"><coord x=\"0\" y=\"0\"/></pattern></object>\n";
+    const bool point = feat.kind == detail::Feature::Kind::Point;
+    pugi::xml_node object = objects.append_child("object");
+    object.append_attribute("type") = point ? 0 : 1;
+    object.append_attribute("symbol") = sym->second.id;
+    if (point) object.append_attribute("rotation") = 0;
+    pugi::xml_node c = object.append_child("coords");
+    c.append_attribute("count") = n;
+    c.text() = coords.str().c_str();
+    if (!point) {
+      pugi::xml_node pattern = object.append_child("pattern");
+      pattern.append_attribute("rotation") = 0;
+      pugi::xml_node origin = pattern.append_child("coord");
+      origin.append_attribute("x") = 0;
+      origin.append_attribute("y") = 0;
     }
     stats.objects++;
   }
+  objects.append_attribute("count") = stats.objects;
   progress_tracker.set_proportion(0.9);
 
-  const std::string parts =
-      "<parts count=\"1\" current=\"0\">\n<part name=\"Blaze\"><objects count=\"" +
-      std::to_string(stats.objects) + "\">\n" + objects.str() + "</objects></part>\n</parts>";
+  georef.write_to(detail::cleared(map.child("georeferencing")));
   std::ostringstream declination;
   declination << std::fixed << std::setprecision(2) << std::abs(georef.declination_deg)
               << " degrees " << (georef.declination_deg < 0 ? 'W' : 'E') << " on "
               << static_cast<int>(today.year()) << '-' << std::setw(2) << std::setfill('0')
               << static_cast<unsigned>(today.month()) << '-' << std::setw(2)
               << static_cast<unsigned>(today.day());
-  const std::string notes = "<notes>" +
-                            detail::xml_escape(
-                                "Draft generated by Blaze from LiDAR "
-                                "(https://trailblaze-software.github.io/Blaze). Map up is magnetic "
-                                "north: declination " +
-                                declination.str() + " (World Magnetic Model " + model->name +
-                                "). Field check before use.") +
-                            "</notes>";
-  Assert(detail::replace_element(xml, "parts", parts), "symbol set has no <parts>");
-  Assert(detail::replace_element(xml, "georeferencing", georef.to_xml()),
-         "symbol set has no <georeferencing>");
-  if (!detail::replace_element(xml, "notes", notes)) {
-    const size_t map_tag_end = xml.find('>', xml.find("<map"));
-    xml.insert(map_tag_end + 1, "\n" + notes);
-  }
+  detail::cleared(map.child("notes")).text() =
+      ("Draft generated by Blaze from LiDAR (https://trailblaze-software.github.io/Blaze). Map up "
+       "is magnetic north: declination " +
+       declination.str() + " (World Magnetic Model " + model->name + "). Field check before use.")
+          .c_str();
+  stats.templates = detail::write_templates(barrier, templates, output, georef.proj4);
 
-  const auto [templates_el, map_view] =
-      detail::templates_xml(templates, output, georef.proj4, stats.templates);
-  if (!detail::replace_element(xml, "templates", templates_el)) {
-    const size_t parts_end = xml.find("</parts>") + std::string("</parts>").size();
-    xml.insert(parts_end, "\n" + templates_el);
-  }
-  detail::replace_element(xml, "map_view", "");  // drop any existing view state
-  if (const size_t view_end = xml.find("</view>"); view_end != std::string::npos) {
-    xml.insert(view_end, map_view + "\n");
-  } else {
-    const size_t barrier_end = xml.rfind("</barrier>");
-    Assert(barrier_end != std::string::npos, "symbol set has no <view> or </barrier>");
-    xml.insert(barrier_end, "<view>" + map_view + "</view>\n");
-  }
-
-  std::ofstream out(output, std::ios::binary);
-  if (!out) {
+  if (!doc.save_file(output.c_str(), "", pugi::format_indent)) {
     std::cerr << "Warning: cannot write " << output << std::endl;
     return stats;
   }
-  out << xml;
 
   progress_tracker.text_update(
       to_string("Wrote ", stats.objects, " objects to ", output.filename().string()));

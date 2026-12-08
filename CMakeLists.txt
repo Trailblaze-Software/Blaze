@@ -347,6 +347,16 @@ FetchContent_Declare(
   GIT_TAG v3.11.3)
 FetchContent_MakeAvailable(nlohmann_json)
 
+# Linked statically: keep pugixml's headers and library out of blaze's packages.
+set(PUGIXML_INSTALL
+    OFF
+    CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  pugixml
+  GIT_REPOSITORY https://github.com/zeux/pugixml.git
+  GIT_TAG v1.16)
+FetchContent_MakeAvailable(pugixml)
+
 foreach(target ${ALL_TARGETS})
   if(BLAZE_USE_PDAL)
     # PDAL CONFIG mode provides PDAL_LIBRARIES, PDAL_INCLUDE_DIRS, etc.
@@ -356,8 +366,9 @@ foreach(target ${ALL_TARGETS})
       target_compile_definitions(${target} PRIVATE ${PDAL_DEFINITIONS})
     endif()
   endif()
-  target_link_libraries(${target} PRIVATE GDAL::GDAL OpenMP::OpenMP_CXX
-                                          nlohmann_json::nlohmann_json)
+  target_link_libraries(
+    ${target} PRIVATE GDAL::GDAL OpenMP::OpenMP_CXX
+                      nlohmann_json::nlohmann_json pugixml::pugixml)
   target_include_directories(${target} PRIVATE ${GDAL_INCLUDE_DIRS})
 endforeach()
 

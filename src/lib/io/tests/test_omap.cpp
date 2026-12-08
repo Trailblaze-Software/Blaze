@@ -1,12 +1,12 @@
-#include <cpl_minixml.h>
 #include <gtest/gtest.h>
 #include <ogr_spatialref.h>
 
+#include <array>
 #include <chrono>
 #include <cmath>
-#include <fstream>
 #include <memory>
 #include <numbers>
+#include <pugixml.hpp>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -33,26 +33,35 @@ std::string utm55s_wkt() {
   return out;
 }
 
-std::string read_file(const fs::path& p) {
-  std::ifstream in(p, std::ios::binary);
-  std::ostringstream ss;
-  ss << in.rdbuf();
-  return ss.str();
+// The <map> element of a Mapper file, parsed into `doc`.
+pugi::xml_node load_map(pugi::xml_document& doc, const fs::path& p) {
+  EXPECT_TRUE(doc.load_file(p.c_str())) << p;
+  return doc.child("map");
 }
 
-// The number after `key` (e.g. `declination="`), or NaN if it is missing.
-double number_after(const std::string& xml, const std::string& key) {
-  const size_t p = xml.find(key);
-  return p == std::string::npos ? NAN : std::stod(xml.substr(p + key.size(), 20));
+pugi::xml_node objects_of(pugi::xml_node map) {
+  return map.child("barrier").child("parts").child("part").child("objects");
 }
 
-size_t count_of(const std::string& haystack, const std::string& needle) {
-  size_t n = 0;
-  for (size_t p = haystack.find(needle); p != std::string::npos;
-       p = haystack.find(needle, p + needle.size())) {
-    n++;
+template <typename Range>
+std::vector<pugi::xml_node> nodes(const Range& range) {
+  return {range.begin(), range.end()};
+}
+
+// The points of a <coords> element: x, y and flags (0 if none).
+std::vector<std::array<long long, 3>> coords_of(pugi::xml_node coords) {
+  std::vector<std::array<long long, 3>> out;
+  std::istringstream items(coords.child_value());
+  std::string item;
+  while (std::getline(items, item, ';')) {
+    std::istringstream fields(item);
+    std::array<long long, 3> p{0, 0, 0};
+    if (fields >> p[0] >> p[1]) {
+      fields >> p[2];
+      out.push_back(p);
+    }
   }
-  return n;
+  return out;
 }
 
 // A small north-up raster at 0.5 m with its top-left corner at (700000, 6000100).
@@ -83,8 +92,9 @@ TEST(Omap, IsomCodeForLayer) {
 }
 
 TEST(Omap, ParsesSymbolSet) {
-  const std::string xml = read_file(omap::symbol_set_for(MapSpec::ISOM, 15000));
-  const auto symbols = omap::parse_symbols(xml);
+  pugi::xml_document doc;
+  const auto symbols =
+      omap::parse_symbols(load_map(doc, omap::symbol_set_for(MapSpec::ISOM, 15000)));
   ASSERT_TRUE(symbols.count("101"));
   ASSERT_TRUE(symbols.count("405"));
   ASSERT_TRUE(symbols.count("304"));
@@ -120,54 +130,53 @@ TEST(Omap, WritesGeoreferencedMap) {
   EXPECT_EQ(stats.skipped_wrong_geometry, 1u);
   EXPECT_EQ(stats.skipped_unknown_layer, 1u);
 
-  const std::string xml = read_file(out);
-  // Well-formed XML.
-  CPLXMLNode* root = CPLParseXMLString(xml.c_str());
-  ASSERT_NE(root, nullptr);
-  CPLDestroyXMLNode(root);
-
-  // Point symbols contain <object> elements of their own: count only the map's.
-  const size_t parts_begin = xml.find("<parts ");
-  const std::string parts_xml = xml.substr(parts_begin, xml.find("</parts>") - parts_begin);
-  EXPECT_EQ(count_of(parts_xml, "<object "), 3u);
-  EXPECT_EQ(count_of(xml, "<parts "), 1u);
-  EXPECT_NE(parts_xml.find("<objects count=\"3\">"), std::string::npos);
-  EXPECT_EQ(xml.find("projected_crs id=\"Local\""), std::string::npos);
-  EXPECT_NE(xml.find("+proj=utm +zone=55 +south"), std::string::npos);
+  pugi::xml_document doc;
+  const pugi::xml_node map = load_map(doc, out);
+  ASSERT_TRUE(map);
+  EXPECT_EQ(nodes(map.child("barrier").children("parts")).size(), 1u);
+  const pugi::xml_node objects = objects_of(map);
+  EXPECT_EQ(nodes(objects.children("object")).size(), 3u);
+  EXPECT_EQ(objects.attribute("count").as_uint(), 3u);
+  const pugi::xml_node georef = map.child("georeferencing"),
+                       projected = georef.child("projected_crs");
+  EXPECT_STREQ(projected.attribute("id").as_string(), "PROJ.4");
+  EXPECT_TRUE(std::string(projected.child_value("spec")).starts_with("+proj=utm +zone=55 +south"));
   // 200 km east of the central meridian: k = 0.9996 (1 + x^2 / 2R^2) ~ 1.000093.
-  {
-    const size_t p = xml.find("grid_scale_factor=\"") + 19;
-    EXPECT_NEAR(std::stod(xml.substr(p, 12)), 1.000093, 2e-6);
-  }
+  const double grid_scale_factor = georef.attribute("grid_scale_factor").as_double();
+  EXPECT_NEAR(grid_scale_factor, 1.000093, 2e-6);
   // Map up is magnetic north: south-east Australia, declination about 12.5 deg E.
   // Mapper takes the convergence as declination - grivation: ~ dlon * sin(lat) =
   // 2.22 deg * sin(-36.1 deg) ~ -1.31 deg.
-  const double declination = number_after(xml, "declination=\""),
-               grivation = number_after(xml, "grivation=\"");
+  const double declination = georef.attribute("declination").as_double(),
+               grivation = georef.attribute("grivation").as_double();
   EXPECT_GT(declination, 11);
   EXPECT_LT(declination, 14);
   EXPECT_NEAR(declination - grivation, -1.31, 0.011);
   // Ref point: centre of the data extent (E-50..E+200, N-50..N+200).
-  EXPECT_NE(xml.find("<ref_point x=\"700075\" y=\"6000075\"/>"), std::string::npos);
-  // Southern hemisphere, east of the central meridian (147E).
-  EXPECT_NE(xml.find("ref_point_deg lat=\"-"), std::string::npos);
+  EXPECT_EQ(projected.child("ref_point").attribute("x").as_llong(), 700075);
+  EXPECT_EQ(projected.child("ref_point").attribute("y").as_llong(), 6000075);
+  // Southern hemisphere.
+  EXPECT_LT(georef.child("geographic_crs").child("ref_point_deg").attribute("lat").as_double(), 0);
 
-  const auto symbols = omap::parse_symbols(read_file(omap::symbol_set_for(MapSpec::ISOM, 15000)));
-  EXPECT_NE(xml.find("<object type=\"1\" symbol=\"" + std::to_string(symbols.at("405").id) + "\">"),
-            std::string::npos);
+  pugi::xml_document set;
+  const auto symbols =
+      omap::parse_symbols(load_map(set, omap::symbol_set_for(MapSpec::ISOM, 15000)));
+  const pugi::xml_node forest = objects.find_child_by_attribute(
+      "object", "symbol", std::to_string(symbols.at("405").id).c_str());
+  ASSERT_TRUE(forest);
+  EXPECT_EQ(forest.attribute("type").as_int(), 1);
   // Forest: exterior (5 coords incl. close) + hole (4) = 9, both rings closed with flag 18.
-  const size_t forest = xml.find("symbol=\"" + std::to_string(symbols.at("405").id) + "\"");
-  const size_t forest_end = xml.find("</object>", forest);
-  const std::string forest_xml = xml.substr(forest, forest_end - forest);
-  EXPECT_NE(forest_xml.find("<coords count=\"9\">"), std::string::npos);
-  EXPECT_EQ(count_of(forest_xml, " 18;"), 2u);
+  const auto coords = coords_of(forest.child("coords"));
+  EXPECT_EQ(forest.child("coords").attribute("count").as_uint(), 9u);
+  ASSERT_EQ(coords.size(), 9u);
+  EXPECT_EQ(coords[4][2], 18);
+  EXPECT_EQ(coords[8][2], 18);
   // 1:15000, 1 m = 66.67 map units; (E, N) is 75 m west and south of the ref point,
   // turned by the grivation (Mapper's y axis points down).
-  const double k = 1e6 / 15000.0 / number_after(xml, "grid_scale_factor=\"");
+  const double k = 1e6 / 15000.0 / grid_scale_factor;
   const double a = grivation * std::numbers::pi / 180;
-  const long long x = std::llround((-75 * std::cos(a) + 75 * std::sin(a)) * k),
-                  y = std::llround((75 * std::sin(a) + 75 * std::cos(a)) * k);
-  EXPECT_NE(forest_xml.find(std::to_string(x) + " " + std::to_string(y) + ";"), std::string::npos);
+  EXPECT_EQ(coords[0][0], std::llround((-75 * std::cos(a) + 75 * std::sin(a)) * k));
+  EXPECT_EQ(coords[0][1], std::llround((75 * std::sin(a) + 75 * std::cos(a)) * k));
 }
 
 TEST(Omap, MapUpIsMagneticNorth) {
@@ -207,15 +216,13 @@ TEST(Omap, MapUpIsMagneticNorth) {
                              ProgressTracker())
                 .objects,
             1u);
-  const std::string xml = read_file(out);
-  const size_t c = xml.find("<coords count=\"2\">", xml.find("<parts "));
-  ASSERT_NE(c, std::string::npos);
-  long long x1, y1, x2, y2;
-  char sep;
-  std::istringstream(xml.substr(c + 18)) >> x1 >> y1 >> sep >> x2 >> y2;
+  pugi::xml_document doc;
+  const auto line = coords_of(objects_of(load_map(doc, out)).child("object").child("coords"));
+  ASSERT_EQ(line.size(), 2u);
   // 0.01 deg (Mapper's precision) over 200 m is 0.035 m, 2.3 map units.
-  EXPECT_NEAR(static_cast<double>(x2 - x1), 0, 5);
-  EXPECT_NEAR(static_cast<double>(y2 - y1), -L * 1e6 / 15000, 5);  // up: Mapper's y points down
+  EXPECT_NEAR(static_cast<double>(line[1][0] - line[0][0]), 0, 5);
+  // Up: Mapper's y axis points down.
+  EXPECT_NEAR(static_cast<double>(line[1][1] - line[0][1]), -L * 1e6 / 15000, 5);
 }
 
 TEST(Omap, AddsExistingTemplatesBehindTheMap) {
@@ -239,42 +246,52 @@ TEST(Omap, AddsExistingTemplatesBehindTheMap) {
        {dir / "fine_slope.tif", true}});
   EXPECT_EQ(stats.templates, 2u);
 
-  const std::string xml = read_file(out);
-  CPLXMLNode* root = CPLParseXMLString(xml.c_str());
-  ASSERT_NE(root, nullptr);
-  CPLDestroyXMLNode(root);
-
-  EXPECT_NE(xml.find("<templates count=\"2\" first_front_template=\"2\">"), std::string::npos);
-  // The GeoTIFFs themselves, as GDAL templates; no copies are written.
-  EXPECT_EQ(count_of(xml, "<template type=\"GdalTemplate\""), 2u);
-  EXPECT_NE(xml.find("relpath=\"sub/slope.tif\" georef=\"true\""), std::string::npos);
-  EXPECT_NE(xml.find("relpath=\"fine_slope.tif\" georef=\"true\""), std::string::npos);
-  EXPECT_NE(
-      xml.find("path=\"" + (dir / "fine_slope.tif").lexically_normal().generic_string() + "\""),
-      std::string::npos);
-  EXPECT_EQ(xml.find("ground.tif"), std::string::npos);
+  pugi::xml_document doc;
+  const pugi::xml_node barrier = load_map(doc, out).child("barrier");
+  const pugi::xml_node list = barrier.child("templates");
+  EXPECT_EQ(list.attribute("count").as_uint(), 2u);
+  EXPECT_EQ(list.attribute("first_front_template").as_uint(), 2u);  // all behind the map
+  // The GeoTIFFs themselves, in order, as georeferenced GDAL templates; no copies are written.
+  const auto templates = nodes(list.children("template"));
+  ASSERT_EQ(templates.size(), 2u);
+  for (const pugi::xml_node t : templates) {
+    EXPECT_STREQ(t.attribute("type").as_string(), "GdalTemplate");
+    EXPECT_TRUE(t.attribute("georef").as_bool());
+    EXPECT_STREQ(t.child("crs_spec").attribute("language").as_string(), "PROJ.4");
+    EXPECT_TRUE(std::string(t.child_value("crs_spec")).starts_with("+proj=utm +zone=55 +south"));
+  }
+  EXPECT_STREQ(templates[0].attribute("relpath").as_string(), "sub/slope.tif");
+  EXPECT_STREQ(templates[1].attribute("relpath").as_string(), "fine_slope.tif");
+  EXPECT_EQ(templates[1].attribute("path").as_string(),
+            (dir / "fine_slope.tif").lexically_normal().generic_string());
   EXPECT_FALSE(fs::exists(dir / "templates"));
-  EXPECT_NE(xml.find("<crs_spec language=\"PROJ.4\">+proj=utm +zone=55 +south"), std::string::npos);
-  EXPECT_EQ(xml.find("missing.tif"), std::string::npos);
-  // One map view, inside <view>, with the visibility in template order.
-  EXPECT_EQ(count_of(xml, "<map_view "), 1u);
-  EXPECT_NE(xml.find("<ref template=\"0\" visible=\"false\" opacity=\"1\"/>"
-                     "<ref template=\"1\" visible=\"true\" opacity=\"1\"/>"),
-            std::string::npos);
-  EXPECT_LT(xml.find("<map_view "), xml.find("</view>"));
+  // One map view, with the visibility in template order.
+  const pugi::xml_node view = barrier.child("view");
+  EXPECT_EQ(nodes(view.children("map_view")).size(), 1u);
+  const auto refs = nodes(view.child("map_view").child("templates").children("ref"));
+  ASSERT_EQ(refs.size(), 2u);
+  EXPECT_EQ(refs[0].attribute("template").as_int(), 0);
+  EXPECT_FALSE(refs[0].attribute("visible").as_bool());
+  EXPECT_EQ(refs[1].attribute("template").as_int(), 1);
+  EXPECT_TRUE(refs[1].attribute("visible").as_bool());
 }
 
 TEST(Omap, BundledSymbolSets) {
   // Each specification and scale resolves to a bundled set with its own scale.
   const std::pair<MapSpec, double> cases[] = {
       {MapSpec::ISOM, 15000}, {MapSpec::ISOM, 10000}, {MapSpec::ISSprOM, 4000}};
-  const char* expected_scale[] = {"scale=\"15000\"", "scale=\"10000\"", "scale=\"4000\""};
   for (size_t i = 0; i < std::size(cases); i++) {
     const fs::path set = omap::symbol_set_for(cases[i].first, cases[i].second);
     ASSERT_TRUE(fs::exists(set)) << set;
-    const std::string xml = read_file(set);
-    EXPECT_NE(xml.find(expected_scale[i]), std::string::npos) << set;
-    const auto symbols = omap::parse_symbols(xml);
+    pugi::xml_document doc;
+    const pugi::xml_node map = load_map(doc, set);
+    EXPECT_EQ(map.child("georeferencing").attribute("scale").as_double(), cases[i].second) << set;
+    // The elements write_omap fills in.
+    for (const char* e : {"notes", "georeferencing"}) EXPECT_TRUE(map.child(e)) << set << " " << e;
+    for (const char* e : {"symbols", "parts", "templates", "view"}) {
+      EXPECT_TRUE(map.child("barrier").child(e)) << set << " " << e;
+    }
+    const auto symbols = omap::parse_symbols(map);
     // Everything blaze exports has a symbol of the right kind.
     for (const char* code : {"101", "102", "103", "403", "405", "406", "408", "410"}) {
       ASSERT_TRUE(symbols.count(code)) << set << " " << code;
@@ -299,9 +316,12 @@ TEST(Omap, IssprOmMapUsesSprintSymbols) {
   const auto stats = omap::write_omap({gpkg}, out, set, MapSpec::ISSprOM, ProgressTracker());
   EXPECT_EQ(stats.objects, 2u);
   EXPECT_EQ(stats.skipped_missing_symbol, 0u);
-  const std::string xml = read_file(out);
-  const auto symbols = omap::parse_symbols(read_file(set));
-  EXPECT_NE(xml.find("<object type=\"1\" symbol=\"" + std::to_string(symbols.at("305").id) + "\">"),
-            std::string::npos);
-  EXPECT_NE(xml.find("<georeferencing scale=\"4000\""), std::string::npos);
+  pugi::xml_document set_doc, doc;
+  const auto symbols = omap::parse_symbols(load_map(set_doc, set));
+  const pugi::xml_node map = load_map(doc, out);
+  const pugi::xml_node stream = objects_of(map).find_child_by_attribute(
+      "object", "symbol", std::to_string(symbols.at("305").id).c_str());
+  ASSERT_TRUE(stream);
+  EXPECT_EQ(stream.attribute("type").as_int(), 1);
+  EXPECT_EQ(map.child("georeferencing").attribute("scale").as_int(), 4000);
 }
