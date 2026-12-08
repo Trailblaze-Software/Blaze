@@ -339,9 +339,8 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
             if (fs::exists(combined_dir / "map.gpkg")) {
               write_to_crt(combined_dir / "map.crt", SUBTRACKER(0.95, 0.96, map_tracker));
             }
-            omap::write_omap(map_sources, combined_dir / "map.omap",
-                             omap::symbol_set_for(config.render.map_spec, config.render.scale),
-                             config.render.map_spec, SUBTRACKER(0.96, 1.0, map_tracker),
+            omap::write_omap(map_sources, combined_dir / "map.omap", config.render.map_spec,
+                             config.render.scale, SUBTRACKER(0.96, 1.0, map_tracker),
                              omap::default_templates(combined_dir));
           }
         }

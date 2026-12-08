@@ -284,6 +284,24 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
+## OpenOrienteering Mapper symbol sets
+
+The ISOM 2017-2 and ISSprOM 2019-2 symbol sets in `assets/omapper` are derived from
+OpenOrienteering Mapper's, which are licensed under the GNU General Public License
+v3.0, the same licence as Blaze (see `LICENSE`):
+
+- ISOM 2017-2: Mapper's 1:15 000 set (commit eae21b0585), with the symbols added since
+  2022 (105.2, 513.2 and 715) from pull request #2524 (commit e07a2b8b79).
+- ISSprOM 2019-2: pull request #2504 (commit 221444fc74).
+
+They are corrected to the IOF's ISOM 2017-2 and ISSprOM 2019-2 Revision 6 (January 2024)
+and Printing and Colour Definitions Revision 4 (September 2024). The symbol descriptions
+are the text of those specifications, © International Orienteering Federation.
+
+**Source:** https://github.com/OpenOrienteering/mapper
+
+---
+
 ## World Magnetic Model (WMM2025)
 
 `assets/wmm/WMM.COF` (and the test values in `src/lib/io/tests/WMM2025_TestValues.txt`)

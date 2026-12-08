@@ -626,9 +626,8 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
                       output_dir / "final_img_vector_extra_contours.tif", vector_render);
   }
 
-  omap::write_omap(
-      {output_dir / "trimmed_contours.gpkg", output_dir / "streams.gpkg",
-       output_dir / "vegetation.gpkg"},
-      output_dir / "map.omap", omap::symbol_set_for(config.render.map_spec, config.render.scale),
-      config.render.map_spec, SUBTRACKER(0.99, 1.0), omap::default_templates(output_dir));
+  omap::write_omap({output_dir / "trimmed_contours.gpkg", output_dir / "streams.gpkg",
+                    output_dir / "vegetation.gpkg"},
+                   output_dir / "map.omap", config.render.map_spec, config.render.scale,
+                   SUBTRACKER(0.99, 1.0), omap::default_templates(output_dir));
 }

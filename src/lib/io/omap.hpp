@@ -3,10 +3,10 @@
 // OpenOrienteering Mapper (.omap) export.
 //
 // The output is built on a Mapper symbol set file (the ISOM 2017-2 and ISSprOM
-// 2019-2 sets in assets/omapper, built from OpenOrienteering Mapper's, GPL-3.0):
-// its colours and symbols are kept as-is, its georeferencing is replaced with
-// the data's CRS (map up magnetic north, by the World Magnetic Model), and its
-// example objects are replaced with ours.
+// 2019-2 sets in assets/omapper, derived from OpenOrienteering Mapper's, GPL-3.0):
+// its colours and symbols are kept, enlarged for scales larger than the set's,
+// its georeferencing is replaced with the data's CRS (map up magnetic north, by
+// the World Magnetic Model), and its empty map part is filled with our objects.
 //
 // Features are read from GPKG layers whose names start with an ISOM code, the
 // same convention the CRT files use ("101_Contour" -> 101, "405_Forest" -> 405).
@@ -28,6 +28,7 @@
 #include <pugixml.hpp>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "io/gdal_init.hpp"
@@ -41,15 +42,13 @@
 
 namespace omap {
 
-// The bundled symbol set (assets/omapper, built by scripts/omapper) for a map
-// specification and scale. ISOM enlargements (1:10 000, 1:7 500, 1:5 000) use
-// the 1:10 000 set, other ISOM scales 1:15 000; ISSprOM uses its 1:4 000 set.
-// Returns an empty path if the asset directory cannot be found, so a missing
-// asset only skips the export (write_omap warns) instead of aborting the run.
-inline fs::path symbol_set_for(MapSpec spec, double scale) {
-  const char* name = spec == MapSpec::ISSprOM ? "ISSprOM 2019-2_4000.omap"
-                     : scale < 15000          ? "ISOM 2017-2_10000.omap"
-                                              : "ISOM 2017-2_15000.omap";
+// The bundled symbol set (assets/omapper) for a map specification, at the
+// specification's scale (ISOM 1:15 000, ISSprOM 1:4 000). Returns an empty path
+// if the asset directory cannot be found, so a missing asset only skips the
+// export (write_omap warns) instead of aborting the run.
+inline fs::path symbol_set_for(MapSpec spec) {
+  const char* name =
+      spec == MapSpec::ISSprOM ? "ISSprOM 2019-2_4000.omap" : "ISOM 2017-2_15000.omap";
   try {
     return AssetRetriever::get_asset(fs::path("omapper") / name);
   } catch (const std::exception& e) {
@@ -416,6 +415,52 @@ inline size_t write_templates(pugi::xml_node barrier, const std::vector<OmapTemp
   return count;
 }
 
+// Enlarge a symbol, and the symbols it is made of, by `k`: every length (0.001
+// mm on paper) times k and minimum areas times k^2, as in a photographic
+// enlargement (ISOM 2.9.1, ISSprOM 3.1). Counts and ratios, such as a line's
+// minimum number of tags or text's character spacing, stay as they are.
+inline void enlarge(pugi::xml_node e, double k) {
+  static const std::map<std::string, std::vector<const char*>, std::less<>> LENGTHS = {
+      {"line_symbol",
+       {"line_width", "minimum_length", "start_offset", "end_offset", "segment_length",
+        "end_length", "dash_length", "break_length", "in_group_break_length", "mid_symbol_distance",
+        "pointed_cap_length"}},
+      {"border", {"width", "shift", "dash_length", "break_length"}},
+      {"pattern",
+       {"line_spacing", "line_offset", "offset_along_line", "line_width", "point_distance"}},
+      {"point_symbol", {"inner_radius", "outer_width"}},
+      {"font", {"size"}},
+      {"text", {"paragraph_spacing"}},
+      {"framing", {"line_half_width", "shadow_x_offset", "shadow_y_offset"}},
+      {"line_below", {"width", "distance"}},
+      {"coord", {"x", "y"}},  // a point as an element (.xmap); as text, see "coords"
+  };
+  const auto times = [](pugi::xml_attribute a, double f) {
+    if (a) a = std::llround(static_cast<double>(a.as_llong()) * f);
+  };
+  const std::string_view name = e.name();
+  if (const auto it = LENGTHS.find(name); it != LENGTHS.end()) {
+    for (const char* a : it->second) times(e.attribute(a), k);
+  }
+  if (name == "area_symbol") times(e.attribute("min_area"), k * k);
+  if (name == "coords") {  // "x y [flags];" per point (.omap)
+    std::istringstream points(e.child_value());
+    std::ostringstream out;
+    std::string point;
+    while (std::getline(points, point, ';')) {
+      std::istringstream fields(point);
+      long long x, y, flags;
+      if (!(fields >> x >> y)) continue;
+      out << std::llround(static_cast<double>(x) * k) << ' '
+          << std::llround(static_cast<double>(y) * k);
+      if (fields >> flags) out << ' ' << flags;
+      out << ';';
+    }
+    e.text() = out.str().c_str();
+  }
+  for (pugi::xml_node c : e.children()) enlarge(c, k);
+}
+
 }  // namespace detail
 
 // Symbol code -> (id, type) for every symbol of a Mapper map (its <map>
@@ -431,17 +476,17 @@ inline std::map<std::string, SymbolInfo> parse_symbols(pugi::xml_node map) {
   return out;
 }
 
-// Write `output` (.omap) with every feature of `sources` (GPKG files) whose
-// layer carries an ISOM code, on the symbols of `symbol_set` (a Mapper
-// .omap/.xmap file in uncompressed XML) for `spec`. Missing sources are ignored.
-// `templates` that exist are added as georeferenced background images.
+// Write `output` (.omap), a map at 1:`scale` of every feature of `sources` (GPKG
+// files) whose layer carries an ISOM code, on the bundled symbol set for `spec`.
+// Missing sources are ignored. `templates` that exist are added as georeferenced
+// background images.
 inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs::path& output,
-                                  const fs::path& symbol_set, MapSpec spec,
-                                  ProgressTracker&& progress_tracker,
+                                  MapSpec spec, double scale, ProgressTracker&& progress_tracker,
                                   const std::vector<OmapTemplate>& templates = {}) {
   START_TRACKER("writing OMAP " + output.filename().string());
   OmapExportStats stats;
 
+  const fs::path symbol_set = symbol_set_for(spec);
   if (!fs::exists(symbol_set)) {
     std::cerr << "Warning: symbol set " << symbol_set << " not found; skipping "
               << output.filename() << std::endl;
@@ -458,8 +503,19 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
   }
   const std::map<std::string, SymbolInfo> symbols = parse_symbols(map);
 
+  // Maps at larger scales than the set's enlarge every symbol in proportion
+  // (1:10 000 ISOM: 150%), except the registration marks, which are for the
+  // printer (as in Mapper's own sets).
+  const double set_scale = map.child("georeferencing").attribute("scale").as_double();
+  if (scale < set_scale) {
+    for (pugi::xml_node s : barrier.child("symbols").children("symbol")) {
+      if (std::string_view(s.attribute("code").as_string()) != "602") {
+        detail::enlarge(s, set_scale / scale);
+      }
+    }
+  }
   detail::Georef georef;
-  georef.scale = map.child("georeferencing").attribute("scale").as_double(georef.scale);
+  georef.scale = scale;
 
   // Read every feature, transformed into the CRS of the first layer that has one.
   ensure_gdal_initialized();

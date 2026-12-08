@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map xmlns="http://openorienteering.org/apps/mapper/xml/v2" version="9">
-<notes>ISSprOM 2019-2 Revision 6 (January 2024), colours per IOF Printing and Colour Definitions Revision 4 (September 2024). Built by blaze (scripts/omapper/build_symbol_sets.py) from OpenOrienteering Mapper pull request #2504 (221444fc74).</notes>
+<notes>ISSprOM 2019-2 Revision 6 (January 2024), colours per IOF Printing and Colour Definitions Revision 4 (September 2024). Derived from the ISSprOM 2019-2 set of OpenOrienteering Mapper pull request #2504 (GPL-3.0); symbol descriptions from the specification (© IOF). Checked against the specifications by Blaze's scripts/omapper/check_symbol_sets.py.</notes>
 <georeferencing scale="4000">
 <projected_crs id="Local" />
 </georeferencing>
@@ -3653,10 +3653,6 @@ Minimum area: 0.25 mm² (footprint 4 m²).</description>
 </templates>
 <view>
 <grid color="#646464" display="0" alignment="0" additional_rotation="0" unit="1" h_spacing="500" v_spacing="500" h_offset="0" v_offset="0" snapping_enabled="true" />
-<map_view zoom="11.3137" position_x="-52022" position_y="-42930">
-<map opacity="1" visible="true" />
-<templates count="0" />
-</map_view>
 </view>
 </barrier>
 </map>

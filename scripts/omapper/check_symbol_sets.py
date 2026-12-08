@@ -4,23 +4,193 @@
 
     python3 scripts/omapper/check_symbol_sets.py [assets/omapper]
 
-Each check cites the errata row (ISOM pp. 41-43), section 3.8 drawing or
-spec text it verifies. The descriptions are compared with the spec PDFs, which
-are downloaded (or taken from build_symbol_sets.py's cache) and read with
+The sets in assets/omapper are edited directly, in Mapper or as XML: run this
+after every change. Each check cites the errata row (ISOM pp. 41-43), section
+3.8 drawing or spec text it verifies. The descriptions are compared with the
+spec PDFs, which are downloaded once (to scripts/omapper/.cache) and read with
 pdftotext. Exit status 1 if any check fails."""
 
+from __future__ import annotations
+
+import functools
+import hashlib
 import html
 import math
 import re
 import subprocess
 import sys
+import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_symbol_sets import USAGE_NOTE, _norm, fetch_spec, sentences, spec_colours, spec_texts  # noqa: E402
-
 NS = "{http://openorienteering.org/apps/mapper/xml/v2}"
+
+
+# --------------------------------------------------------------------------
+# The specs (Revision 6), whose text the symbol descriptions must match. The
+# IOF site refuses scripted downloads; these are Orienteering Austria's copies,
+# pinned by checksum. Reading them needs pdftotext (poppler-utils). The colour
+# definitions (read by pcd_table) are the IOF's InDesign export of Revision 4
+# as mirrored by o-maps.spb.ru.
+# --------------------------------------------------------------------------
+SPEC_PDFS = {
+    "ISOM": (
+        "https://www.orienteeringaustria.at/wp-content/uploads/2025/01/" "IOF-ISOM-2017-2-Revision-6-January-2024.pdf",
+        "8766dae234e991e8f7c1a92b07d2fb40ca60a8bf8c209cbf6720eb39b54ec3f2",
+    ),
+    "ISSprOM": (
+        "https://www.orienteeringaustria.at/wp-content/uploads/2025/01/"
+        "IOF-ISSprOM-2019-2-Revision-6-January-2024.pdf",
+        "2c811fbba178f26b1c117f79cf0b32d648e40cf28f9d24451fb65cf0abcf59bb",
+    ),
+    "PCD": (  # IOF Map Specifications - Printing and Colour Definitions, Revision 4 (September 2024)
+        "https://o-maps.spb.ru/rules/iof_printing_rev_4_2024_omaps.pdf",
+        "67527e94c967ee7776ed28626ebb0a40345ea5834a4985d2fc12ed9f3b936abd",
+    ),
+}
+
+
+def fetch_spec(which: str, cache: Path) -> Path:
+    url, sha256 = SPEC_PDFS[which]
+    dest = cache / "specs" / url.rsplit("/", 1)[1]
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url) as r:
+            dest.write_bytes(r.read())
+    if hashlib.sha256(dest.read_bytes()).hexdigest() != sha256:
+        raise ValueError(f"{dest}: not the pinned {which} PDF")
+    return dest
+
+
+# "308 Marsh (A)" in 12.7 pt (text 12.5 pt); ISSprOM's 715 lacks the "(P)".
+SPEC_HEADING = re.compile(r"^(\d{3}(?:\.\d+)?)\s+([A-Z].*?)\s*(?:\(([PLAT](?:,\s*[PLAT])*)\))?$")
+SECTION_HEADING = re.compile(r"^\d+(\.\d+)*\.? +[A-Z]")  # 3.4 Vegetation
+
+
+def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
+    """{code: (name, text)} of every symbol entry of an IOF spec: the body text
+    in the right-hand column under its heading, up to the next heading, without
+    the drawing's labels (smaller type, left of the column) or the "Colour:" line.
+    Paragraphs are separated by newlines."""
+    return {
+        code: (name, "\n".join(x for x in (re.sub(r"\s*Colour:.*$", "", x) for x in paras) if x))
+        for code, (name, paras) in _spec_entries(pdf).items()
+    }
+
+
+def spec_colours(pdf: Path) -> dict[str, str | None]:
+    """{code: the text of its "Colour:" line, e.g. "brown." or None} of an IOF spec."""
+    out = {}
+    for code, (_, paras) in _spec_entries(pdf).items():
+        m = re.search(r"Colour:\s*(.*)$", " ".join(paras))
+        out[code] = m.group(1).strip() if m else None
+    return out
+
+
+@functools.cache
+def _spec_entries(pdf: Path) -> dict[str, tuple[str, list[str]]]:
+    """{code: (name, paragraphs)} for spec_texts and spec_colours."""
+    try:
+        out = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+    except FileNotFoundError:
+        raise SystemExit("pdftotext not found: install poppler-utils") from None
+    found: dict[str, tuple[str, list[tuple[str, bool]]]] = {}
+    cur = None
+    for page in re.finditer(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', out, re.S):
+        width = float(page.group(1))
+        words = [
+            (float(a), float(b), float(c), float(d), html.unescape(w))
+            for a, b, c, d, w in re.findall(
+                r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<', page.group(3)
+            )
+        ]
+        # Section headings ("3.2 Rock and boulders", 14 pt) start in the left
+        # margin and end the symbol before them.
+        big = sorted(w for w in words if w[3] - w[1] > 13.5)
+        breaks = [
+            w[1]
+            for w in big
+            if w[0] < width * 0.25 and SECTION_HEADING.match(" ".join(x[4] for x in big if abs(x[1] - w[1]) < 1.5))
+        ]
+        # Body text is 12.5 pt high (labels 9.8, section headings 14.2) and right
+        # of the drawings.
+        words = [w for w in words if 11 < w[3] - w[1] < 13.5 and w[0] > width * 0.25]
+
+        def lines_of(ws):
+            lines: list[list[tuple[float, float, float, float, str]]] = []
+            for w in sorted(ws, key=lambda w: (w[1], w[0])):
+                for line in lines:
+                    if abs(line[0][1] - w[1]) < 1.5:  # cross-references in italics sit 0.3 pt lower
+                        line.append(w)
+                        break
+                else:
+                    lines.append([w])
+            return [
+                (
+                    ln[0][1],
+                    min(w[0] for w in ln),
+                    max(w[2] for w in ln),
+                    " ".join(w[4] for w in sorted(ln)),
+                    max(w[3] - w[1] for w in ln),
+                )
+                for ln in lines
+            ]
+
+        lines = lines_of(words)
+        if not lines:
+            cur = None if breaks else cur
+            continue
+        starts = [round(x0) for _, x0, _, _, _ in lines]
+        col = max(set(starts), key=starts.count) - 1  # the text column: where most lines start
+        lines = lines_of([w for w in words if w[0] >= col])  # without big labels left of it
+        right = max(x1 for _, _, x1, _, _ in lines)
+        for y, x0, x1, text, height in lines:
+            if any(b < y for b in breaks):
+                breaks = [b for b in breaks if b >= y]
+                cur = None
+            if x0 > col + 25 or re.fullmatch(r"\d+", text):  # off the column; page number
+                continue
+            m = SPEC_HEADING.match(text)
+            if m and (m.group(3) or height > 12.65):
+                cur = None if m.group(1) in found else m.group(1)
+                if cur:
+                    found[cur] = (m.group(2), [])
+            elif SECTION_HEADING.match(text):
+                cur = None
+            elif cur:
+                found[cur][1].append((text, x1 < right - 15))  # a short line may end a paragraph
+        if breaks:  # a section starts below the last line of text
+            cur = None
+    res: dict[str, tuple[str, list[str]]] = {}
+    for code, (name, lines_) in found.items():
+        paras, p = [], ""
+        for text, short in lines_:
+            if text.startswith("•") and p:
+                paras.append(p)
+                p = ""
+            if p.endswith("-") and p[-2:-1].isalpha() and text[:1].islower():
+                p = p[:-1] + text  # hyphenated word
+            else:
+                p = f"{p} {text}".strip()
+            if short and p.endswith((".", ":")):
+                paras.append(p)
+                p = ""
+        paras.append(p)
+        res[code] = (name, paras)
+    return res
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+
+def sentences(t: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?\]])\s+(?=[A-Z\[<•-])", " ".join(t.split())) if _norm(s)]
+
+
+# Mapper's notes on using a symbol: kept in the descriptions, though not spec text.
+USAGE_NOTE = re.compile(r"^(<b>)?(Use this symbol|Note:|\[Editors? note)")
+
 
 SPEC_COLUMNS = ("ISOM", "ISSprOM", "ISSkiOM", "ISMTBOM")
 
@@ -292,9 +462,8 @@ def need(v, what):
 
 
 class Set:
-    def __init__(self, path, k=1.0):
+    def __init__(self, path):
         self.root = need(ET.parse(path).getroot(), "root")
-        self.k = k  # 1.5 for the 1:10 000 set
         colours = need(self.root.find(NS + "colors"), "<colors>")
         self.colours: list[tuple[str, tuple[float, ...]]] = [
             (need(c.get("name"), "colour name"), tuple(round(float(need(c.get(x), x)) * 100, 1) for x in "cmyk"))
@@ -310,8 +479,8 @@ class Set:
     def name(self, code: str) -> str:
         return need(self.syms[code].get("name"), "symbol name")
 
-    def mm(self, v):  # a length in this set -> mm at 1:15 000, to the µm
-        return round(int(v) / 1000 / self.k, 3)
+    def mm(self, v):  # a length in this set -> mm, to the µm
+        return round(int(v) / 1000, 3)
 
     def colour_names(self, code):
         out = set()
@@ -329,7 +498,7 @@ class Set:
         return next(self.syms[code].iter(NS + tag)).get(attr)
 
 
-def near(a, b, tol=0.002):  # mm; the 1:10 000 set is rounded to whole µm after x1.5
+def near(a, b, tol=0.0005):  # mm; the sets are in whole µm
     return abs(a - b) <= tol
 
 
@@ -440,7 +609,7 @@ def ink_box(s: Set, sym: ET.Element) -> tuple[float, float, float, float]:
                                         add(pl[k][0] + sgn * mx / m * h / cos, pl[k][1] + sgn * my / m * h / cos)
 
     point(need(sym.find(NS + "point_symbol"), "point_symbol"))
-    u = 1000 * s.k
+    u = 1000
     return (-min(xs) / u, -min(ys) / u, max(xs) / u, max(ys) / u)
 
 
@@ -722,7 +891,7 @@ def ys(s: Set, code: str) -> list[float]:
     """|y| of every coordinate of a symbol, mm at the spec's scale ([] if missing)."""
     if code not in s.syms:
         return []
-    return sorted({round(abs(y) / 1000 / s.k, 3) for _, y in all_coords(s.syms[code])})
+    return sorted({round(abs(y) / 1000, 3) for _, y in all_coords(s.syms[code])})
 
 
 def ticks(s: Set, code: str) -> list[tuple[float, float]]:
@@ -734,7 +903,7 @@ def ticks(s: Set, code: str) -> list[tuple[float, float]]:
             continue
         pts = all_coords(need(el.find(NS + "object"), "object"))
         for a, b in zip(pts, pts[1:]):
-            dx, dy = (b[0] - a[0]) / 1000 / s.k, (b[1] - a[1]) / 1000 / s.k
+            dx, dy = (b[0] - a[0]) / 1000, (b[1] - a[1]) / 1000
             if dx and dy:
                 out.append((round(math.degrees(math.atan2(abs(dy), abs(dx))), 1), math.hypot(dx, dy)))
     return out
@@ -792,16 +961,16 @@ def checks(s: Set):
     width("23.01.2022 601 blue north line pattern 0.12 mm", "601.4", 0.12, "pattern")
     width("23.01.2022 709 cross hatch 0.2 mm", "709", 0.2, "pattern")
     width("23.01.2022 709 cross hatch gap 1.2 mm", "709", 1.2, "pattern", "line_spacing")
-    c("23.01.2022 709 minimum 3 x 3 mm", near(s.mm(s.first("709", "area_symbol", "min_area")) / s.k, 9.0))
+    c("23.01.2022 709 minimum 3 x 3 mm", near(s.mm(s.first("709", "area_symbol", "min_area")), 9.0))
     # 16.09.2022
     named("206", "Gigantic boulder or rock pillar")
-    c("16.09.2022 206 minimum area 0.3 mm²", near(s.mm(s.first("206", "area_symbol", "min_area")) / s.k, 0.3))
+    c("16.09.2022 206 minimum area 0.3 mm²", near(s.mm(s.first("206", "area_symbol", "min_area")), 0.3))
     # 20.01.2024
     width("20.01.2024 104 line 0.18 -> 0.25 mm", "104", 0.25)
     tags = [
         p.split()[1] for e in s.syms["104"].iter(NS + "coords") for p in (e.text or "").split(";") if len(p.split()) > 1
     ]
-    c("3.8 104 tags 0.40 mm beyond the line edge", near(max(abs(int(t)) for t in tags) / 1000 / s.k, 0.125 + 0.4), tags)
+    c("3.8 104 tags 0.40 mm beyond the line edge", near(max(abs(int(t)) for t in tags) / 1000, 0.125 + 0.4), tags)
     named("105.1", "Earth wall")
     c("20.01.2024 105 renumbered (no plain 105)", "105" not in s.syms)
     named("105.2", "Retaining earth wall")
@@ -895,7 +1064,7 @@ def checks(s: Set):
         ("522.1", 0.36),
         ("501.1", 1.0),
     ):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")) / s.k, mm2))
+        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
     # 710: 3.0 mm overall = path of at least 1.0 mm + a 1.0 mm curve at each end
     for code, ml in (("215", 1.0), ("711", 6.0), ("710", 1.0)):
         c(f"{code} minimum length {ml} mm", near(s.mm(s.first(code, "line_symbol", "minimum_length")), ml))
@@ -986,7 +1155,7 @@ def checks(s: Set):
     c(
         "p.19 202 without tags: min. 0.65 mm (OM), round ends",
         near(s.mm(s.first("202", "line_symbol", "minimum_length")), 0.4)
-        and near(max(abs(x) for x, _ in all_coords(s.syms["202.1"])) / 1000 / s.k, 0.2),
+        and near(max(abs(x) for x, _ in all_coords(s.syms["202.1"])) / 1000, 0.2),
     )
     c("105.1 minimum length 1.4 mm", near(s.mm(s.first("105.1", "line_symbol", "minimum_length")), 1.4))
     for code, angle, line in (("512", 60, 0.18), ("516", 60, 0.14), ("517", 60, 0.14), ("518", 60, 0.25)):
@@ -1003,7 +1172,7 @@ def checks(s: Set):
     for code, mm2 in (("408", 0.49), ("408.1", 0.49), ("408.2", 0.49), ("410", 0.303)) + tuple(
         (k, 0.303) for k in ("410.1", "410.2", "410.3")
     ):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")) / s.k, mm2))
+        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
     return R
 
 
@@ -1278,7 +1447,7 @@ def pattern_items(s: Set, code: str):
     """(cell width, cell height, [element paths], [their centres in the cell]) of a
     symbol's point pattern, in mm at the spec's scale; a triangle's centre is its centroid."""
     p = next(e for e in s.syms[code].iter(NS + "pattern") if e.get("type") == "2")
-    k = 1000 * s.k
+    k = 1000
     w, h = int(need(p.get("point_distance"), "dx")) / k, int(need(p.get("line_spacing"), "dy")) / k
     sym = need(p.find(f"{NS}symbol/{NS}point_symbol"), "pattern symbol")
     paths = [[(x / k, y / k) for x, y in all_coords(e)] for e in sym.findall(NS + "element")]
@@ -1328,8 +1497,9 @@ def largest_hole(w: float, h: float, centres: list) -> float:
 
 # Largest hole of Mapper's own random patterns (ISOM: upstream master, ISSprOM:
 # PR #2504) by largest_hole(), times the square root of the density to make it
-# relative to the dot spacing. The regenerated patterns must be at least as even
-# (ISOM_PATTERNS in build_symbol_sets.py says why).
+# relative to the dot spacing. The sets' patterns must be at least as even: the
+# spec's maximum spacing, read as a limit on every gap, could only be met by a
+# regular grid, which "randomly" rules out.
 MAPPER_HOLES = {
     "ISOM": {"113": 0.736, "208": 0.748, "209": 0.745, "210": 0.749, "211": 0.805, "212": 0.738},
     "ISSprOM": {"208": 0.748},
@@ -1433,7 +1603,7 @@ def pattern_checks(s: Set, texts: dict, triangles: dict) -> list:
         paths = (
             pattern_items(s, code)[2]
             if s.syms[code].get("type") == "4"
-            else [[(x / 1000 / s.k, y / 1000 / s.k) for x, y in all_coords(s.syms[code])]]
+            else [[(x / 1000, y / 1000) for x, y in all_coords(s.syms[code])]]
         )
         got = sorted(
             {tuple(sorted(round(math.dist(p[i], p[(i + 1) % 3]), 3) for i in range(3))) for p in paths if len(p) >= 3}
@@ -1480,12 +1650,11 @@ def main():
     # Yellow 75%: not ticked for ISSprOM in the IOF table, but its 401 allows it.
     extras = {"ISOM": frozenset(), "ISSprOM": frozenset({"Yellow 75% area symbols"})}
     failed = 0
-    for name, k, fn, spec in (
-        ("ISOM 2017-2_15000.omap", 1.0, checks, "ISOM"),
-        ("ISOM 2017-2_10000.omap", 1.5, checks, "ISOM"),
-        ("ISSprOM 2019-2_4000.omap", 1.0, checks_issprom, "ISSprOM"),
+    for name, fn, spec in (
+        ("ISOM 2017-2_15000.omap", checks, "ISOM"),
+        ("ISSprOM 2019-2_4000.omap", checks_issprom, "ISSprOM"),
     ):
-        s = Set(d / name, k)
+        s = Set(d / name)
         R = (
             colour_checks(s, pcd[spec], extras[spec])
             + colour_use_checks(s, statements[spec], COLOURS_FROM_TEXT[spec])

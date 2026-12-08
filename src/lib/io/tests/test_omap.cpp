@@ -65,6 +65,33 @@ std::vector<std::array<long long, 3>> coords_of(pugi::xml_node coords) {
   return out;
 }
 
+pugi::xml_node symbol_of(pugi::xml_node map, const char* code) {
+  return map.child("barrier").child("symbols").find_child_by_attribute("symbol", "code", code);
+}
+
+// The first `attr` of a <tag> in symbol `code`.
+long long symbol_value(pugi::xml_node map, const char* code, const char* tag, const char* attr) {
+  const pugi::xml_node e = symbol_of(map, code).find_node(
+      [&](pugi::xml_node n) { return std::string_view(n.name()) == tag && n.attribute(attr); });
+  EXPECT_TRUE(e) << code << " " << tag << " " << attr;
+  return e.attribute(attr).as_llong();
+}
+
+// Every point of the shapes symbol `code` is drawn with, whether written as
+// text (.omap) or as <coord> elements (.xmap).
+std::vector<std::array<long long, 3>> points_of(pugi::xml_node map, const char* code) {
+  std::vector<std::array<long long, 3>> out;
+  for (const pugi::xpath_node c : symbol_of(map, code).select_nodes(".//coords")) {
+    const auto points = coords_of(c.node());
+    out.insert(out.end(), points.begin(), points.end());
+    for (const pugi::xml_node p : c.node().children("coord")) {
+      out.push_back({p.attribute("x").as_llong(), p.attribute("y").as_llong(),
+                     p.attribute("flags").as_llong()});
+    }
+  }
+  return out;
+}
+
 // A small north-up raster at 0.5 m with its top-left corner at (700000, 6000100).
 void write_test_tif(const fs::path& path, GDALDataType type, int bands) {
   GDALDriver* driver = GetGDALDriverManager()->GetDriverByName("GTiff");
@@ -94,8 +121,7 @@ TEST(Omap, IsomCodeForLayer) {
 
 TEST(Omap, ParsesSymbolSet) {
   pugi::xml_document doc;
-  const auto symbols =
-      omap::parse_symbols(load_map(doc, omap::symbol_set_for(MapSpec::ISOM, 15000)));
+  const auto symbols = omap::parse_symbols(load_map(doc, omap::symbol_set_for(MapSpec::ISOM)));
   ASSERT_TRUE(symbols.count("101"));
   ASSERT_TRUE(symbols.count("405"));
   ASSERT_TRUE(symbols.count("304"));
@@ -125,8 +151,7 @@ TEST(Omap, WritesGeoreferencedMap) {
   }
 
   const omap::OmapExportStats stats = omap::write_omap(
-      {gpkg, gpkg.parent_path() / "missing.gpkg"}, out, omap::symbol_set_for(MapSpec::ISOM, 15000),
-      MapSpec::ISOM, ProgressTracker());
+      {gpkg, gpkg.parent_path() / "missing.gpkg"}, out, MapSpec::ISOM, 15000, ProgressTracker());
   EXPECT_EQ(stats.objects, 3u);
   EXPECT_EQ(stats.skipped_wrong_geometry, 1u);
   EXPECT_EQ(stats.skipped_unknown_layer, 1u);
@@ -160,8 +185,7 @@ TEST(Omap, WritesGeoreferencedMap) {
   EXPECT_LT(georef.child("geographic_crs").child("ref_point_deg").attribute("lat").as_double(), 0);
 
   pugi::xml_document set;
-  const auto symbols =
-      omap::parse_symbols(load_map(set, omap::symbol_set_for(MapSpec::ISOM, 15000)));
+  const auto symbols = omap::parse_symbols(load_map(set, omap::symbol_set_for(MapSpec::ISOM)));
   const pugi::xml_node forest = objects.find_child_by_attribute(
       "object", "symbol", std::to_string(symbols.at("405").id).c_str());
   ASSERT_TRUE(forest);
@@ -213,10 +237,7 @@ TEST(Omap, MapUpIsMagneticNorth) {
     GPKGWriter writer(gpkg.string(), utm55s_wkt(), "Contour");
     writer.write_polyline(Polyline{"101_Contour", "", {{E, N}, {lon_b, lat_b}}});
   }
-  ASSERT_EQ(omap::write_omap({gpkg}, out, omap::symbol_set_for(MapSpec::ISOM, 15000), MapSpec::ISOM,
-                             ProgressTracker())
-                .objects,
-            1u);
+  ASSERT_EQ(omap::write_omap({gpkg}, out, MapSpec::ISOM, 15000, ProgressTracker()).objects, 1u);
   pugi::xml_document doc;
   const auto line = coords_of(objects_of(load_map(doc, out)).child("object").child("coords"));
   ASSERT_EQ(line.size(), 2u);
@@ -239,12 +260,12 @@ TEST(Omap, AddsExistingTemplatesBehindTheMap) {
   write_test_tif(dir / "ground.tif", GDT_Float64, 1);  // a DEM: Mapper can't show it
 
   const fs::path out = dir / "map.omap";
-  const omap::OmapExportStats stats = omap::write_omap(
-      {gpkg}, out, omap::symbol_set_for(MapSpec::ISOM, 15000), MapSpec::ISOM, ProgressTracker(),
-      {{dir / "missing.tif", true},
-       {dir / "sub" / "slope.tif", false},
-       {dir / "ground.tif", false},
-       {dir / "fine_slope.tif", true}});
+  const omap::OmapExportStats stats =
+      omap::write_omap({gpkg}, out, MapSpec::ISOM, 15000, ProgressTracker(),
+                       {{dir / "missing.tif", true},
+                        {dir / "sub" / "slope.tif", false},
+                        {dir / "ground.tif", false},
+                        {dir / "fine_slope.tif", true}});
   EXPECT_EQ(stats.templates, 2u);
 
   pugi::xml_document doc;
@@ -277,12 +298,71 @@ TEST(Omap, AddsExistingTemplatesBehindTheMap) {
   EXPECT_TRUE(refs[1].attribute("visible").as_bool());
 }
 
+TEST(Omap, EnlargesSymbolsForLargerScales) {
+  // ISOM 2.9.1, ISSprOM 3.1: on a map at a larger scale than its symbol set's,
+  // every length grows in proportion and areas with its square; counts (416's
+  // minimum number of tags) and the registration mark (602) stay as they are.
+  const fs::path gpkg = blaze::test::unique_test_output_path("omap_scale_src", ".gpkg");
+  {
+    GPKGWriter writer(gpkg.string(), utm55s_wkt(), "Contour");
+    writer.write_polyline(Polyline{"101_Contour", "", {{700000, 6000000}, {700100, 6000000}}});
+  }
+  struct Case {
+    MapSpec spec;
+    double scale, k;
+  };
+  for (const Case& c : {Case{MapSpec::ISOM, 15000, 1}, Case{MapSpec::ISOM, 10000, 1.5},
+                        Case{MapSpec::ISOM, 5000, 3}, Case{MapSpec::ISSprOM, 3000, 4.0 / 3}}) {
+    SCOPED_TRACE(c.scale);
+    const fs::path out = blaze::test::unique_test_output_path("omap_scale_out", ".omap");
+    ASSERT_EQ(omap::write_omap({gpkg}, out, c.spec, c.scale, ProgressTracker()).objects, 1u);
+    pugi::xml_document set_doc, doc;
+    const pugi::xml_node set = load_map(set_doc, omap::symbol_set_for(c.spec)),
+                         map = load_map(doc, out);
+    const pugi::xml_node georef = map.child("georeferencing");
+    EXPECT_EQ(georef.attribute("scale").as_double(), c.scale);
+    // The 100 m contour, at the map's scale.
+    const auto line = coords_of(objects_of(map).child("object").child("coords"));
+    ASSERT_EQ(line.size(), 2u);
+    EXPECT_NEAR(std::hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]),
+                100 * 1e6 / c.scale / georef.attribute("grid_scale_factor").as_double(), 1);
+
+    struct Value {
+      const char *code, *tag, *attr;
+      int power;  // 1 for a length, 2 for an area, 0 for a count
+    };
+    for (const Value& v :
+         {Value{"101", "line_symbol", "line_width", 1},
+          Value{"201", "line_symbol", "segment_length", 1},
+          Value{"407", "pattern", "line_spacing", 1}, Value{"704", "font", "size", 1},
+          Value{"206", "area_symbol", "min_area", 2},
+          Value{"416", "line_symbol", "minimum_mid_symbol_count", 0}}) {
+      const double f = v.power == 2 ? c.k * c.k : v.power == 1 ? c.k : 1;
+      EXPECT_EQ(symbol_value(map, v.code, v.tag, v.attr),
+                std::llround(static_cast<double>(symbol_value(set, v.code, v.tag, v.attr)) * f))
+          << v.code << " " << v.attr;
+    }
+    // The shapes of 201's tags.
+    const auto base = points_of(set, "201"), enlarged = points_of(map, "201");
+    ASSERT_FALSE(base.empty());
+    ASSERT_EQ(enlarged.size(), base.size());
+    for (size_t i = 0; i < base.size(); i++) {
+      EXPECT_EQ(enlarged[i][0], std::llround(static_cast<double>(base[i][0]) * c.k));
+      EXPECT_EQ(enlarged[i][1], std::llround(static_cast<double>(base[i][1]) * c.k));
+      EXPECT_EQ(enlarged[i][2], base[i][2]);
+    }
+    if (c.spec == MapSpec::ISOM) {
+      ASSERT_FALSE(points_of(set, "602").empty());
+      EXPECT_EQ(points_of(map, "602"), points_of(set, "602"));
+    }
+  }
+}
+
 TEST(Omap, BundledSymbolSets) {
-  // Each specification and scale resolves to a bundled set with its own scale.
-  const std::pair<MapSpec, double> cases[] = {
-      {MapSpec::ISOM, 15000}, {MapSpec::ISOM, 10000}, {MapSpec::ISSprOM, 4000}};
+  // Each specification resolves to a bundled set at its own scale.
+  const std::pair<MapSpec, double> cases[] = {{MapSpec::ISOM, 15000}, {MapSpec::ISSprOM, 4000}};
   for (size_t i = 0; i < std::size(cases); i++) {
-    const fs::path set = omap::symbol_set_for(cases[i].first, cases[i].second);
+    const fs::path set = omap::symbol_set_for(cases[i].first);
     ASSERT_TRUE(fs::exists(set)) << set;
     pugi::xml_document doc;
     const pugi::xml_node map = load_map(doc, set);
@@ -317,8 +397,8 @@ TEST(Omap, IssprOmMapUsesSprintSymbols) {
         "405_Forest", "405",
         {{700000, 6000000}, {700100, 6000000}, {700100, 6000100}, {700000, 6000000}}, {});
   }
-  const fs::path set = omap::symbol_set_for(MapSpec::ISSprOM, 4000);
-  const auto stats = omap::write_omap({gpkg}, out, set, MapSpec::ISSprOM, ProgressTracker());
+  const fs::path set = omap::symbol_set_for(MapSpec::ISSprOM);
+  const auto stats = omap::write_omap({gpkg}, out, MapSpec::ISSprOM, 4000, ProgressTracker());
   EXPECT_EQ(stats.objects, 2u);
   EXPECT_EQ(stats.skipped_missing_symbol, 0u);
   pugi::xml_document set_doc, doc;
