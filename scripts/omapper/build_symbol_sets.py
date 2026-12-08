@@ -1478,6 +1478,11 @@ PR2504_TO_IOF = {
 def fix_issprom(path: Path, spec_pdf: Path) -> ET.ElementTree[ET.Element]:
     tree = ET.parse(path)
     root = root_of(tree)
+    # The PR's file was saved with its author's edit history (in a <barrier> of
+    # its own): in a map made from the set, Ctrl+Z would replay it.
+    for barrier in root.findall(q("barrier")):
+        if barrier.find(q("undo")) is not None or barrier.find(q("redo")) is not None:
+            root.remove(barrier)
     iof = {n for n, *_ in ISSPROM_COLOURS}
     only_spec_symbols(root, MAPPER_EXTRAS)
     rebuild_colours(root, ISSPROM_COLOURS, lambda old, typ, code: old if old in iof else PR2504_TO_IOF[old], {})

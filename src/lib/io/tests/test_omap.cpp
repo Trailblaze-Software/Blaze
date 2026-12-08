@@ -9,6 +9,7 @@
 #include <pugixml.hpp>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "io/gpkg.hpp"
@@ -291,6 +292,10 @@ TEST(Omap, BundledSymbolSets) {
     for (const char* e : {"symbols", "parts", "templates", "view"}) {
       EXPECT_TRUE(map.child("barrier").child(e)) << set << " " << e;
     }
+    // No edit history: Ctrl+Z in a map made from the set would replay it.
+    EXPECT_FALSE(map.find_node([](pugi::xml_node n) {
+      return std::string_view(n.name()) == "undo" || std::string_view(n.name()) == "redo";
+    })) << set;
     const auto symbols = omap::parse_symbols(map);
     // Everything blaze exports has a symbol of the right kind.
     for (const char* code : {"101", "102", "103", "403", "405", "406", "408", "410"}) {
