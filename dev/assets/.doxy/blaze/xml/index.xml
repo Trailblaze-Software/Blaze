@@ -32,10 +32,6 @@
     <member refid="structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4_1ade8a32fe38af7c8bf458439a7bb6d495" kind="function"><name>from_json</name></member>
     <member refid="structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4_1a9c67d050b88282f6791736cdeeb1dfc0" kind="function"><name>to_json</name></member>
   </compound>
-  <compound refid="structnlohmann_1_1adl__serializer_3_01RenderConfig_01_4" kind="struct"><name>nlohmann::adl_serializer&lt; RenderConfig &gt;</name>
-    <member refid="structnlohmann_1_1adl__serializer_3_01RenderConfig_01_4_1a33fe349865f8cdee618ac9040d877b28" kind="function"><name>from_json</name></member>
-    <member refid="structnlohmann_1_1adl__serializer_3_01RenderConfig_01_4_1a6b5152ae449a972aec483a91068618a6" kind="function"><name>to_json</name></member>
-  </compound>
   <compound refid="structnlohmann_1_1adl__serializer_3_01RGBColor_01_4" kind="struct"><name>nlohmann::adl_serializer&lt; RGBColor &gt;</name>
     <member refid="structnlohmann_1_1adl__serializer_3_01RGBColor_01_4_1abe5b37c0e7279902280a955f5cec80e5" kind="function"><name>from_json</name></member>
     <member refid="structnlohmann_1_1adl__serializer_3_01RGBColor_01_4_1a2b8e6303a010c981b8d0fcedc406b014" kind="function"><name>to_json</name></member>
@@ -371,13 +367,14 @@
   </compound>
   <compound refid="structContourConfigs" kind="struct"><name>ContourConfigs</name>
     <member refid="structContourConfigs_1acf7db093f15da87d1fda539b0fcd9dff" kind="variable"><name>configs</name></member>
-    <member refid="structContourConfigs_1a5f316d791ef1d6b36e0a8e4bb33d7086" kind="variable"><name>min_interval</name></member>
-    <member refid="structContourConfigs_1a1b7bf094b5817cf9c5f2ad24dbb939c7" kind="function"><name>minimum_interval</name></member>
-    <member refid="structContourConfigs_1a3bab570e55ff017f2252cee218eeb7e5" kind="function"><name>ContourConfigs</name></member>
+    <member refid="structContourConfigs_1afcb2287fecd2f0c9c4fd21a804c2ef8f" kind="function"><name>ContourConfigs</name></member>
     <member refid="structContourConfigs_1a53823c28451469dae1315aed185b90bd" kind="function"><name>ContourConfigs</name></member>
+    <member refid="structContourConfigs_1ae56ce70a33e3d2ae87d8c52152768d2c" kind="function"><name>min_interval</name></member>
     <member refid="structContourConfigs_1a3e9ff43a60cd21c20f884dcf5f76d62c" kind="function"><name>operator[]</name></member>
     <member refid="structContourConfigs_1a9776970326ea2aa26ccb90f4e6ac17c0" kind="function"><name>pick_from_height</name></member>
     <member refid="structContourConfigs_1aee2e11e63df8739d68b952418b44038b" kind="function"><name>layer_name_from_height</name></member>
+    <member refid="structContourConfigs_1a1b7bf094b5817cf9c5f2ad24dbb939c7" kind="function"><name>minimum_interval</name></member>
+    <member refid="structContourConfigs_1abd39d5e2b320bcfd2e81f1c94efcd1f2" kind="function"><name>entry_for_height</name></member>
   </compound>
   <compound refid="classContourLayer" kind="class"><name>ContourLayer</name>
     <member refid="classContourLayer_1a875887a709fe309e26b98881338d8625" kind="variable"><name>m_mutex</name></member>
@@ -537,6 +534,20 @@
     <member refid="classdetail_1_1ExtentSpatialIndex_1a0bfd4fdbcc65073ae09ed9fc195bc975" kind="function"><name>insert</name></member>
     <member refid="classdetail_1_1ExtentSpatialIndex_1ab79541f1ae608da5adacb5313c9d7e7f" kind="function"><name>query</name></member>
   </compound>
+  <compound refid="structomap_1_1detail_1_1Feature" kind="struct"><name>omap::detail::Feature</name>
+    <member refid="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3" kind="enum"><name>Kind</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3a2a3cd5946cfd317eb99c3d32e35e2d4c" kind="enumvalue"><name>Point</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3a4803e6b9e63dabf04de980788d6a13c4" kind="enumvalue"><name>Line</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3adeec4ff19974f12ed781cb9a59064214" kind="enumvalue"><name>Area</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a8906cb33b8ce5cd11d9d2e4644375d8b" kind="variable"><name>code</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a676de16e33a919ef294396811f3a6eff" kind="variable"><name>kind</name></member>
+    <member refid="structomap_1_1detail_1_1Feature_1a857fb8814035843f574ef2f42ab048dd" kind="variable"><name>parts</name></member>
+  </compound>
+  <compound refid="structwmm_1_1Field" kind="struct"><name>wmm::Field</name>
+    <member refid="structwmm_1_1Field_1a9eee7240650b34bb92e9f16e403521b5" kind="variable"><name>x</name></member>
+    <member refid="structwmm_1_1Field_1ab4661778d127db6ce585cc0d99568f38" kind="variable"><name>y</name></member>
+    <member refid="structwmm_1_1Field_1ad31d442577dc29e7b8eb7a0ca9253917" kind="variable"><name>z</name></member>
+  </compound>
   <compound refid="classFileOpenHandler" kind="class"><name>FileOpenHandler</name>
     <member refid="classFileOpenHandler_1a7a72081c544cb42215478b55526eb1a0" kind="variable"><name>m_window</name></member>
     <member refid="classFileOpenHandler_1a537d2916f97d03d6f681d0855a505844" kind="variable"><name>m_opened_file</name></member>
@@ -622,6 +633,20 @@
     <member refid="classGeoProjection_1ae29c1baae6504e84b136ab8abda40bab" kind="function"><name>to_string</name></member>
     <member refid="classGeoProjection_1a2f8c8ce68c609a0d1818f0e2a3a4ebf7" kind="function"><name>compound_wkt</name></member>
     <member refid="classGeoProjection_1a3964f2abeae8a97785f9a3bf22e5cb2a" kind="function"><name>has_vertical</name></member>
+  </compound>
+  <compound refid="structomap_1_1detail_1_1Georef" kind="struct"><name>omap::detail::Georef</name>
+    <member refid="structomap_1_1detail_1_1Georef_1a823cd1bb8e32e6b30c49fdcb661e1e7e" kind="variable"><name>e0</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a05f9e8fbb91403c9bbed8802716570e4" kind="variable"><name>n0</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a9b9af678469b659a1ab8e102ef17e852" kind="variable"><name>scale</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a7b7c8796c4cea71095635a6ae6a55cf1" kind="variable"><name>grid_scale_factor</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a8dfbcd9e63655037ff05a927fd2064ae" kind="variable"><name>declination_deg</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a0c8f27e212c31788b53cf82605919f55" kind="variable"><name>grivation_deg</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a3993b3a16e693e610b29685a13a84504" kind="variable"><name>lat0</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a23abef9d35857b18c1a67fe0eaf5f9c8" kind="variable"><name>lon0</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1ac51e27a7f282055b533b530121e48df1" kind="variable"><name>proj4</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a8d7ed5e80f4529efb7490069ea39674b" kind="function"><name>units_per_metre</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1a11431caaa06c81159cb6743aadc7397c" kind="function"><name>to_map</name></member>
+    <member refid="structomap_1_1detail_1_1Georef_1aaaa88feaadb49e8e707c43ae321a4980" kind="function"><name>write_to</name></member>
   </compound>
   <compound refid="classGeoTransform" kind="class"><name>GeoTransform</name>
     <member refid="classGeoTransform_1a959218521dd763a10c740d7d4d95a568" kind="variable"><name>geoTransform</name></member>
@@ -1149,6 +1174,14 @@
     <member refid="classMeshLayerRenderer_1aa0e43996169e4155d75e60e02e59a224" kind="function"><name>MeshLayerRenderer</name></member>
     <member refid="classMeshLayerRenderer_1aa315ec7a71c9140ed3d1b38461c33a20" kind="function"><name>render</name></member>
   </compound>
+  <compound refid="structwmm_1_1Model" kind="struct"><name>wmm::Model</name>
+    <member refid="structwmm_1_1Model_1aa9077ca1a6625a1f4cf321ddc51d5f21" kind="variable"><name>name</name></member>
+    <member refid="structwmm_1_1Model_1aeb621783e814720affe442b2efe1b128" kind="variable"><name>epoch</name></member>
+    <member refid="structwmm_1_1Model_1ac47367b1a82285445fe737459eae6ebe" kind="variable"><name>g</name></member>
+    <member refid="structwmm_1_1Model_1a9a3966dc364e186e09ba22772e37ea54" kind="variable"><name>h</name></member>
+    <member refid="structwmm_1_1Model_1accbec094ed51d05995db188fabe04931" kind="variable"><name>g_dot</name></member>
+    <member refid="structwmm_1_1Model_1aa4406417645b268626aea8b6da6fc365" kind="variable"><name>h_dot</name></member>
+  </compound>
   <compound refid="classoctree__las__detail_1_1MonotonicProgress" kind="class"><name>octree_las_detail::MonotonicProgress</name>
     <member refid="classoctree__las__detail_1_1MonotonicProgress_1a22e524a90997406999e7d3fba996e00a" kind="variable"><name>m_tracker</name></member>
     <member refid="classoctree__las__detail_1_1MonotonicProgress_1a2ecd554ef60dd69abb82e3532ddfa3ae" kind="variable"><name>m_mutex</name></member>
@@ -1249,6 +1282,17 @@
     <member refid="structOctreePoint_1a31d961579efcea8c2ee9ebb89033981b" kind="variable"><name>file_g</name></member>
     <member refid="structOctreePoint_1a044133bebc6c2b904c15e6970b9836a6" kind="variable"><name>file_b</name></member>
     <member refid="structOctreePoint_1ad854a02c2f5eafb4cbbf7a4f42c31cb9" kind="variable"><name>has_file_rgb</name></member>
+  </compound>
+  <compound refid="structomap_1_1OmapExportStats" kind="struct"><name>omap::OmapExportStats</name>
+    <member refid="structomap_1_1OmapExportStats_1a2958fac1eebf5f730b94d9db2d69fe8e" kind="variable"><name>objects</name></member>
+    <member refid="structomap_1_1OmapExportStats_1a36687dee0c09301e46697ceb8998af2d" kind="variable"><name>skipped_unknown_layer</name></member>
+    <member refid="structomap_1_1OmapExportStats_1a8a0853763666568f1964feaf10f69e9a" kind="variable"><name>skipped_missing_symbol</name></member>
+    <member refid="structomap_1_1OmapExportStats_1a8677c599d1ba6c9634923ea3011f2736" kind="variable"><name>skipped_wrong_geometry</name></member>
+    <member refid="structomap_1_1OmapExportStats_1a3fccb77557e80656e551cf6c24818d03" kind="variable"><name>templates</name></member>
+  </compound>
+  <compound refid="structomap_1_1OmapTemplate" kind="struct"><name>omap::OmapTemplate</name>
+    <member refid="structomap_1_1OmapTemplate_1a26bfb0d05c04d3f6c0e4de0f3951f496" kind="variable"><name>path</name></member>
+    <member refid="structomap_1_1OmapTemplate_1ab45b3a215672c8b8552ddac5cbc6e420" kind="variable"><name>visible</name></member>
   </compound>
   <compound refid="classParentFolderExistsValidator" kind="class"><name>ParentFolderExistsValidator</name>
     <member refid="classParentFolderExistsValidator_1a6a51dbbdf87d2929d18443a86f6845b3" kind="function"><name>validate</name></member>
@@ -1462,6 +1506,7 @@
   <compound refid="structRenderConfig" kind="struct"><name>RenderConfig</name>
     <member refid="structRenderConfig_1a1302e55258a7ef2791549c095ec415d1" kind="variable"><name>scale</name></member>
     <member refid="structRenderConfig_1a1c7237c13c07f20e272a4ad23f6f1aac" kind="variable"><name>dpi</name></member>
+    <member refid="structRenderConfig_1a095627294c975db15a7a88a5f4d36ca7" kind="variable"><name>map_spec</name></member>
   </compound>
   <compound refid="structRenderContext" kind="struct"><name>RenderContext</name>
     <member refid="structRenderContext_1a0fbdcbd34db4b397fb2e0e21408ab1dc" kind="variable"><name>incremental_points</name></member>
@@ -1521,6 +1566,10 @@
   <compound refid="structStream" kind="struct"><name>Stream</name>
     <member refid="structStream_1a5a1ebd0c22eb441094263982b4016752" kind="variable"><name>coords</name></member>
     <member refid="structStream_1ae6bfb19c3ff32b62ca3720d70441bfba" kind="variable"><name>catchment</name></member>
+  </compound>
+  <compound refid="structomap_1_1SymbolInfo" kind="struct"><name>omap::SymbolInfo</name>
+    <member refid="structomap_1_1SymbolInfo_1afacd72fc7cd6de6acc3ef08e74409730" kind="variable"><name>id</name></member>
+    <member refid="structomap_1_1SymbolInfo_1a84ca77e76f7af273ba39e17c6d743e6b" kind="variable"><name>type</name></member>
   </compound>
   <compound refid="classTaskException" kind="class"><name>TaskException</name>
     <member refid="classTaskException_1ab6a975b97faa3ba7f56c6c54ab1f51a4" kind="variable"><name>m_what</name></member>
@@ -1659,6 +1708,8 @@
   </compound>
   <compound refid="namespace_0d311101373006274315050325226025021346204024315024" kind="namespace"><name>@311101373006274315050325226025021346204024315024</name>
   </compound>
+  <compound refid="namespace_0d344043005046225215340042364070240123043034103304" kind="namespace"><name>@344043005046225215340042364070240123043034103304</name>
+  </compound>
   <compound refid="namespace_0d345072013042306142143022023157110342313164375255" kind="namespace"><name>@345072013042306142143022023157110342313164375255</name>
   </compound>
   <compound refid="namespace_0d365312026104152365154006031121074172143126150253" kind="namespace"><name>@365312026104152365154006031121074172143126150253</name>
@@ -1736,6 +1787,7 @@
   </compound>
   <compound refid="namespacenlohmann" kind="namespace"><name>nlohmann</name>
     <member refid="config__input_8cpp_1a8533408dc39651837ac41ff7c5da9c71" kind="function"><name>SERIALIZE_ENUM_STRICT</name></member>
+    <member refid="config__input_8cpp_1ace24a06ce652613e2ab2fc03d09933b7" kind="function"><name>SERIALIZE_ENUM_STRICT</name></member>
     <member refid="config__input_8cpp_1a53f7eac02762e5d89e6158676610c0f3" kind="function"><name>SERIALIZE_ENUM_STRICT</name></member>
   </compound>
   <compound refid="namespacenlohmann_1_1_0d224064111042016137356140151003057004177006164043" kind="namespace"><name>nlohmann::@224064111042016137356140151003057004177006164043</name>
@@ -1750,12 +1802,45 @@
     <member refid="octree__las__data_8hpp_1aa7bdf49ddc558921328d2e6e2122f220" kind="function"><name>las_point_format_has_rgb</name></member>
     <member refid="octree__las__data_8hpp_1a06cf5955a2053e81256aa206f3c45090" kind="function"><name>load_points_dispatch</name></member>
   </compound>
+  <compound refid="namespaceomap" kind="namespace"><name>omap</name>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232" kind="enum"><name>SymbolType</name></member>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232aafa0fc9de5a5aa03a61a620d88fd346b" kind="enumvalue"><name>Point</name></member>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232afd266ad58e3d8de3ddbfd95e1bc35ef8" kind="enumvalue"><name>Line</name></member>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232ac55b0c022b8880cd3ac2b4eaae764fd5" kind="enumvalue"><name>Area</name></member>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232afe256af0ec731b037ff5becdba49b41a" kind="enumvalue"><name>Text</name></member>
+    <member refid="omap_8hpp_1aa3188affe3c595590930ac185484b232ae1d1767729653984c0d557a81eef3a94" kind="enumvalue"><name>Combined</name></member>
+    <member refid="omap_8hpp_1ac423b61c0699649aaa6957e05ba4419a" kind="function"><name>symbol_set_for</name></member>
+    <member refid="omap_8hpp_1aa8590013fa2e35e23d27ecc18545b68b" kind="function"><name>default_templates</name></member>
+    <member refid="omap_8hpp_1a02c0e2a9e3397a0934c60b433608a511" kind="function"><name>parse_symbols</name></member>
+    <member refid="omap_8hpp_1a67b43dd8f2ee38017ce13787600dc970" kind="function"><name>write_omap</name></member>
+  </compound>
+  <compound refid="namespaceomap_1_1detail" kind="namespace"><name>omap::detail</name>
+    <member refid="omap_8hpp_1a64691bc017d37328f55e3f2d522d11cf" kind="typedef"><name>MapPoint</name></member>
+    <member refid="omap_8hpp_1afed36f128170096c2397ed54369a0a00" kind="function"><name>cleared</name></member>
+    <member refid="omap_8hpp_1a6447eaac79a9d53810956fb57cbdcda2" kind="function"><name>append_ring</name></member>
+    <member refid="omap_8hpp_1a539e24ee29194e682a23a34a5f446700" kind="function"><name>collect_geometry</name></member>
+    <member refid="omap_8hpp_1af5086da0a4ad60395fd222b399129e1a" kind="function"><name>compute_georef</name></member>
+    <member refid="omap_8hpp_1a905b6a74ba73eb8e045ee1459398c3fc" kind="function"><name>parse_coords</name></member>
+    <member refid="omap_8hpp_1afc766809bb2664f18fbae27c629c9662" kind="function"><name>format_coords</name></member>
+    <member refid="omap_8hpp_1a29aab7f14b754763071a5436b511506b" kind="function"><name>add_part</name></member>
+    <member refid="omap_8hpp_1abcc0211d25534bc38f9168cce5b2a480" kind="function"><name>symbol_accepts</name></member>
+    <member refid="omap_8hpp_1a7f671c894a4bdc34d25c095447bca913" kind="function"><name>is_display_raster</name></member>
+    <member refid="omap_8hpp_1aa775599c3391229d102c2a83fc39a200" kind="function"><name>write_templates</name></member>
+    <member refid="omap_8hpp_1add1c0d89dabb1d3dec94f051d4037c6a" kind="function"><name>enlarge</name></member>
+  </compound>
   <compound refid="namespacestd" kind="namespace"><name>std</name>
     <member refid="assert_8hpp_1aa230497e2d735fb67690df7a749cf8c1" kind="typedef"><name>source_location</name></member>
   </compound>
   <compound refid="namespacetesting" kind="namespace"><name>testing</name>
   </compound>
   <compound refid="namespaceUi" kind="namespace"><name>Ui</name>
+  </compound>
+  <compound refid="namespacewmm" kind="namespace"><name>wmm</name>
+    <member refid="wmm_8hpp_1a8cd8baea298ebb82a9eb33ed37b054ef" kind="variable"><name>DEGREE</name></member>
+    <member refid="wmm_8hpp_1a3d1d6deb300158fbd6397f43093be563" kind="function"><name>read_model</name></member>
+    <member refid="wmm_8hpp_1ac9ffab831a8c2ffaae018375fb917afa" kind="function"><name>field</name></member>
+    <member refid="wmm_8hpp_1a66af5b9750d656be3f99a1ff13ee8a75" kind="function"><name>declination</name></member>
+    <member refid="wmm_8hpp_1a964c8a17ed192e7cb07ba326c1068353" kind="function"><name>decimal_year</name></member>
   </compound>
   <compound refid="blaze_8cpp" kind="file"><name>blaze.cpp</name>
     <member refid="blaze_8cpp_1af9c4624a74e49114049be12246329be8" kind="function"><name>is_las_file</name></member>
@@ -1974,6 +2059,9 @@
   </compound>
   <compound refid="test__config__lookup_8cpp" kind="file"><name>test_config_lookup.cpp</name>
     <member refid="test__config__lookup_8cpp_1a1d5d316a7eb6e9dd84db08fabf71b524" kind="function"><name>TEST</name></member>
+    <member refid="test__config__lookup_8cpp_1a88c75641baa12d10295d76c6bc53579c" kind="function"><name>TEST</name></member>
+    <member refid="test__config__lookup_8cpp_1aa5e2fbfacfe6796e3f73d7ee48545aa3" kind="function"><name>TEST</name></member>
+    <member refid="test__config__lookup_8cpp_1aeffb2a797959d8649dc5aece1fda2c4a" kind="function"><name>TEST</name></member>
     <member refid="test__config__lookup_8cpp_1a96f77cd9f30e45652ebf2ab36a87ad18" kind="function"><name>TEST</name></member>
     <member refid="test__config__lookup_8cpp_1afec9e7142e7c02a075fbf3eb36399346" kind="function"><name>TEST</name></member>
     <member refid="test__config__lookup_8cpp_1af0f21c8777cd310a4e0299e0743304f1" kind="function"><name>TEST</name></member>
@@ -1987,6 +2075,8 @@
     <member refid="test__config__lookup_8cpp_1a525cff72d17c40be6a628209a32f284b" kind="function"><name>TEST</name></member>
     <member refid="test__config__lookup_8cpp_1a42fd47da1e754432e5583f3418ff12a9" kind="function"><name>TEST</name></member>
     <member refid="test__config__lookup_8cpp_1aa8f16e9880d4372813e2492891f01b48" kind="function"><name>TEST</name></member>
+    <member refid="test__config__lookup_8cpp_1a7bb87e4824b9ffac6144ffe9a4f61544" kind="function"><name>TEST</name></member>
+    <member refid="test__config__lookup_8cpp_1a584456f36d79259d189d087056947366" kind="function"><name>TEST</name></member>
   </compound>
   <compound refid="test__config__paths_8cpp" kind="file"><name>test_config_paths.cpp</name>
     <member refid="test__config__paths_8cpp_1a59831ba97afaa7097854b5c912610723" kind="define"><name>ABS_CONFIG_DIR</name></member>
@@ -2027,6 +2117,7 @@
   </compound>
   <compound refid="test__contour__gen_8cpp" kind="file"><name>test_contour_gen.cpp</name>
     <member refid="test__contour__gen_8cpp_1a94297b526abc7db20aa032be5607395e" kind="function"><name>TEST</name></member>
+    <member refid="test__contour__gen_8cpp_1afaf95ef5198efa2bc7f02b51c77b9954" kind="function"><name>TEST</name></member>
     <member refid="test__contour__gen_8cpp_1a7cae2c3089ff273b5949d229460965c0" kind="function"><name>TEST</name></member>
     <member refid="test__contour__gen_8cpp_1ac418a85f02647e23a22a477b80de30a1" kind="function"><name>TEST</name></member>
     <member refid="test__contour__gen_8cpp_1a1608fcc1ec6bcb795ca546fe5418b5c5" kind="function"><name>TEST</name></member>
@@ -2077,8 +2168,11 @@
     <member refid="test__contour__utils_8cpp_1a50f12fb4b18bea658495e6807c4bdb8a" kind="function"><name>TEST</name></member>
   </compound>
   <compound refid="crt_8hpp" kind="file"><name>crt.hpp</name>
-    <member refid="crt_8hpp_1adfb9e68eb1ca68d4316e7229f1be202c" kind="function"><name>write_to_crt</name></member>
-    <member refid="crt_8hpp_1aaaab63ba75e38703f90f24ce1d58a3ea" kind="function"><name>write_vegetation_crt</name></member>
+    <member refid="crt_8hpp_1a1ec7def931d441484a2185b027b8da44" kind="function"><name>write_crt</name></member>
+  </compound>
+  <compound refid="test__crt_8cpp" kind="file"><name>test_crt.cpp</name>
+    <member refid="test__crt_8cpp_1a2bb849dc431267841e54434afea72c19" kind="function"><name>TEST</name></member>
+    <member refid="test__crt_8cpp_1af0ed8617d934e83e52fd4ab81f1e234f" kind="function"><name>TEST</name></member>
   </compound>
   <compound refid="polygon_8hpp" kind="file"><name>polygon.hpp</name>
     <member refid="polygon_8hpp_1ae67418eebf54c6493b999aea629b25d6" kind="function"><name>signed_area</name></member>
@@ -2272,6 +2366,8 @@
     <member refid="gpkg_8hpp_1a460746da13a9755888a5edb394781c89" kind="function"><name>gpkg_feature_count</name></member>
     <member refid="gpkg_8hpp_1aec1a1c217632a8be75797ee0b333f7f9" kind="function"><name>combine_gpkgs</name></member>
   </compound>
+  <compound refid="omap_8hpp" kind="file"><name>omap.hpp</name>
+  </compound>
   <compound refid="proj__data_8cpp" kind="file"><name>proj_data.cpp</name>
     <member refid="proj__data_8cpp_1aa5d43405571088e38f6f39c9dd106e8d" kind="function"><name>configure_bundled_proj_data</name></member>
     <member refid="proj__data_8cpp_1ae92039134623ecd3fe6535c7c854bb97" kind="function"><name>configure_bundled_proj_data</name></member>
@@ -2293,11 +2389,26 @@
     <member refid="test__gpkg_8cpp_1a8928e73af8fa07f8a38ceed7e93306df" kind="function"><name>TEST</name></member>
     <member refid="test__gpkg_8cpp_1af778c469f8f855e961e91832155495d8" kind="function"><name>TEST</name></member>
   </compound>
+  <compound refid="test__omap_8cpp" kind="file"><name>test_omap.cpp</name>
+    <member refid="test__omap_8cpp_1a4af36ee86142c35df6c47c376af23137" kind="function"><name>TEST</name></member>
+    <member refid="test__omap_8cpp_1a404cdaa5dde26ec1fb5d8022dd38bef4" kind="function"><name>TEST</name></member>
+    <member refid="test__omap_8cpp_1a0340561eb50d6dad2c8b06558d7ea02d" kind="function"><name>TEST</name></member>
+    <member refid="test__omap_8cpp_1a0a2df9c305ccb1a2cfff1e7278fb0c5f" kind="function"><name>TEST</name></member>
+    <member refid="test__omap_8cpp_1a5e310a69bceb49e2d9e7f38d3d1208f8" kind="function"><name>TEST</name></member>
+    <member refid="test__omap_8cpp_1a13923a77c128f1e1c6e819cc11ff3a88" kind="function"><name>TEST</name></member>
+  </compound>
   <compound refid="test__proj__data_8cpp" kind="file"><name>test_proj_data.cpp</name>
     <member refid="test__proj__data_8cpp_1aef931660fb9e94a7dfdd1ac3007df63b" kind="function"><name>TEST</name></member>
     <member refid="test__proj__data_8cpp_1a5259b56ba9d2d4d68cced8eedd3661b1" kind="function"><name>TEST</name></member>
     <member refid="test__proj__data_8cpp_1adb2a495569f000b26be111120bf1339c" kind="function"><name>TEST</name></member>
     <member refid="test__proj__data_8cpp_1a1fd547213c242c7bfaba954c4cd736b6" kind="function"><name>TEST</name></member>
+  </compound>
+  <compound refid="test__wmm_8cpp" kind="file"><name>test_wmm.cpp</name>
+    <member refid="test__wmm_8cpp_1a46391536e9d2fc635441a129bc7614a9" kind="function"><name>TEST</name></member>
+    <member refid="test__wmm_8cpp_1a07a1ea8c5a8b860943aa65a7141db115" kind="function"><name>TEST</name></member>
+    <member refid="test__wmm_8cpp_1a59ea18caa1d9f062529c9a1ee32de93d" kind="function"><name>TEST</name></member>
+  </compound>
+  <compound refid="wmm_8hpp" kind="file"><name>wmm.hpp</name>
   </compound>
   <compound refid="colors_8cpp" kind="file"><name>colors.cpp</name>
     <member refid="colors_8cpp_1a890ad4c93a26f94d270c755f3aae8893" kind="variable"><name>COLOR_MAP</name></member>
@@ -2307,6 +2418,12 @@
     <member refid="colors_8hpp_1a890ad4c93a26f94d270c755f3aae8893" kind="variable"><name>COLOR_MAP</name></member>
     <member refid="colors_8hpp_1ad9c98e979725c3921434b5788f306d26" kind="function"><name>to_rgb</name></member>
     <member refid="colors_8hpp_1aa2bc15b8e3161a9050572a42efb382a1" kind="function"><name>to_cmyk</name></member>
+  </compound>
+  <compound refid="map__spec_8hpp" kind="file"><name>map_spec.hpp</name>
+    <member refid="map__spec_8hpp_1ae817f9bde1fcdf248edab65155b6346b" kind="enum"><name>MapSpec</name></member>
+    <member refid="map__spec_8hpp_1ae817f9bde1fcdf248edab65155b6346ba860fa092fe05c896aabe0cbcc7c5d487" kind="enumvalue"><name>ISOM</name></member>
+    <member refid="map__spec_8hpp_1ae817f9bde1fcdf248edab65155b6346baa05f3ba72c443b582f4bc8068927850d" kind="enumvalue"><name>ISSprOM</name></member>
+    <member refid="map__spec_8hpp_1a15cedd0f5b5c4365f6d5b8de3db6ebfe" kind="function"><name>symbol_code_for_layer</name></member>
   </compound>
   <compound refid="test__colors_8cpp" kind="file"><name>test_colors.cpp</name>
     <member refid="test__colors_8cpp_1ac946d58014a9c7a67da1c9d8fc0a8788" kind="function"><name>TEST</name></member>
@@ -2331,6 +2448,9 @@
     <member refid="test__colors_8cpp_1a234a06934067d1dd0d5a5e75929fb637" kind="function"><name>TEST</name></member>
     <member refid="test__colors_8cpp_1ac44f2baf5da8770e749e1e4aedfd3d4d" kind="function"><name>TEST</name></member>
     <member refid="test__colors_8cpp_1adf93d9f333f44b23bbc7b31fa17cbbaf" kind="function"><name>TEST</name></member>
+  </compound>
+  <compound refid="test__map__spec_8cpp" kind="file"><name>test_map_spec.cpp</name>
+    <member refid="test__map__spec_8cpp_1ac65c99109eb6010beb7cce5176bd0e39" kind="function"><name>TEST</name></member>
   </compound>
   <compound refid="binned__points_8hpp" kind="file"><name>binned_points.hpp</name>
   </compound>
@@ -2796,6 +2916,8 @@
   <compound refid="dir_7e4ff660e0fa82332112dfaa3eba02fe" kind="dir"><name>/home/runner/work/Blaze/Blaze/src/lib/config_input/tests</name>
   </compound>
   <compound refid="dir_af1ec3f63b3290d3c0b6a16b438b915c" kind="dir"><name>/home/runner/work/Blaze/Blaze/src/lib/contour/tests</name>
+  </compound>
+  <compound refid="dir_6a846db63eb14b5442902f16a0ee6c97" kind="dir"><name>/home/runner/work/Blaze/Blaze/src/lib/crt/tests</name>
   </compound>
   <compound refid="dir_36407adca9cc620e53261a1df3e1be68" kind="dir"><name>/home/runner/work/Blaze/Blaze/src/lib/geometry/tests</name>
   </compound>

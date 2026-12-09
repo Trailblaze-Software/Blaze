@@ -394,6 +394,8 @@
       
         
       
+        
+      
     
     
     
@@ -458,6 +460,34 @@
     
   
     Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/openorienteering-mapper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenOrienteering Mapper
   
 
     
@@ -831,17 +861,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#variable-min_interval" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        variable min_interval
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -886,6 +905,17 @@
     <span class="md-ellipsis">
       
         function layer_name_from_height
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-min_interval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function min_interval
       
     </span>
   </a>
@@ -982,10 +1012,6 @@
 <td style="text-align: right;">std::map&lt; std::string, <a href="../structContourConfig/"><strong>ContourConfig</strong></a> &gt;</td>
 <td style="text-align: left;"><a href="#variable-configs"><strong>configs</strong></a>  <br></td>
 </tr>
-<tr>
-<td style="text-align: right;">double</td>
-<td style="text-align: left;"><a href="#variable-min_interval"><strong>min_interval</strong></a>  <br></td>
-</tr>
 </tbody>
 </table>
 <h2 id="public-functions">Public Functions</h2>
@@ -999,7 +1025,7 @@
 <tbody>
 <tr>
 <td style="text-align: right;"></td>
-<td style="text-align: left;"><a href="#function-contourconfigs-12"><strong>ContourConfigs</strong></a> () <br></td>
+<td style="text-align: left;"><a href="#function-contourconfigs-12"><strong>ContourConfigs</strong></a> () = default<br></td>
 </tr>
 <tr>
 <td style="text-align: right;"></td>
@@ -1008,6 +1034,10 @@
 <tr>
 <td style="text-align: right;">std::string</td>
 <td style="text-align: left;"><a href="#function-layer_name_from_height"><strong>layer_name_from_height</strong></a> (double height) const<br></td>
+</tr>
+<tr>
+<td style="text-align: right;">double</td>
+<td style="text-align: left;"><a href="#function-min_interval"><strong>min_interval</strong></a> () const<br></td>
 </tr>
 <tr>
 <td style="text-align: right;">const <a href="../structContourConfig/"><strong>ContourConfig</strong></a> &amp;</td>
@@ -1039,28 +1069,28 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">ContourConfig</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">configs</span><span class="p">;</span>
 </code></pre></div>
 <hr>
-
-<h3 id="variable-min_interval">variable min_interval</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">double</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">min_interval</span><span class="p">;</span>
-</code></pre></div>
-<hr>
 <h2 id="public-functions-documentation">Public Functions Documentation</h2>
 <h3 id="function-contourconfigs-12">function ContourConfigs [1/2]</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">ContourConfigs</span><span class="w"> </span><span class="p">()</span><span class="w"> </span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">ContourConfigs</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span>
 </code></pre></div>
 <hr>
 
 <h3 id="function-contourconfigs-22">function ContourConfigs [2/2]</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kr">inline</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">ContourConfigs</span><span class="w"> </span><span class="p">(</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">ContourConfig</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">in_configs</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span><span class="w"> </span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kr">inline</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">ContourConfigs</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">ContourConfig</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">in_configs</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span><span class="w"> </span>
 </code></pre></div>
 <hr>
 
 <h3 id="function-layer_name_from_height">function layer_name_from_height</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">layer_name_from_height</span><span class="w"> </span><span class="p">(</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">height</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">layer_name_from_height</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">height</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<hr>
+
+<h3 id="function-min_interval">function min_interval</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">inline</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">ContourConfigs</span><span class="o">::</span><span class="n">min_interval</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
 </code></pre></div>
 <hr>
 

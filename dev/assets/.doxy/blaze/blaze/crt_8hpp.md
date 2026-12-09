@@ -10,7 +10,12 @@
 
 
 
+* `#include <gdal_priv.h>`
+* `#include <ogrsf_frmts.h>`
 * `#include <fstream>`
+* `#include <iostream>`
+* `#include "io/gdal_init.hpp"`
+* `#include "isom/map_spec.hpp"`
 * `#include "utilities/filesystem.hpp"`
 * `#include "utilities/progress_tracker.hpp"`
 
@@ -54,8 +59,7 @@
 
 | Type | Name |
 | ---: | :--- |
-|  void | [**write\_to\_crt**](#function-write_to_crt) (const fs::path & filename, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker) <br> |
-|  void | [**write\_vegetation\_crt**](#function-write_vegetation_crt) (const fs::path & filename, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker) <br> |
+|  void | [**write\_crt**](#function-write_crt) (const fs::path & gpkg, MapSpec spec, [**ProgressTracker**](classProgressTracker.md) && progress\_tracker) <br> |
 
 
 
@@ -89,27 +93,12 @@
 
 
 
-### function write\_to\_crt 
+### function write\_crt 
 
 ```C++
-inline void write_to_crt (
-    const fs::path & filename,
-    ProgressTracker && progress_tracker
-) 
-```
-
-
-
-
-<hr>
-
-
-
-### function write\_vegetation\_crt 
-
-```C++
-inline void write_vegetation_crt (
-    const fs::path & filename,
+inline void write_crt (
+    const fs::path & gpkg,
+    MapSpec spec,
     ProgressTracker && progress_tracker
 ) 
 ```

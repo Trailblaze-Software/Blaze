@@ -43,8 +43,10 @@ inline std::set<T> get_contour_heights(std::pair<T, T> hs, T contour_interval) {
   std::set<T> heights;
   T max = std::max(hs.first, hs.second);
   T min = std::min(hs.first, hs.second);
-  for (T h = round_down(max, contour_interval); h > min; h -= contour_interval) {
-    heights.insert(h);
+  // Multiples k * interval, not repeated subtraction, so the heights don't drift (0.1 m).
+  for (auto k = static_cast<long long>(std::floor(max / contour_interval));
+       static_cast<T>(k) * contour_interval > min; --k) {
+    heights.insert(static_cast<T>(k) * contour_interval);
   }
   return heights;
 }

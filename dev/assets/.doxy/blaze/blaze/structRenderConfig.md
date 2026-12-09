@@ -36,6 +36,7 @@
 | Type | Name |
 | ---: | :--- |
 |  double | [**dpi**](#variable-dpi)   = `600.0`<br> |
+|  MapSpec | [**map\_spec**](#variable-map_spec)   = `MapSpec::ISOM`<br> |
 |  double | [**scale**](#variable-scale)   = `10000.0`<br> |
 
 
@@ -90,6 +91,19 @@
 
 ```C++
 double RenderConfig::dpi;
+```
+
+
+
+
+<hr>
+
+
+
+### variable map\_spec 
+
+```C++
+MapSpec RenderConfig::map_spec;
 ```
 
 

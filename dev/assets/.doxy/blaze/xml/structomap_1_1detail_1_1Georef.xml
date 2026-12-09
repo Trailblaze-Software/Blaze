@@ -1,0 +1,217 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structomap_1_1detail_1_1Georef" kind="struct" language="C++" prot="public">
+    <compoundname>omap::detail::Georef</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a823cd1bb8e32e6b30c49fdcb661e1e7e" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::e0</definition>
+        <argsstring></argsstring>
+        <name>e0</name>
+        <qualifiedname>omap::detail::Georef::e0</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="157" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="157" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a05f9e8fbb91403c9bbed8802716570e4" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::n0</definition>
+        <argsstring></argsstring>
+        <name>n0</name>
+        <qualifiedname>omap::detail::Georef::n0</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="157" column="14" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="157" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a9b9af678469b659a1ab8e102ef17e852" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::scale</definition>
+        <argsstring></argsstring>
+        <name>scale</name>
+        <qualifiedname>omap::detail::Georef::scale</qualifiedname>
+        <initializer>= 15000</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="158" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="158" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a7b7c8796c4cea71095635a6ae6a55cf1" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::grid_scale_factor</definition>
+        <argsstring></argsstring>
+        <name>grid_scale_factor</name>
+        <qualifiedname>omap::detail::Georef::grid_scale_factor</qualifiedname>
+        <initializer>= 1.0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="159" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="159" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a8dfbcd9e63655037ff05a927fd2064ae" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::declination_deg</definition>
+        <argsstring></argsstring>
+        <name>declination_deg</name>
+        <qualifiedname>omap::detail::Georef::declination_deg</qualifiedname>
+        <initializer>= 0.0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="160" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="160" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a0c8f27e212c31788b53cf82605919f55" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::grivation_deg</definition>
+        <argsstring></argsstring>
+        <name>grivation_deg</name>
+        <qualifiedname>omap::detail::Georef::grivation_deg</qualifiedname>
+        <initializer>= 0.0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="161" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="161" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a3993b3a16e693e610b29685a13a84504" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::lat0</definition>
+        <argsstring></argsstring>
+        <name>lat0</name>
+        <qualifiedname>omap::detail::Georef::lat0</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="162" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="162" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1a23abef9d35857b18c1a67fe0eaf5f9c8" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double omap::detail::Georef::lon0</definition>
+        <argsstring></argsstring>
+        <name>lon0</name>
+        <qualifiedname>omap::detail::Georef::lon0</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="162" column="16" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="162" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Georef_1ac51e27a7f282055b533b530121e48df1" prot="public" static="no" mutable="no">
+        <type>std::string</type>
+        <definition>std::string omap::detail::Georef::proj4</definition>
+        <argsstring></argsstring>
+        <name>proj4</name>
+        <qualifiedname>omap::detail::Georef::proj4</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="163" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="163" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="structomap_1_1detail_1_1Georef_1a8d7ed5e80f4529efb7490069ea39674b" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
+        <type>double</type>
+        <definition>double omap::detail::Georef::units_per_metre</definition>
+        <argsstring>() const</argsstring>
+        <name>units_per_metre</name>
+        <qualifiedname>omap::detail::Georef::units_per_metre</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="165" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="165" bodyend="165"/>
+      </memberdef>
+      <memberdef kind="function" id="structomap_1_1detail_1_1Georef_1a11431caaa06c81159cb6743aadc7397c" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
+        <type>std::pair&lt; long long, long long &gt;</type>
+        <definition>std::pair&lt; long long, long long &gt; omap::detail::Georef::to_map</definition>
+        <argsstring>(double x, double y) const</argsstring>
+        <name>to_map</name>
+        <qualifiedname>omap::detail::Georef::to_map</qualifiedname>
+        <param>
+          <type>double</type>
+          <declname>x</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>y</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="167" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="167" bodyend="172"/>
+      </memberdef>
+      <memberdef kind="function" id="structomap_1_1detail_1_1Georef_1aaaa88feaadb49e8e707c43ae321a4980" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void omap::detail::Georef::write_to</definition>
+        <argsstring>(pugi::xml_node g) const</argsstring>
+        <name>write_to</name>
+        <qualifiedname>omap::detail::Georef::write_to</qualifiedname>
+        <param>
+          <type>pugi::xml_node</type>
+          <declname>g</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="175" column="8" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="175" bodyend="197"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="156" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="156" bodyend="198"/>
+    <listofallmembers>
+      <member refid="structomap_1_1detail_1_1Georef_1a8dfbcd9e63655037ff05a927fd2064ae" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>declination_deg</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a823cd1bb8e32e6b30c49fdcb661e1e7e" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>e0</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a7b7c8796c4cea71095635a6ae6a55cf1" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>grid_scale_factor</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a0c8f27e212c31788b53cf82605919f55" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>grivation_deg</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a3993b3a16e693e610b29685a13a84504" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>lat0</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a23abef9d35857b18c1a67fe0eaf5f9c8" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>lon0</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a05f9e8fbb91403c9bbed8802716570e4" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>n0</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1ac51e27a7f282055b533b530121e48df1" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>proj4</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a9b9af678469b659a1ab8e102ef17e852" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>scale</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a11431caaa06c81159cb6743aadc7397c" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>to_map</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1a8d7ed5e80f4529efb7490069ea39674b" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>units_per_metre</name></member>
+      <member refid="structomap_1_1detail_1_1Georef_1aaaa88feaadb49e8e707c43ae321a4980" prot="public" virt="non-virtual"><scope>omap::detail::Georef</scope><name>write_to</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

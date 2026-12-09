@@ -20,6 +20,7 @@ Here is a list of all namespaces with brief descriptions:
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/geometry/tests/test\_polygon.cpp}**](namespace_0d013062271153264012231121006105366115145216037000.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/grid/img\_grid.hpp}**](namespace_0d311101373006274315050325226025021346204024315024.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/grid/tests/test\_img\_grid.cpp}**](namespace_0d207364366366003011177066340311345170046256035374.md) 
+* **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/io/tests/test\_omap.cpp}**](namespace_0d344043005046225215340042364070240123043034103304.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/io/tests/test\_proj\_data.cpp}**](namespace_0d252047343157142270273066210127157342126340263037.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/las/tests/test\_elvis\_filename.cpp}**](namespace_0d207260120014133270312125244363334246334253377244.md) 
 * **namespace** [**anonymous namespace{/home/runner/work/Blaze/Blaze/src/lib/utilities/progress\_tracker.cpp}**](namespace_0d052133325231170071162211066173035220120311144366.md) 
@@ -37,6 +38,9 @@ Here is a list of all namespaces with brief descriptions:
 * **namespace** [**nlohmann**](namespacenlohmann.md)     
 * **namespace** [**nlohmann**](namespacenlohmann_1_1_0d224064111042016137356140151003057004177006164043.md) 
 * **namespace** [**octree\_las\_detail**](namespaceoctree__las__detail.md)     
+* **namespace** [**omap**](namespaceomap.md)     
+    * **namespace** [**detail**](namespaceomap_1_1detail.md)     
 * **namespace** [**std**](namespacestd.md)     
 * **namespace** [**testing**](namespacetesting.md) 
+* **namespace** [**wmm**](namespacewmm.md)     
 

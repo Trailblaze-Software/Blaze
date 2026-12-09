@@ -29,7 +29,7 @@
 
 * **contours** ([**BlazeOutputSet**](structBlazeOutputSet.md), [**Config**](structConfig.md))
 * **color** ([**BlockingThresholdColorPair**](structBlockingThresholdColorPair.md), [**BuildingsConfig**](structBuildingsConfig.md), [**ClassificationStyle**](structClassificationStyle.md), [**ContourConfig**](structContourConfig.md), [**WaterConfig**](structWaterConfig.md))
-* **code** ([**ClassificationStyle**](structClassificationStyle.md))
+* **code** ([**ClassificationStyle**](structClassificationStyle.md), [**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
 * **configs** ([**ContourConfigs**](structContourConfigs.md), [**WaterConfigs**](structWaterConfigs.md))
 * **colors** ([**DemMeshData**](structDemMeshData.md), [**VegeHeightConfig**](structVegeHeightConfig.md))
 * **contour\_dem\_resolution** ([**GridConfig**](structGridConfig.md))
@@ -52,6 +52,7 @@
 * **depth** ([**PointOctreeNode**](classPointOctreeNode.md))
 * **dpi** ([**RenderConfig**](structRenderConfig.md))
 * **diffuse\_light** ([**RenderContext**](structRenderContext.md))
+* **declination\_deg** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## e
@@ -65,6 +66,8 @@
 * **expect\_contours** ([**TerrainTestParams**](structTerrainTestParams.md))
 * **error** ([**UserCrsParseResult**](structUserCrsParseResult.md))
 * **exterior\_ring** ([**VegePolygon**](structVegePolygon.md))
+* **e0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **epoch** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## f
@@ -83,6 +86,10 @@
 * **grid** ([**Config**](structConfig.md))
 * **geoTransform** ([**GeoTransform**](classGeoTransform.md))
 * **gl\_widget** ([**Main3DWindow**](classMain3DWindow.md))
+* **grid\_scale\_factor** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **grivation\_deg** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **g** ([**wmm::Model**](structwmm_1_1Model.md))
+* **g\_dot** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## h
@@ -94,6 +101,8 @@
 * **height\_function** ([**TerrainTestParams**](structTerrainTestParams.md))
 * **height\_configs** ([**VegeConfig**](structVegeConfig.md))
 * **height** ([**blaze::Rect**](structblaze_1_1Rect.md), [**blaze::Size**](structblaze_1_1Size.md))
+* **h** ([**wmm::Model**](structwmm_1_1Model.md))
+* **h\_dot** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## i
@@ -103,11 +112,13 @@
 * **import\_path** ([**LaunchOptions**](structLaunchOptions.md))
 * **intensity** ([**OctreePoint**](structOctreePoint.md))
 * **incremental\_points** ([**RenderContext**](structRenderContext.md))
+* **id** ([**omap::SymbolInfo**](structomap_1_1SymbolInfo.md))
 
 
 ## k
 
 * **k\_requires\_aligned\_allocation** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **kind** ([**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
 
 
 ## l
@@ -123,6 +134,8 @@
 * **layer\_name** ([**PointPickResult**](structPointPickResult.md))
 * **light\_direction\_eye** ([**RenderContext**](structRenderContext.md))
 * **light\_direction\_world** ([**RenderContext**](structRenderContext.md))
+* **lat0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **lon0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## m
@@ -177,7 +190,6 @@
 * **m\_layer\_name** ([**Contour**](classContour.md))
 * **m\_points** ([**Contour**](classContour.md), [**LASData**](classLASData.md), [**PointOctree**](classPointOctree.md))
 * **min\_points** ([**ContourConfig**](structContourConfig.md))
-* **min\_interval** ([**ContourConfigs**](structContourConfigs.md))
 * **m\_contours** ([**ContourLayer**](classContourLayer.md))
 * **m\_extent** ([**ContourLayer**](classContourLayer.md))
 * **m\_ambient\_light\_loc** ([**ContourLayerRenderer**](classContourLayerRenderer.md), [**MeshLayerRenderer**](classMeshLayerRenderer.md), [**OctreeLASLayerRenderer**](classOctreeLASLayerRenderer.md))
@@ -382,6 +394,7 @@
 * **m\_progress\_tracker** ([**ProgressTrackerBar**](classProgressTrackerBar.md))
 * **m\_tracker\_obtained** ([**ProgressTrackerBar**](classProgressTrackerBar.md))
 * **m\_updates** ([**RecordingProgressBar**](classRecordingProgressBar.md))
+* **map\_spec** ([**RenderConfig**](structRenderConfig.md))
 * **m\_background\_color\_loc** ([**SceneFramebuffer**](classSceneFramebuffer.md))
 * **m\_compositor\_ready** ([**SceneFramebuffer**](classSceneFramebuffer.md))
 * **m\_compositor\_shader** ([**SceneFramebuffer**](classSceneFramebuffer.md))
@@ -404,7 +417,8 @@
 * **normals** ([**DemMeshData**](structDemMeshData.md))
 * **native\_wkt** ([**LASFileExtent**](structLASFileExtent.md))
 * **node** ([**PointOctree::VisibleNode**](structPointOctree_1_1VisibleNode.md))
-* **name** ([**Polyline**](classPolyline.md), [**TerrainTestParams**](structTerrainTestParams.md), [**Tile**](structTile.md), [**VegeHeightConfig**](structVegeHeightConfig.md), [**VegePolygon**](structVegePolygon.md))
+* **name** ([**Polyline**](classPolyline.md), [**TerrainTestParams**](structTerrainTestParams.md), [**Tile**](structTile.md), [**VegeHeightConfig**](structVegeHeightConfig.md), [**VegePolygon**](structVegePolygon.md), [**wmm::Model**](structwmm_1_1Model.md))
+* **n0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## o
@@ -415,13 +429,14 @@
 * **outlier\_threshold\_m** ([**GroundConfig**](structGroundConfig.md))
 * **octree** ([**LasRenderSnapshot**](structLasRenderSnapshot.md))
 * **ok** ([**UserCrsParseResult**](structUserCrsParseResult.md))
+* **objects** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
 
 
 ## p
 
 * **processing\_steps** ([**Config**](structConfig.md))
 * **projection** ([**GPKGWriter**](classGPKGWriter.md), [**TifMetadata**](structTifMetadata.md))
-* **path** ([**LASFileExtent**](structLASFileExtent.md))
+* **path** ([**LASFileExtent**](structLASFileExtent.md), [**omap::OmapTemplate**](structomap_1_1OmapTemplate.md))
 * **point\_count** ([**LASFileExtent**](structLASFileExtent.md), [**OctreeLASLayerRenderer::NodeStreamState**](structOctreeLASLayerRenderer_1_1NodeStreamState.md))
 * **points\_loaded** ([**LasRenderSnapshot**](structLasRenderSnapshot.md))
 * **preview\_points** ([**LasRenderSnapshot**](structLasRenderSnapshot.md))
@@ -430,6 +445,8 @@
 * **priority** ([**PriorityPoint**](structPriorityPoint.md))
 * **PRINT\_INTERVAL** ([**ProgressBar**](classProgressBar.md))
 * **point\_ambient\_light** ([**RenderContext**](structRenderContext.md))
+* **parts** ([**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
+* **proj4** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## r
@@ -447,17 +464,22 @@
 * **streams** ([**BlazeOutputSet**](structBlazeOutputSet.md))
 * **streamed\_count** ([**OctreeLASLayerRenderer::NodeStreamState**](structOctreeLASLayerRenderer_1_1NodeStreamState.md))
 * **secondary\_priority** ([**PriorityPoint**](structPriorityPoint.md))
-* **scale** ([**RenderConfig**](structRenderConfig.md))
+* **scale** ([**RenderConfig**](structRenderConfig.md), [**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 * **saddle\_policy** ([**VegeConfig**](structVegeConfig.md))
 * **smooth\_radius** ([**VegeHeightConfig**](structVegeHeightConfig.md))
 * **sink\_depth\_m** ([**WaterConfigs**](structWaterConfigs.md))
 * **sink\_min\_area\_m2** ([**WaterConfigs**](structWaterConfigs.md))
+* **skipped\_missing\_symbol** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **skipped\_unknown\_layer** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **skipped\_wrong\_geometry** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
 
 
 ## t
 
 * **tile\_size** ([**Config**](structConfig.md))
 * **texcoords** ([**DemMeshData**](structDemMeshData.md))
+* **templates** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **type** ([**omap::SymbolInfo**](structomap_1_1SymbolInfo.md))
 
 
 ## u
@@ -473,6 +495,7 @@
 * **vertices** ([**DemMeshData**](structDemMeshData.md), [**Polyline**](classPolyline.md))
 * **vegetation\_grid\_resolution** ([**GridConfig**](structGridConfig.md))
 * **viewport\_height** ([**RenderContext**](structRenderContext.md))
+* **visible** ([**omap::OmapTemplate**](structomap_1_1OmapTemplate.md))
 
 
 ## w
@@ -488,17 +511,17 @@
 
 ## x
 
-* **x** ([**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md))
+* **x** ([**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md), [**wmm::Field**](structwmm_1_1Field.md))
 
 
 ## y
 
-* **y** ([**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md))
+* **y** ([**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md), [**wmm::Field**](structwmm_1_1Field.md))
 
 
 ## z
 
-* **z** ([**OctreePoint**](structOctreePoint.md))
+* **z** ([**OctreePoint**](structOctreePoint.md), [**wmm::Field**](structwmm_1_1Field.md))
 
 
 

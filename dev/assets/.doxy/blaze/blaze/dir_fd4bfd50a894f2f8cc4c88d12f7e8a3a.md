@@ -22,6 +22,7 @@
 | Type | Name |
 | ---: | :--- |
 | file | [**test\_colors.cpp**](test__colors_8cpp.md) <br> |
+| file | [**test\_map\_spec.cpp**](test__map__spec_8cpp.md) <br> |
 
 
 

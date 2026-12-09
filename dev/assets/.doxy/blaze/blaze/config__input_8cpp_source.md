@@ -257,15 +257,22 @@ struct adl_serializer<VegeConfig> {
     j["saddle_policy"] = vc.saddle_policy;
   }
 };
+SERIALIZE_ENUM_STRICT(MapSpec, {
+                                   {MapSpec::ISOM, "isom"},
+                                   {MapSpec::ISSprOM, "issprom"},
+                               })
+
 template <>
 struct adl_serializer<RenderConfig> {
   static RenderConfig from_json(const json& j) {
-    return RenderConfig{json_number_or(j, "scale", 10000.0), json_number_or(j, "dpi", 600.0)};
+    return RenderConfig{json_number_or(j, "scale", 10000.0), json_number_or(j, "dpi", 600.0),
+                        j.value("map_spec", json("isom")).get<MapSpec>()};
   }
 
   static void to_json(json& j, RenderConfig rc) {
     j["scale"] = rc.scale;
     j["dpi"] = rc.dpi;
+    j["map_spec"] = rc.map_spec;
   }
 };
 

@@ -11,6 +11,8 @@
 
 
 * `#include <gtest/gtest.h>`
+* `#include <fstream>`
+* `#include <iterator>`
 * `#include "config_input/config_input.hpp"`
 * `#include "testing/output_dir.hpp"`
 
@@ -55,6 +57,9 @@
 | Type | Name |
 | ---: | :--- |
 |   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), MinInterval) <br> |
+|   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), MinIntervalFollowsEdits) <br> |
+|   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), IgnoresZeroIntervals) <br> |
+|   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), PickFromHeightToleratesRounding) <br> |
 |   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), PickFromHeight) <br> |
 |   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), LayerNameFromHeight) <br> |
 |   | [**TEST**](#function-test) ([**ContourConfigs**](structContourConfigs.md), LayerNameFromHeightFormlineAlias) <br> |
@@ -68,6 +73,8 @@
 |   | [**TEST**](#function-test) (ConfigJson, VegeSmoothRadiusRoundTrip) <br> |
 |   | [**TEST**](#function-test) (ConfigJson, VegeSaddlePolicyRoundTrip) <br> |
 |   | [**TEST**](#function-test) (ConfigJson, GroundAndWaterOverlayRoundTrip) <br> |
+|   | [**TEST**](#function-test) ([**RenderConfig**](structRenderConfig.md), MapSpecDefaultsToIsom) <br> |
+|   | [**TEST**](#function-test) ([**RenderConfig**](structRenderConfig.md), MapSpecRoundTrips) <br> |
 
 
 
@@ -107,6 +114,54 @@
 TEST (
     ContourConfigs,
     MinInterval
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    ContourConfigs,
+    MinIntervalFollowsEdits
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    ContourConfigs,
+    IgnoresZeroIntervals
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    ContourConfigs,
+    PickFromHeightToleratesRounding
 ) 
 ```
 
@@ -315,6 +370,38 @@ TEST (
 TEST (
     ConfigJson,
     GroundAndWaterOverlayRoundTrip
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    RenderConfig,
+    MapSpecDefaultsToIsom
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    RenderConfig,
+    MapSpecRoundTrips
 ) 
 ```
 

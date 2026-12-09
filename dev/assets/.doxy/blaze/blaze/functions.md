@@ -239,6 +239,7 @@
 * **subtract\_polygon\_with\_union** ([**polygon\_subtract.hpp**](polygon__subtract_8hpp.md))
 * **same\_type\_different\_size** ([**grid.cpp**](grid_8cpp.md))
 * **sample\_coverage\_at\_pixel** ([**grid\_ops.hpp**](grid__ops_8hpp.md))
+* **symbol\_code\_for\_layer** ([**map\_spec.hpp**](map__spec_8hpp.md))
 * **snap\_down** ([**tile\_mode.hpp**](tile__mode_8hpp.md))
 * **snap\_up** ([**tile\_mode.hpp**](tile__mode_8hpp.md))
 * **subtract\_from\_polygon** ([**vegetation\_polygon.hpp**](vegetation__polygon_8hpp.md))
@@ -251,7 +252,7 @@
 
 ## t
 
-* **TEST** ([**test\_camera.cpp**](test__camera_8cpp.md), [**test\_frustum.cpp**](test__frustum_8cpp.md), [**test\_octree.cpp**](test__octree_8cpp.md), [**test\_config\_lookup.cpp**](test__config__lookup_8cpp.md), [**test\_config\_paths.cpp**](test__config__paths_8cpp.md), [**test\_contour\_gen.cpp**](test__contour__gen_8cpp.md), [**test\_contour\_ops.cpp**](test__contour__ops_8cpp.md), [**test\_contour\_utils.cpp**](test__contour__utils_8cpp.md), [**test\_polygon.cpp**](test__polygon_8cpp.md), [**test\_grid.cpp**](test__grid_8cpp.md), [**test\_grid\_ops.cpp**](test__grid__ops_8cpp.md), [**test\_image.cpp**](test__image_8cpp.md), [**test\_img\_grid.cpp**](test__img__grid_8cpp.md), [**test\_gpkg.cpp**](test__gpkg_8cpp.md), [**test\_proj\_data.cpp**](test__proj__data_8cpp.md), [**test\_colors.cpp**](test__colors_8cpp.md), [**test\_elvis\_filename.cpp**](test__elvis__filename_8cpp.md), [**test\_las\_file.cpp**](test__las__file_8cpp.md), [**test\_las\_point.cpp**](test__las__point_8cpp.md), [**test\_coordinate.cpp**](test__coordinate_8cpp.md), [**test\_progress\_tracker.cpp**](test__progress__tracker_8cpp.md), [**test\_vector\_vege\_render.cpp**](test__vector__vege__render_8cpp.md), [**test\_vegetation.cpp**](test__vegetation_8cpp.md), [**test\_vegetation\_polygon.cpp**](test__vegetation__polygon_8cpp.md), [**test\_water.cpp**](test__water_8cpp.md), [**test\_e2e.cpp**](test__e2e_8cpp.md), [**test\_process.cpp**](test__process_8cpp.md))
+* **TEST** ([**test\_camera.cpp**](test__camera_8cpp.md), [**test\_frustum.cpp**](test__frustum_8cpp.md), [**test\_octree.cpp**](test__octree_8cpp.md), [**test\_config\_lookup.cpp**](test__config__lookup_8cpp.md), [**test\_config\_paths.cpp**](test__config__paths_8cpp.md), [**test\_contour\_gen.cpp**](test__contour__gen_8cpp.md), [**test\_contour\_ops.cpp**](test__contour__ops_8cpp.md), [**test\_contour\_utils.cpp**](test__contour__utils_8cpp.md), [**test\_crt.cpp**](test__crt_8cpp.md), [**test\_polygon.cpp**](test__polygon_8cpp.md), [**test\_grid.cpp**](test__grid_8cpp.md), [**test\_grid\_ops.cpp**](test__grid__ops_8cpp.md), [**test\_image.cpp**](test__image_8cpp.md), [**test\_img\_grid.cpp**](test__img__grid_8cpp.md), [**test\_gpkg.cpp**](test__gpkg_8cpp.md), [**test\_omap.cpp**](test__omap_8cpp.md), [**test\_proj\_data.cpp**](test__proj__data_8cpp.md), [**test\_wmm.cpp**](test__wmm_8cpp.md), [**test\_colors.cpp**](test__colors_8cpp.md), [**test\_map\_spec.cpp**](test__map__spec_8cpp.md), [**test\_elvis\_filename.cpp**](test__elvis__filename_8cpp.md), [**test\_las\_file.cpp**](test__las__file_8cpp.md), [**test\_las\_point.cpp**](test__las__point_8cpp.md), [**test\_coordinate.cpp**](test__coordinate_8cpp.md), [**test\_progress\_tracker.cpp**](test__progress__tracker_8cpp.md), [**test\_vector\_vege\_render.cpp**](test__vector__vege__render_8cpp.md), [**test\_vegetation.cpp**](test__vegetation_8cpp.md), [**test\_vegetation\_polygon.cpp**](test__vegetation__polygon_8cpp.md), [**test\_water.cpp**](test__water_8cpp.md), [**test\_e2e.cpp**](test__e2e_8cpp.md), [**test\_process.cpp**](test__process_8cpp.md))
 * **texture\_uv\_from\_projection** ([**raster\_data.hpp**](raster__data_8hpp.md))
 * **trim\_contours** ([**contour\_gen.hpp**](contour__gen_8hpp.md))
 * **transform\_xy\_h** ([**crs.hpp**](crs_8hpp.md))
@@ -285,8 +286,7 @@
 
 ## w
 
-* **write\_to\_crt** ([**crt.hpp**](crt_8hpp.md))
-* **write\_vegetation\_crt** ([**crt.hpp**](crt_8hpp.md))
+* **write\_crt** ([**crt.hpp**](crt_8hpp.md))
 * **wkt\_matches** ([**crs.hpp**](crs_8hpp.md))
 * **wkt\_parses** ([**crs.hpp**](crs_8hpp.md))
 * **write\_to\_image\_tif** ([**tif.cpp**](tif_8cpp.md), [**tif.hpp**](tif_8hpp.md))

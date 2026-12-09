@@ -12,10 +12,16 @@
 
 * `#include <cmath>`
 * `#include <iostream>`
+* `#include <limits>`
+* `#include <map>`
 * `#include <optional>`
 * `#include <set>`
+* `#include <stdexcept>`
+* `#include <string>`
+* `#include <utility>`
 * `#include <vector>`
 * `#include "isom/colors.hpp"`
+* `#include "isom/map_spec.hpp"`
 * `#include "utilities/filesystem.hpp"`
 * `#include "utilities/resources.hpp"`
 

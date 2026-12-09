@@ -8,6 +8,8 @@
 * **add\_bytes** ([**blaze::memory\_tracker**](namespaceblaze_1_1memory__tracker.md))
 * **append\_ogr\_polygons** ([**detail**](namespacedetail.md))
 * **append\_polygons\_from\_ogr** ([**detail**](namespacedetail.md))
+* **add\_part** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **append\_ring** ([**omap::detail**](namespaceomap_1_1detail.md))
 
 
 ## b
@@ -21,18 +23,26 @@
 * **collect\_locations\_with\_outputs** ([**detail**](namespacedetail.md))
 * **collect\_search\_roots** ([**detail**](namespacedetail.md))
 * **convert\_las\_point** ([**octree\_las\_detail**](namespaceoctree__las__detail.md))
+* **cleared** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **collect\_geometry** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **compute\_georef** ([**omap::detail**](namespaceomap_1_1detail.md))
 
 
 ## d
 
 * **default\_new\_alignment** ([**blaze::memory\_tracker::tracked\_allocator\_detail**](namespaceblaze_1_1memory__tracker_1_1tracked__allocator__detail.md))
 * **discover\_in\_root** ([**detail**](namespacedetail.md))
+* **default\_templates** ([**omap**](namespaceomap.md))
+* **DEGREE** ([**wmm**](namespacewmm.md))
+* **decimal\_year** ([**wmm**](namespacewmm.md))
+* **declination** ([**wmm**](namespacewmm.md))
 
 
 ## e
 
 * **enabled** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **enable\_discrete\_gpu\_offload** ([**blaze**](namespaceblaze.md))
+* **enlarge** ([**omap::detail**](namespaceomap_1_1detail.md))
 
 
 ## f
@@ -41,6 +51,8 @@
 * **format\_active\_scopes** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **fill\_ogr\_ring** ([**detail**](namespacedetail.md))
 * **find\_in\_root** ([**detail**](namespacedetail.md))
+* **format\_coords** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **field** ([**wmm**](namespacewmm.md))
 
 
 ## g
@@ -60,6 +72,7 @@
 * **identify\_contour\_crossings** ([**detail**](namespacedetail.md))
 * **is\_blaze\_output\_filename** ([**detail**](namespacedetail.md))
 * **is\_combined\_root** ([**detail**](namespacedetail.md))
+* **is\_display\_raster** ([**omap::detail**](namespaceomap_1_1detail.md))
 
 
 ## j
@@ -82,6 +95,7 @@
 * **memory\_counters** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **min\_contour\_loop\_area\_m2** ([**detail**](namespacedetail.md))
 * **MAX\_PREVIEW\_POINTS** ([**octree\_las\_detail**](namespaceoctree__las__detail.md))
+* **MapPoint** ([**omap::detail**](namespaceomap_1_1detail.md))
 
 
 ## o
@@ -97,6 +111,8 @@
 * **polygon\_from\_ogr** ([**detail**](namespacedetail.md))
 * **polygon\_to\_ogr** ([**detail**](namespacedetail.md))
 * **PreviewCallback** ([**octree\_las\_detail**](namespaceoctree__las__detail.md))
+* **parse\_coords** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **parse\_symbols** ([**omap**](namespaceomap.md))
 
 
 ## r
@@ -105,12 +121,16 @@
 * **register\_progress\_scope** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **repair\_ogr\_geometry** ([**detail**](namespacedetail.md))
 * **ring\_to\_ogr** ([**detail**](namespacedetail.md))
+* **read\_model** ([**wmm**](namespacewmm.md))
 
 
 ## s
 
 * **sanitize\_for\_path** ([**blaze::test**](namespaceblaze_1_1test.md))
 * **SERIALIZE\_ENUM\_STRICT** ([**nlohmann**](namespacenlohmann.md))
+* **SymbolType** ([**omap**](namespaceomap.md))
+* **symbol\_accepts** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **symbol\_set\_for** ([**omap**](namespaceomap.md))
 * **source\_location** ([**std**](namespacestd.md))
 
 
@@ -135,6 +155,8 @@
 * **write\_chrome\_trace** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **write\_chrome\_trace\_if\_configured** ([**blaze::trace**](namespaceblaze_1_1trace.md))
 * **work\_grid\_for\_contours** ([**detail**](namespacedetail.md))
+* **write\_templates** ([**omap::detail**](namespaceomap_1_1detail.md))
+* **write\_omap** ([**omap**](namespaceomap.md))
 
 
 

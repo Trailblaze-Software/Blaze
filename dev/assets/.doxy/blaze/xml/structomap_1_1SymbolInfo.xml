@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structomap_1_1SymbolInfo" kind="struct" language="C++" prot="public">
+    <compoundname>omap::SymbolInfo</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structomap_1_1SymbolInfo_1afacd72fc7cd6de6acc3ef08e74409730" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int omap::SymbolInfo::id</definition>
+        <argsstring></argsstring>
+        <name>id</name>
+        <qualifiedname>omap::SymbolInfo::id</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="56" column="7" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="56" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1SymbolInfo_1a84ca77e76f7af273ba39e17c6d743e6b" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int omap::SymbolInfo::type</definition>
+        <argsstring></argsstring>
+        <name>type</name>
+        <qualifiedname>omap::SymbolInfo::type</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="57" column="7" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="57" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="55" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="55" bodyend="58"/>
+    <listofallmembers>
+      <member refid="structomap_1_1SymbolInfo_1afacd72fc7cd6de6acc3ef08e74409730" prot="public" virt="non-virtual"><scope>omap::SymbolInfo</scope><name>id</name></member>
+      <member refid="structomap_1_1SymbolInfo_1a84ca77e76f7af273ba39e17c6d743e6b" prot="public" virt="non-virtual"><scope>omap::SymbolInfo</scope><name>type</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

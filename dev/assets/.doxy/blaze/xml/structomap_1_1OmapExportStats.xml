@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structomap_1_1OmapExportStats" kind="struct" language="C++" prot="public">
+    <compoundname>omap::OmapExportStats</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structomap_1_1OmapExportStats_1a2958fac1eebf5f730b94d9db2d69fe8e" prot="public" static="no" mutable="no">
+        <type>size_t</type>
+        <definition>size_t omap::OmapExportStats::objects</definition>
+        <argsstring></argsstring>
+        <name>objects</name>
+        <qualifiedname>omap::OmapExportStats::objects</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="61" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="61" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1OmapExportStats_1a36687dee0c09301e46697ceb8998af2d" prot="public" static="no" mutable="no">
+        <type>size_t</type>
+        <definition>size_t omap::OmapExportStats::skipped_unknown_layer</definition>
+        <argsstring></argsstring>
+        <name>skipped_unknown_layer</name>
+        <qualifiedname>omap::OmapExportStats::skipped_unknown_layer</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="62" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="62" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1OmapExportStats_1a8a0853763666568f1964feaf10f69e9a" prot="public" static="no" mutable="no">
+        <type>size_t</type>
+        <definition>size_t omap::OmapExportStats::skipped_missing_symbol</definition>
+        <argsstring></argsstring>
+        <name>skipped_missing_symbol</name>
+        <qualifiedname>omap::OmapExportStats::skipped_missing_symbol</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="63" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="63" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1OmapExportStats_1a8677c599d1ba6c9634923ea3011f2736" prot="public" static="no" mutable="no">
+        <type>size_t</type>
+        <definition>size_t omap::OmapExportStats::skipped_wrong_geometry</definition>
+        <argsstring></argsstring>
+        <name>skipped_wrong_geometry</name>
+        <qualifiedname>omap::OmapExportStats::skipped_wrong_geometry</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="64" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="64" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1OmapExportStats_1a3fccb77557e80656e551cf6c24818d03" prot="public" static="no" mutable="no">
+        <type>size_t</type>
+        <definition>size_t omap::OmapExportStats::templates</definition>
+        <argsstring></argsstring>
+        <name>templates</name>
+        <qualifiedname>omap::OmapExportStats::templates</qualifiedname>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="65" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="65" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="60" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="60" bodyend="66"/>
+    <listofallmembers>
+      <member refid="structomap_1_1OmapExportStats_1a2958fac1eebf5f730b94d9db2d69fe8e" prot="public" virt="non-virtual"><scope>omap::OmapExportStats</scope><name>objects</name></member>
+      <member refid="structomap_1_1OmapExportStats_1a8a0853763666568f1964feaf10f69e9a" prot="public" virt="non-virtual"><scope>omap::OmapExportStats</scope><name>skipped_missing_symbol</name></member>
+      <member refid="structomap_1_1OmapExportStats_1a36687dee0c09301e46697ceb8998af2d" prot="public" virt="non-virtual"><scope>omap::OmapExportStats</scope><name>skipped_unknown_layer</name></member>
+      <member refid="structomap_1_1OmapExportStats_1a8677c599d1ba6c9634923ea3011f2736" prot="public" virt="non-virtual"><scope>omap::OmapExportStats</scope><name>skipped_wrong_geometry</name></member>
+      <member refid="structomap_1_1OmapExportStats_1a3fccb77557e80656e551cf6c24818d03" prot="public" virt="non-virtual"><scope>omap::OmapExportStats</scope><name>templates</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

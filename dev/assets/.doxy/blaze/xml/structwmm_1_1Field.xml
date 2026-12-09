@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structwmm_1_1Field" kind="struct" language="C++" prot="public">
+    <compoundname>wmm::Field</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structwmm_1_1Field_1a9eee7240650b34bb92e9f16e403521b5" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double wmm::Field::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>wmm::Field::x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="59" column="10" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="59" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structwmm_1_1Field_1ab4661778d127db6ce585cc0d99568f38" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double wmm::Field::y</definition>
+        <argsstring></argsstring>
+        <name>y</name>
+        <qualifiedname>wmm::Field::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="59" column="12" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="59" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structwmm_1_1Field_1ad31d442577dc29e7b8eb7a0ca9253917" prot="public" static="no" mutable="no">
+        <type>double</type>
+        <definition>double wmm::Field::z</definition>
+        <argsstring></argsstring>
+        <name>z</name>
+        <qualifiedname>wmm::Field::z</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="59" column="14" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="59" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="58" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="58" bodyend="60"/>
+    <listofallmembers>
+      <member refid="structwmm_1_1Field_1a9eee7240650b34bb92e9f16e403521b5" prot="public" virt="non-virtual"><scope>wmm::Field</scope><name>x</name></member>
+      <member refid="structwmm_1_1Field_1ab4661778d127db6ce585cc0d99568f38" prot="public" virt="non-virtual"><scope>wmm::Field</scope><name>y</name></member>
+      <member refid="structwmm_1_1Field_1ad31d442577dc29e7b8eb7a0ca9253917" prot="public" virt="non-virtual"><scope>wmm::Field</scope><name>z</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

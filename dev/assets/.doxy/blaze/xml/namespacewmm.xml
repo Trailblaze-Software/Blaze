@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="namespacewmm" kind="namespace" language="C++">
+    <compoundname>wmm</compoundname>
+    <innerclass refid="structwmm_1_1Model" prot="public">wmm::Model</innerclass>
+    <innerclass refid="structwmm_1_1Field" prot="public">wmm::Field</innerclass>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="wmm_8hpp_1a8cd8baea298ebb82a9eb33ed37b054ef" prot="public" static="no" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int wmm::DEGREE</definition>
+        <argsstring></argsstring>
+        <name>DEGREE</name>
+        <qualifiedname>wmm::DEGREE</qualifiedname>
+        <initializer>= 12</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="21" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="21" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="wmm_8hpp_1a3d1d6deb300158fbd6397f43093be563" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>std::optional&lt; <ref refid="structwmm_1_1Model" kindref="compound">Model</ref> &gt;</type>
+        <definition>std::optional&lt; Model &gt; wmm::read_model</definition>
+        <argsstring>(const fs::path &amp;path)</argsstring>
+        <name>read_model</name>
+        <qualifiedname>wmm::read_model</qualifiedname>
+        <param>
+          <type>const fs::path &amp;</type>
+          <declname>path</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="33" column="22" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="33" bodyend="55"/>
+      </memberdef>
+      <memberdef kind="function" id="wmm_8hpp_1ac9ffab831a8c2ffaae018375fb917afa" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type><ref refid="structwmm_1_1Field" kindref="compound">Field</ref></type>
+        <definition>Field wmm::field</definition>
+        <argsstring>(const Model &amp;model, double lat_deg, double lon_deg, double height_km, double year)</argsstring>
+        <name>field</name>
+        <qualifiedname>wmm::field</qualifiedname>
+        <param>
+          <type>const <ref refid="structwmm_1_1Model" kindref="compound">Model</ref> &amp;</type>
+          <declname>model</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>lat_deg</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>lon_deg</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>height_km</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>year</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="64" column="14" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="64" bodyend="117"/>
+      </memberdef>
+      <memberdef kind="function" id="wmm_8hpp_1a66af5b9750d656be3f99a1ff13ee8a75" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>double</type>
+        <definition>double wmm::declination</definition>
+        <argsstring>(const Model &amp;model, double lat_deg, double lon_deg, double height_km, double year)</argsstring>
+        <name>declination</name>
+        <qualifiedname>wmm::declination</qualifiedname>
+        <param>
+          <type>const <ref refid="structwmm_1_1Model" kindref="compound">Model</ref> &amp;</type>
+          <declname>model</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>lat_deg</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>lon_deg</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>height_km</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>year</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="120" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="120" bodyend="124"/>
+      </memberdef>
+      <memberdef kind="function" id="wmm_8hpp_1a964c8a17ed192e7cb07ba326c1068353" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>double</type>
+        <definition>double wmm::decimal_year</definition>
+        <argsstring>(std::chrono::year_month_day date)</argsstring>
+        <name>decimal_year</name>
+        <qualifiedname>wmm::decimal_year</qualifiedname>
+        <param>
+          <type>std::chrono::year_month_day</type>
+          <declname>date</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="127" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" bodystart="127" bodyend="132"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp" line="19" column="1"/>
+  </compounddef>
+</doxygen>

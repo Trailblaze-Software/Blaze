@@ -63,7 +63,7 @@
 * **CMYKColor** ([**CMYKColor**](classCMYKColor.md))
 * **Camera** ([**Camera**](classCamera.md))
 * **current\_altitude\_angle** ([**Camera**](classCamera.md))
-* **code** ([**ClassificationStyle**](structClassificationStyle.md))
+* **code** ([**ClassificationStyle**](structClassificationStyle.md), [**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
 * **Color** ([**Color**](classColor.md))
 * **Config** ([**Config**](structConfig.md))
 * **ConfigEditor** ([**ConfigEditor**](classConfigEditor.md))
@@ -159,11 +159,13 @@
 * **duration** ([**Timer**](classTimer.md))
 * **deallocate** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
 * **difference\_type** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **declination\_deg** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## e
 
 * **extent** ([**AsyncRasterData**](classAsyncRasterData.md), [**ContourLayer**](classContourLayer.md), [**DemLayer**](classDemLayer.md), [**DemMeshData**](structDemMeshData.md), [**Geo**](classGeo.md), [**LASLayer**](classLASLayer.md), [**Layer**](classLayer.md), [**SlopeLayer**](classSlopeLayer.md), [**TexturedDemLayer**](classTexturedDemLayer.md), [**TifMetadata**](structTifMetadata.md), [**Tile**](structTile.md))
+* **entry\_for\_height** ([**ContourConfigs**](structContourConfigs.md))
 * **Extent3D** ([**Extent3D**](structExtent3D.md))
 * **eventFilter** ([**FileOpenHandler**](classFileOpenHandler.md))
 * **ensure\_initialized** ([**GDALInitializer**](classGDALInitializer.md), [**PointCloudCompositor**](classPointCloudCompositor.md), [**PointCloudGL**](classPointCloudGL.md))
@@ -188,6 +190,8 @@
 * **error** ([**UserCrsParseResult**](structUserCrsParseResult.md))
 * **exterior\_ring** ([**VegePolygon**](structVegePolygon.md))
 * **ExtentSpatialIndex** ([**detail::ExtentSpatialIndex**](classdetail_1_1ExtentSpatialIndex.md))
+* **e0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **epoch** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## f
@@ -222,7 +226,7 @@
 * **file\_r** ([**OctreePoint**](structOctreePoint.md))
 * **fbo** ([**PointCloudFramebuffer**](classPointCloudFramebuffer.md))
 * **FromCMYK** ([**RGBColor**](classRGBColor.md))
-* **from\_json** ([**nlohmann::adl\_serializer&lt; BlockingThresholdColorPair &gt;**](structnlohmann_1_1adl__serializer_3_01BlockingThresholdColorPair_01_4.md), [**nlohmann::adl\_serializer&lt; BuildingsConfig &gt;**](structnlohmann_1_1adl__serializer_3_01BuildingsConfig_01_4.md), [**nlohmann::adl\_serializer&lt; CMYKColor &gt;**](structnlohmann_1_1adl__serializer_3_01CMYKColor_01_4.md), [**nlohmann::adl\_serializer&lt; ColorVariant &gt;**](structnlohmann_1_1adl__serializer_3_01ColorVariant_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfig &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfig_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfigs_01_4.md), [**nlohmann::adl\_serializer&lt; GridConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GridConfig_01_4.md), [**nlohmann::adl\_serializer&lt; GroundConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4.md), [**nlohmann::adl\_serializer&lt; RGBColor &gt;**](structnlohmann_1_1adl__serializer_3_01RGBColor_01_4.md), [**nlohmann::adl\_serializer&lt; RenderConfig &gt;**](structnlohmann_1_1adl__serializer_3_01RenderConfig_01_4.md), [**nlohmann::adl\_serializer&lt; VegeHeightConfig &gt;**](structnlohmann_1_1adl__serializer_3_01VegeHeightConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfig &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfigs_01_4.md))
+* **from\_json** ([**nlohmann::adl\_serializer&lt; BlockingThresholdColorPair &gt;**](structnlohmann_1_1adl__serializer_3_01BlockingThresholdColorPair_01_4.md), [**nlohmann::adl\_serializer&lt; BuildingsConfig &gt;**](structnlohmann_1_1adl__serializer_3_01BuildingsConfig_01_4.md), [**nlohmann::adl\_serializer&lt; CMYKColor &gt;**](structnlohmann_1_1adl__serializer_3_01CMYKColor_01_4.md), [**nlohmann::adl\_serializer&lt; ColorVariant &gt;**](structnlohmann_1_1adl__serializer_3_01ColorVariant_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfig &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfig_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfigs_01_4.md), [**nlohmann::adl\_serializer&lt; GridConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GridConfig_01_4.md), [**nlohmann::adl\_serializer&lt; GroundConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4.md), [**nlohmann::adl\_serializer&lt; RGBColor &gt;**](structnlohmann_1_1adl__serializer_3_01RGBColor_01_4.md), [**nlohmann::adl\_serializer&lt; VegeHeightConfig &gt;**](structnlohmann_1_1adl__serializer_3_01VegeHeightConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfig &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfigs_01_4.md))
 
 
 ## g
@@ -259,6 +263,10 @@
 * **getBlue** ([**RGBColor**](classRGBColor.md))
 * **getGreen** ([**RGBColor**](classRGBColor.md))
 * **getRed** ([**RGBColor**](classRGBColor.md))
+* **grid\_scale\_factor** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **grivation\_deg** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **g** ([**wmm::Model**](structwmm_1_1Model.md))
+* **g\_dot** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## h
@@ -278,6 +286,8 @@
 * **holes** ([**PolygonWithHoles**](structPolygonWithHoles.md), [**VegePolygon**](structVegePolygon.md))
 * **height\_function** ([**TerrainTestParams**](structTerrainTestParams.md))
 * **height\_configs** ([**VegeConfig**](structVegeConfig.md))
+* **h** ([**wmm::Model**](structwmm_1_1Model.md))
+* **h\_dot** ([**wmm::Model**](structwmm_1_1Model.md))
 
 
 ## i
@@ -300,13 +310,15 @@
 * **is\_visible** ([**ProgressTracker**](classProgressTracker.md))
 * **incremental\_points** ([**RenderContext**](structRenderContext.md))
 * **is\_always\_equal** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **id** ([**omap::SymbolInfo**](structomap_1_1SymbolInfo.md))
 
 
 ## k
 
 * **keyPressEvent** ([**GLWidget**](classGLWidget.md))
-* **kind** ([**Layer**](classLayer.md))
+* **kind** ([**Layer**](classLayer.md), [**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
 * **k\_requires\_aligned\_allocation** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **Kind** ([**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
 
 
 ## l
@@ -353,6 +365,8 @@
 * **lod\_distance\_to\_node** ([**PointOctree**](classPointOctree.md))
 * **light\_direction\_eye** ([**RenderContext**](structRenderContext.md))
 * **light\_direction\_world** ([**RenderContext**](structRenderContext.md))
+* **lat0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
+* **lon0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## m
@@ -631,6 +645,7 @@
 * **m\_progress\_tracker** ([**ProgressTrackerBar**](classProgressTrackerBar.md))
 * **m\_tracker\_obtained** ([**ProgressTrackerBar**](classProgressTrackerBar.md))
 * **m\_updates** ([**RecordingProgressBar**](classRecordingProgressBar.md))
+* **map\_spec** ([**RenderConfig**](structRenderConfig.md))
 * **m\_background\_color\_loc** ([**SceneFramebuffer**](classSceneFramebuffer.md))
 * **m\_compositor\_ready** ([**SceneFramebuffer**](classSceneFramebuffer.md))
 * **m\_compositor\_shader** ([**SceneFramebuffer**](classSceneFramebuffer.md))
@@ -659,10 +674,11 @@
 * **note\_camera\_motion** ([**GLWidget**](classGLWidget.md))
 * **n\_points** ([**LASData**](classLASData.md))
 * **native\_wkt** ([**LASFileExtent**](structLASFileExtent.md))
-* **name** ([**Layer**](classLayer.md), [**Polyline**](classPolyline.md), [**TerrainTestParams**](structTerrainTestParams.md), [**Tile**](structTile.md), [**VegeHeightConfig**](structVegeHeightConfig.md), [**VegePolygon**](structVegePolygon.md))
+* **name** ([**Layer**](classLayer.md), [**Polyline**](classPolyline.md), [**TerrainTestParams**](structTerrainTestParams.md), [**Tile**](structTile.md), [**VegeHeightConfig**](structVegeHeightConfig.md), [**VegePolygon**](structVegePolygon.md), [**wmm::Model**](structwmm_1_1Model.md))
 * **next\_points** ([**LineCoord2DCrossing**](classLineCoord2DCrossing.md))
 * **node** ([**PointOctree::VisibleNode**](structPointOctree_1_1VisibleNode.md))
 * **node\_draw\_chunk\_size** ([**PointOctree**](classPointOctree.md))
+* **n0** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## o
@@ -701,6 +717,7 @@
 * **ok** ([**UserCrsParseResult**](structUserCrsParseResult.md))
 * **operator&** ([**blaze::Rect**](structblaze_1_1Rect.md))
 * **other** ([**blaze::memory\_tracker::TrackedAllocator::rebind**](structblaze_1_1memory__tracker_1_1TrackedAllocator_1_1rebind.md))
+* **objects** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
 
 
 ## p
@@ -738,7 +755,7 @@
 * **pad** ([**Geo**](classGeo.md))
 * **pixel\_to\_projection** ([**GeoTransform**](classGeoTransform.md))
 * **projection\_to\_pixel** ([**GeoTransform**](classGeoTransform.md))
-* **path** ([**LASFileExtent**](structLASFileExtent.md))
+* **path** ([**LASFileExtent**](structLASFileExtent.md), [**omap::OmapTemplate**](structomap_1_1OmapTemplate.md))
 * **point\_count** ([**LASFileExtent**](structLASFileExtent.md), [**OctreeLASLayerRenderer::NodeStreamState**](structOctreeLASLayerRenderer_1_1NodeStreamState.md), [**PointOctreeNode**](classPointOctreeNode.md))
 * **point\_alpha** ([**LASLayer**](classLASLayer.md))
 * **point\_color\_mode** ([**LASLayer**](classLASLayer.md))
@@ -763,6 +780,8 @@
 * **propagate\_on\_container\_copy\_assignment** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
 * **propagate\_on\_container\_move\_assignment** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
 * **propagate\_on\_container\_swap** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **parts** ([**omap::detail::Feature**](structomap_1_1detail_1_1Feature.md))
+* **proj4** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## q
@@ -887,7 +906,7 @@
 * **start\_task** ([**ProgressBox**](classProgressBox.md))
 * **set\_proportion** ([**ProgressTracker**](classProgressTracker.md), [**octree\_las\_detail::MonotonicProgress**](classoctree__las__detail_1_1MonotonicProgress.md))
 * **subtracker** ([**ProgressTracker**](classProgressTracker.md))
-* **scale** ([**RenderConfig**](structRenderConfig.md))
+* **scale** ([**RenderConfig**](structRenderConfig.md), [**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 * **SlopeLayer** ([**SlopeLayer**](classSlopeLayer.md))
 * **saddle\_policy** ([**VegeConfig**](structVegeConfig.md))
 * **smooth\_radius** ([**VegeHeightConfig**](structVegeHeightConfig.md))
@@ -895,6 +914,9 @@
 * **sink\_min\_area\_m2** ([**WaterConfigs**](structWaterConfigs.md))
 * **Size** ([**blaze::Size**](structblaze_1_1Size.md))
 * **size\_type** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
+* **skipped\_missing\_symbol** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **skipped\_unknown\_layer** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **skipped\_wrong\_geometry** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
 
 
 ## t
@@ -918,7 +940,10 @@
 * **TexturedDemLayer** ([**TexturedDemLayer**](classTexturedDemLayer.md))
 * **Timer** ([**Timer**](classTimer.md))
 * **TrackedAllocator** ([**blaze::memory\_tracker::TrackedAllocator**](classblaze_1_1memory__tracker_1_1TrackedAllocator.md))
-* **to\_json** ([**nlohmann::adl\_serializer&lt; BlockingThresholdColorPair &gt;**](structnlohmann_1_1adl__serializer_3_01BlockingThresholdColorPair_01_4.md), [**nlohmann::adl\_serializer&lt; BuildingsConfig &gt;**](structnlohmann_1_1adl__serializer_3_01BuildingsConfig_01_4.md), [**nlohmann::adl\_serializer&lt; CMYKColor &gt;**](structnlohmann_1_1adl__serializer_3_01CMYKColor_01_4.md), [**nlohmann::adl\_serializer&lt; ColorVariant &gt;**](structnlohmann_1_1adl__serializer_3_01ColorVariant_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfig &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfig_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfigs_01_4.md), [**nlohmann::adl\_serializer&lt; GridConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GridConfig_01_4.md), [**nlohmann::adl\_serializer&lt; GroundConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4.md), [**nlohmann::adl\_serializer&lt; RGBColor &gt;**](structnlohmann_1_1adl__serializer_3_01RGBColor_01_4.md), [**nlohmann::adl\_serializer&lt; RenderConfig &gt;**](structnlohmann_1_1adl__serializer_3_01RenderConfig_01_4.md), [**nlohmann::adl\_serializer&lt; VegeHeightConfig &gt;**](structnlohmann_1_1adl__serializer_3_01VegeHeightConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfig &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfigs_01_4.md))
+* **to\_json** ([**nlohmann::adl\_serializer&lt; BlockingThresholdColorPair &gt;**](structnlohmann_1_1adl__serializer_3_01BlockingThresholdColorPair_01_4.md), [**nlohmann::adl\_serializer&lt; BuildingsConfig &gt;**](structnlohmann_1_1adl__serializer_3_01BuildingsConfig_01_4.md), [**nlohmann::adl\_serializer&lt; CMYKColor &gt;**](structnlohmann_1_1adl__serializer_3_01CMYKColor_01_4.md), [**nlohmann::adl\_serializer&lt; ColorVariant &gt;**](structnlohmann_1_1adl__serializer_3_01ColorVariant_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfig &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfig_01_4.md), [**nlohmann::adl\_serializer&lt; ContourConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01ContourConfigs_01_4.md), [**nlohmann::adl\_serializer&lt; GridConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GridConfig_01_4.md), [**nlohmann::adl\_serializer&lt; GroundConfig &gt;**](structnlohmann_1_1adl__serializer_3_01GroundConfig_01_4.md), [**nlohmann::adl\_serializer&lt; RGBColor &gt;**](structnlohmann_1_1adl__serializer_3_01RGBColor_01_4.md), [**nlohmann::adl\_serializer&lt; VegeHeightConfig &gt;**](structnlohmann_1_1adl__serializer_3_01VegeHeightConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfig &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfig_01_4.md), [**nlohmann::adl\_serializer&lt; WaterConfigs &gt;**](structnlohmann_1_1adl__serializer_3_01WaterConfigs_01_4.md))
+* **templates** ([**omap::OmapExportStats**](structomap_1_1OmapExportStats.md))
+* **type** ([**omap::SymbolInfo**](structomap_1_1SymbolInfo.md))
+* **to\_map** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## u
@@ -942,6 +967,7 @@
 * **upload\_points** ([**PointCloudGL**](classPointCloudGL.md))
 * **update\_progress** ([**ProgressBar**](classProgressBar.md), [**ProgressBox**](classProgressBox.md), [**ProgressObserver**](classProgressObserver.md), [**ProgressTracker**](classProgressTracker.md), [**ProgressTrackerBar**](classProgressTrackerBar.md), [**RecordingProgressBar**](classRecordingProgressBar.md))
 * **updates** ([**RecordingProgressBar**](classRecordingProgressBar.md))
+* **units\_per\_metre** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## v
@@ -957,7 +983,7 @@
 * **vegetation\_grid\_resolution** ([**GridConfig**](structGridConfig.md))
 * **vertical** ([**GridGraph**](classGridGraph.md))
 * **vertical\_offset** ([**Layer**](classLayer.md))
-* **visible** ([**Layer**](classLayer.md))
+* **visible** ([**Layer**](classLayer.md), [**omap::OmapTemplate**](structomap_1_1OmapTemplate.md))
 * **visible\_nodes\_fingerprint** ([**OctreeLASLayerRenderer**](classOctreeLASLayerRenderer.md))
 * **visible\_set\_changed** ([**OctreeLASLayerRenderer**](classOctreeLASLayerRenderer.md))
 * **validate** ([**ParentFolderExistsValidator**](classParentFolderExistsValidator.md))
@@ -989,22 +1015,23 @@
 * **what** ([**TaskException**](classTaskException.md))
 * **with\_vegetation** ([**TerrainTestParams**](structTerrainTestParams.md))
 * **wkt** ([**UserCrsParseResult**](structUserCrsParseResult.md))
+* **write\_to** ([**omap::detail::Georef**](structomap_1_1detail_1_1Georef.md))
 
 
 ## x
 
-* **x** ([**Coordinate2D**](classCoordinate2D.md), [**GeoTransform**](classGeoTransform.md), [**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md))
+* **x** ([**Coordinate2D**](classCoordinate2D.md), [**GeoTransform**](classGeoTransform.md), [**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md), [**wmm::Field**](structwmm_1_1Field.md))
 
 
 ## y
 
-* **y** ([**Coordinate2D**](classCoordinate2D.md), [**GeoTransform**](classGeoTransform.md), [**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md))
+* **y** ([**Coordinate2D**](classCoordinate2D.md), [**GeoTransform**](classGeoTransform.md), [**OctreePoint**](structOctreePoint.md), [**blaze::Point**](structblaze_1_1Point.md), [**blaze::Rect**](structblaze_1_1Rect.md), [**wmm::Field**](structwmm_1_1Field.md))
 
 
 ## z
 
 * **zoom\_to\_fit** ([**Camera**](classCamera.md))
-* **z** ([**Coordinate3D**](classCoordinate3D.md), [**OctreePoint**](structOctreePoint.md))
+* **z** ([**Coordinate3D**](classCoordinate3D.md), [**OctreePoint**](structOctreePoint.md), [**wmm::Field**](structwmm_1_1Field.md))
 * **zoom\_to\_all\_layers** ([**GLWidget**](classGLWidget.md))
 * **zoom\_to\_layer** ([**GLWidget**](classGLWidget.md))
 

@@ -1,0 +1,285 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="namespaceomap_1_1detail" kind="namespace" language="C++">
+    <compoundname>omap::detail</compoundname>
+    <innerclass refid="structomap_1_1detail_1_1Feature" prot="public">omap::detail::Feature</innerclass>
+    <innerclass refid="structomap_1_1detail_1_1Georef" prot="public">omap::detail::Georef</innerclass>
+    <sectiondef kind="typedef">
+      <memberdef kind="typedef" id="omap_8hpp_1a64691bc017d37328f55e3f2d522d11cf" prot="public" static="no">
+        <type>std::array&lt; long long, 3 &gt;</type>
+        <definition>using omap::detail::MapPoint =  std::array&lt;long long, 3&gt;</definition>
+        <argsstring></argsstring>
+        <name>MapPoint</name>
+        <qualifiedname>omap::detail::MapPoint</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="280" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="280" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="omap_8hpp_1afed36f128170096c2397ed54369a0a00" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>pugi::xml_node</type>
+        <definition>pugi::xml_node omap::detail::cleared</definition>
+        <argsstring>(pugi::xml_node node)</argsstring>
+        <name>cleared</name>
+        <qualifiedname>omap::detail::cleared</qualifiedname>
+        <param>
+          <type>pugi::xml_node</type>
+          <declname>node</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="90" column="23" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="90" bodyend="94"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1a6447eaac79a9d53810956fb57cbdcda2" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void omap::detail::append_ring</definition>
+        <argsstring>(const OGRLineString *ls, std::vector&lt; Coordinate2D&lt; double &gt; &gt; &amp;out)</argsstring>
+        <name>append_ring</name>
+        <qualifiedname>omap::detail::append_ring</qualifiedname>
+        <param>
+          <type>const OGRLineString *</type>
+          <declname>ls</declname>
+        </param>
+        <param>
+          <type>std::vector&lt; <ref refid="classCoordinate2D" kindref="compound">Coordinate2D</ref>&lt; double &gt; &gt; &amp;</type>
+          <declname>out</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="102" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="102" bodyend="105"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1a539e24ee29194e682a23a34a5f446700" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void omap::detail::collect_geometry</definition>
+        <argsstring>(const OGRGeometry *geom, const std::string &amp;code, std::vector&lt; Feature &gt; &amp;out)</argsstring>
+        <name>collect_geometry</name>
+        <qualifiedname>omap::detail::collect_geometry</qualifiedname>
+        <param>
+          <type>const OGRGeometry *</type>
+          <declname>geom</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>code</declname>
+        </param>
+        <param>
+          <type>std::vector&lt; <ref refid="structomap_1_1detail_1_1Feature" kindref="compound">Feature</ref> &gt; &amp;</type>
+          <declname>out</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="108" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="108" bodyend="148"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1af5086da0a4ad60395fd222b399129e1a" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>std::optional&lt; std::string &gt;</type>
+        <definition>std::optional&lt; std::string &gt; omap::detail::compute_georef</definition>
+        <argsstring>(const OGRSpatialReference &amp;srs_in, Georef &amp;g, const wmm::Model &amp;model, double year)</argsstring>
+        <name>compute_georef</name>
+        <qualifiedname>omap::detail::compute_georef</qualifiedname>
+        <param>
+          <type>const OGRSpatialReference &amp;</type>
+          <declname>srs_in</declname>
+        </param>
+        <param>
+          <type><ref refid="structomap_1_1detail_1_1Georef" kindref="compound">Georef</ref> &amp;</type>
+          <declname>g</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structwmm_1_1Model" kindref="compound">wmm::Model</ref> &amp;</type>
+          <declname>model</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>year</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="203" column="22" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="203" bodyend="276"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1a905b6a74ba73eb8e045ee1459398c3fc" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>std::vector&lt; MapPoint &gt;</type>
+        <definition>std::vector&lt; MapPoint &gt; omap::detail::parse_coords</definition>
+        <argsstring>(const char *text)</argsstring>
+        <name>parse_coords</name>
+        <qualifiedname>omap::detail::parse_coords</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>text</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="283" column="20" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="283" bodyend="296"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1afc766809bb2664f18fbae27c629c9662" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>std::string</type>
+        <definition>std::string omap::detail::format_coords</definition>
+        <argsstring>(const std::vector&lt; MapPoint &gt; &amp;points)</argsstring>
+        <name>format_coords</name>
+        <qualifiedname>omap::detail::format_coords</qualifiedname>
+        <param>
+          <type>const std::vector&lt; MapPoint &gt; &amp;</type>
+          <declname>points</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="298" column="20" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="298" bodyend="306"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1a29aab7f14b754763071a5436b511506b" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool omap::detail::add_part</definition>
+        <argsstring>(std::vector&lt; MapPoint &gt; &amp;out, const std::vector&lt; Coordinate2D&lt; double &gt; &gt; &amp;pts, bool closed, const Georef &amp;g)</argsstring>
+        <name>add_part</name>
+        <qualifiedname>omap::detail::add_part</qualifiedname>
+        <param>
+          <type>std::vector&lt; MapPoint &gt; &amp;</type>
+          <declname>out</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; <ref refid="classCoordinate2D" kindref="compound">Coordinate2D</ref>&lt; double &gt; &gt; &amp;</type>
+          <declname>pts</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>closed</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structomap_1_1detail_1_1Georef" kindref="compound">Georef</ref> &amp;</type>
+          <declname>g</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="311" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="311" bodyend="324"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1abcc0211d25534bc38f9168cce5b2a480" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool omap::detail::symbol_accepts</definition>
+        <argsstring>(int symbol_type, Feature::Kind kind)</argsstring>
+        <name>symbol_accepts</name>
+        <qualifiedname>omap::detail::symbol_accepts</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>symbol_type</declname>
+        </param>
+        <param>
+          <type>Feature::Kind</type>
+          <declname>kind</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="326" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="326" bodyend="336"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1a7f671c894a4bdc34d25c095447bca913" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool omap::detail::is_display_raster</definition>
+        <argsstring>(const fs::path &amp;raster)</argsstring>
+        <name>is_display_raster</name>
+        <qualifiedname>omap::detail::is_display_raster</qualifiedname>
+        <param>
+          <type>const fs::path &amp;</type>
+          <declname>raster</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="341" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="341" bodyend="353"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1aa775599c3391229d102c2a83fc39a200" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>size_t</type>
+        <definition>size_t omap::detail::write_templates</definition>
+        <argsstring>(pugi::xml_node barrier, const std::vector&lt; OmapTemplate &gt; &amp;templates, const fs::path &amp;output, const std::string &amp;proj4)</argsstring>
+        <name>write_templates</name>
+        <qualifiedname>omap::detail::write_templates</qualifiedname>
+        <param>
+          <type>pugi::xml_node</type>
+          <declname>barrier</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; <ref refid="structomap_1_1OmapTemplate" kindref="compound">OmapTemplate</ref> &gt; &amp;</type>
+          <declname>templates</declname>
+        </param>
+        <param>
+          <type>const fs::path &amp;</type>
+          <declname>output</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>proj4</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="363" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="363" bodyend="411"/>
+      </memberdef>
+      <memberdef kind="function" id="omap_8hpp_1add1c0d89dabb1d3dec94f051d4037c6a" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
+        <type>void</type>
+        <definition>void omap::detail::enlarge</definition>
+        <argsstring>(pugi::xml_node e, double k)</argsstring>
+        <name>enlarge</name>
+        <qualifiedname>omap::detail::enlarge</qualifiedname>
+        <param>
+          <type>pugi::xml_node</type>
+          <declname>e</declname>
+        </param>
+        <param>
+          <type>double</type>
+          <declname>k</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="417" column="13" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="417" bodyend="450"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="87" column="1"/>
+  </compounddef>
+</doxygen>

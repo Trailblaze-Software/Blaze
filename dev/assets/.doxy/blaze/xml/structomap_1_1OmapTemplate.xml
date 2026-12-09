@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structomap_1_1OmapTemplate" kind="struct" language="C++" prot="public">
+    <compoundname>omap::OmapTemplate</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structomap_1_1OmapTemplate_1a26bfb0d05c04d3f6c0e4de0f3951f496" prot="public" static="no" mutable="no">
+        <type>fs::path</type>
+        <definition>fs::path omap::OmapTemplate::path</definition>
+        <argsstring></argsstring>
+        <name>path</name>
+        <qualifiedname>omap::OmapTemplate::path</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="71" column="12" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="71" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1OmapTemplate_1ab45b3a215672c8b8552ddac5cbc6e420" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool omap::OmapTemplate::visible</definition>
+        <argsstring></argsstring>
+        <name>visible</name>
+        <qualifiedname>omap::OmapTemplate::visible</qualifiedname>
+        <initializer>= false</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="72" column="8" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="72" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="70" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="70" bodyend="73"/>
+    <listofallmembers>
+      <member refid="structomap_1_1OmapTemplate_1a26bfb0d05c04d3f6c0e4de0f3951f496" prot="public" virt="non-virtual"><scope>omap::OmapTemplate</scope><name>path</name></member>
+      <member refid="structomap_1_1OmapTemplate_1ab45b3a215672c8b8552ddac5cbc6e420" prot="public" virt="non-virtual"><scope>omap::OmapTemplate</scope><name>visible</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

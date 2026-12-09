@@ -52,6 +52,11 @@
 * **LASClassification** ([**las\_point.hpp**](las__point_8hpp.md))
 
 
+## m
+
+* **MapSpec** ([**map\_spec.hpp**](map__spec_8hpp.md))
+
+
 ## o
 
 * **OctreePointVector** ([**point\_octree.hpp**](point__octree_8hpp.md))

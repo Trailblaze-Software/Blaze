@@ -4,8 +4,10 @@
     <compoundname>gdal_init.hpp</compoundname>
     <includes local="yes">gdal_priv.h</includes>
     <includedby refid="raster__data_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/gui/raster_data.hpp</includedby>
+    <includedby refid="crt_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/crt/crt.hpp</includedby>
     <includedby refid="polygon__subtract_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/geometry/polygon_subtract.hpp</includedby>
     <includedby refid="gpkg_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/io/gpkg.hpp</includedby>
+    <includedby refid="omap_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp</includedby>
     <includedby refid="tif_8cpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/tif/tif.cpp</includedby>
     <includedby refid="vegetation__polygon_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/vegetation/vegetation_polygon.hpp</includedby>
     <includedby refid="test__e2e_8cpp" local="yes">/home/runner/work/Blaze/Blaze/src/tests/test_e2e.cpp</includedby>
@@ -60,9 +62,13 @@
         </childnode>
       </node>
       <node id="8">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/crt/crt.hpp</label>
+        <link refid="crt_8hpp_source"/>
+      </node>
+      <node id="9">
         <label>/home/runner/work/Blaze/Blaze/src/lib/geometry/polygon_subtract.hpp</label>
         <link refid="polygon__subtract_8hpp_source"/>
-        <childnode refid="9" relation="include">
+        <childnode refid="10" relation="include">
         </childnode>
       </node>
       <node id="1">
@@ -72,27 +78,35 @@
         </childnode>
         <childnode refid="8" relation="include">
         </childnode>
-        <childnode refid="11" relation="include">
-        </childnode>
         <childnode refid="9" relation="include">
         </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
       </node>
-      <node id="11">
+      <node id="12">
         <label>/home/runner/work/Blaze/Blaze/src/lib/io/gpkg.hpp</label>
         <link refid="gpkg_8hpp_source"/>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="9" relation="include">
+        <childnode refid="10" relation="include">
         </childnode>
       </node>
-      <node id="10">
+      <node id="13">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp</label>
+        <link refid="omap_8hpp_source"/>
+      </node>
+      <node id="11">
         <label>/home/runner/work/Blaze/Blaze/src/lib/vegetation/vector_vege_render.hpp</label>
         <link refid="vector__vege__render_8hpp_source"/>
       </node>
-      <node id="9">
+      <node id="10">
         <label>/home/runner/work/Blaze/Blaze/src/lib/vegetation/vegetation_polygon.hpp</label>
         <link refid="vegetation__polygon_8hpp_source"/>
-        <childnode refid="10" relation="include">
+        <childnode refid="11" relation="include">
         </childnode>
       </node>
     </invincdepgraph>

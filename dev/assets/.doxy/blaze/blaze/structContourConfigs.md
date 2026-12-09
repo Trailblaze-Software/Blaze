@@ -36,7 +36,6 @@
 | Type | Name |
 | ---: | :--- |
 |  std::map&lt; std::string, [**ContourConfig**](structContourConfig.md) &gt; | [**configs**](#variable-configs)  <br> |
-|  double | [**min\_interval**](#variable-min_interval)  <br> |
 
 
 
@@ -57,9 +56,10 @@
 
 | Type | Name |
 | ---: | :--- |
-|   | [**ContourConfigs**](#function-contourconfigs-12) () <br> |
+|   | [**ContourConfigs**](#function-contourconfigs-12) () = default<br> |
 |   | [**ContourConfigs**](#function-contourconfigs-22) (std::map&lt; std::string, [**ContourConfig**](structContourConfig.md) &gt; in\_configs) <br> |
 |  std::string | [**layer\_name\_from\_height**](#function-layer_name_from_height) (double height) const<br> |
+|  double | [**min\_interval**](#function-min_interval) () const<br> |
 |  const [**ContourConfig**](structContourConfig.md) & | [**operator[]**](#function-operator) (const std::string & key) const<br> |
 |  const [**ContourConfig**](structContourConfig.md) & | [**pick\_from\_height**](#function-pick_from_height) (double height) const<br> |
 
@@ -110,19 +110,6 @@ std::map<std::string, ContourConfig> ContourConfigs::configs;
 
 
 <hr>
-
-
-
-### variable min\_interval 
-
-```C++
-double ContourConfigs::min_interval;
-```
-
-
-
-
-<hr>
 ## Public Functions Documentation
 
 
@@ -131,7 +118,7 @@ double ContourConfigs::min_interval;
 ### function ContourConfigs [1/2]
 
 ```C++
-inline ContourConfigs::ContourConfigs () 
+ContourConfigs::ContourConfigs () = default
 ```
 
 
@@ -162,6 +149,19 @@ inline explicit ContourConfigs::ContourConfigs (
 inline std::string ContourConfigs::layer_name_from_height (
     double height
 ) const
+```
+
+
+
+
+<hr>
+
+
+
+### function min\_interval 
+
+```C++
+inline double ContourConfigs::min_interval () const
 ```
 
 

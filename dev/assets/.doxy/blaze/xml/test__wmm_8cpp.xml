@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="test__wmm_8cpp" kind="file" language="C++">
+    <compoundname>test_wmm.cpp</compoundname>
+    <includes local="no">gtest/gtest.h</includes>
+    <includes local="no">chrono</includes>
+    <includes local="no">fstream</includes>
+    <includes local="no">sstream</includes>
+    <includes local="no">string</includes>
+    <includes refid="wmm_8hpp" local="yes">io/wmm.hpp</includes>
+    <includes refid="filesystem_8hpp" local="yes">utilities/filesystem.hpp</includes>
+    <includes refid="resources_8hpp" local="yes">utilities/resources.hpp</includes>
+    <incdepgraph>
+      <node id="1">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp</label>
+        <link refid="test__wmm_8cpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+      </node>
+      <node id="7">
+        <label>io/wmm.hpp</label>
+        <link refid="wmm_8hpp_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>utilities/filesystem.hpp</label>
+        <link refid="filesystem_8hpp_source"/>
+      </node>
+      <node id="12">
+        <label>utilities/resources.hpp</label>
+        <link refid="resources_8hpp_source"/>
+        <childnode refid="11" relation="include">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>chrono</label>
+      </node>
+      <node id="8">
+        <label>cmath</label>
+      </node>
+      <node id="4">
+        <label>fstream</label>
+      </node>
+      <node id="2">
+        <label>gtest/gtest.h</label>
+      </node>
+      <node id="9">
+        <label>numbers</label>
+      </node>
+      <node id="10">
+        <label>optional</label>
+      </node>
+      <node id="5">
+        <label>sstream</label>
+      </node>
+      <node id="6">
+        <label>string</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="test__wmm_8cpp_1a46391536e9d2fc635441a129bc7614a9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Wmm, MatchesNoaaTestValues)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Wmm</type>
+        </param>
+        <param>
+          <type>MatchesNoaaTestValues</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" line="15" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" bodystart="15" bodyend="38"/>
+      </memberdef>
+      <memberdef kind="function" id="test__wmm_8cpp_1a07a1ea8c5a8b860943aa65a7141db115" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Wmm, RejectsOtherFiles)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Wmm</type>
+        </param>
+        <param>
+          <type>RejectsOtherFiles</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" line="40" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" bodystart="40" bodyend="43"/>
+      </memberdef>
+      <memberdef kind="function" id="test__wmm_8cpp_1a59ea18caa1d9f062529c9a1ee32de93d" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Wmm, DecimalYear)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Wmm</type>
+        </param>
+        <param>
+          <type>DecimalYear</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" line="45" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp" bodystart="45" bodyend="50"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="preprocessor">#include<sp/>&lt;gtest/gtest.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;chrono&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;fstream&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;sstream&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;string&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;io/wmm.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/filesystem.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/resources.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="comment">//<sp/>NOAA&apos;s<sp/>test<sp/>values<sp/>for<sp/>the<sp/>model<sp/>in<sp/>assets/wmm<sp/>(WMM2025_TestValues.txt<sp/>from</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight><highlight class="comment">//<sp/>WMM2025COF.zip,<sp/>unmodified;<sp/>qgis_plugin/tests/test_wmm.py<sp/>checks<sp/>the<sp/>plugin&apos;s</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="comment">//<sp/>implementation<sp/>against<sp/>the<sp/>same<sp/>file).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal">TEST(Wmm,<sp/>MatchesNoaaTestValues)<sp/>{</highlight></codeline>
+<codeline lineno="16"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>model<sp/>=<sp/>wmm::read_model(AssetRetriever::get_asset(</highlight><highlight class="stringliteral">&quot;wmm/WMM.COF&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="17"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(model.has_value());</highlight></codeline>
+<codeline lineno="18"><highlight class="normal"><sp/><sp/>EXPECT_EQ(model-&gt;name,<sp/></highlight><highlight class="stringliteral">&quot;WMM-2025&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="19"><highlight class="normal"><sp/><sp/>std::ifstream<sp/>in(fs::path(__FILE__).parent_path()<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;WMM2025_TestValues.txt&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="20"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(in);</highlight></codeline>
+<codeline lineno="21"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>points<sp/>=<sp/>0;</highlight></codeline>
+<codeline lineno="22"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(std::string<sp/>line;<sp/>std::getline(in,<sp/>line);)<sp/>{</highlight></codeline>
+<codeline lineno="23"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(line.empty()<sp/>||<sp/>line[0]<sp/>==<sp/></highlight><highlight class="charliteral">&apos;#&apos;</highlight><highlight class="normal">)<sp/></highlight><highlight class="keywordflow">continue</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="24"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Decimal<sp/>year,<sp/>height<sp/>above<sp/>the<sp/>WGS<sp/>84<sp/>ellipsoid<sp/>(km),<sp/>latitude,<sp/>longitude,</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>declination<sp/>(degrees,<sp/>2<sp/>dp),<sp/>inclination,<sp/>H,<sp/>X,<sp/>Y,<sp/>Z<sp/>(nT),<sp/>...</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>year,<sp/>height,<sp/>lat,<sp/>lon,<sp/>declination,<sp/>inclination,<sp/>h,<sp/>x,<sp/>y,<sp/>z;</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_TRUE(std::istringstream(line)<sp/>&gt;&gt;<sp/>year<sp/>&gt;&gt;<sp/>height<sp/>&gt;&gt;<sp/>lat<sp/>&gt;&gt;<sp/>lon<sp/>&gt;&gt;<sp/>declination<sp/>&gt;&gt;</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>inclination<sp/>&gt;&gt;<sp/>h<sp/>&gt;&gt;<sp/>x<sp/>&gt;&gt;<sp/>y<sp/>&gt;&gt;<sp/>z)</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>&lt;&lt;<sp/>line;</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structwmm_1_1Field" kindref="compound">wmm::Field</ref><sp/>f<sp/>=<sp/>wmm::field(*model,<sp/>lat,<sp/>lon,<sp/>height,<sp/>year);</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_NEAR(f.x,<sp/>x,<sp/>0.01)<sp/>&lt;&lt;<sp/>line;</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_NEAR(f.y,<sp/>y,<sp/>0.01)<sp/>&lt;&lt;<sp/>line;</highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_NEAR(f.z,<sp/>z,<sp/>0.01)<sp/>&lt;&lt;<sp/>line;</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_NEAR(wmm::declination(*model,<sp/>lat,<sp/>lon,<sp/>height,<sp/>year),<sp/>declination,<sp/>0.005)<sp/>&lt;&lt;<sp/>line;</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"><sp/><sp/><sp/><sp/>points++;</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/>EXPECT_EQ(points,<sp/>100);</highlight></codeline>
+<codeline lineno="38"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"></highlight></codeline>
+<codeline lineno="40"><highlight class="normal">TEST(Wmm,<sp/>RejectsOtherFiles)<sp/>{</highlight></codeline>
+<codeline lineno="41"><highlight class="normal"><sp/><sp/>EXPECT_FALSE(wmm::read_model(</highlight><highlight class="stringliteral">&quot;no<sp/>such<sp/>file.COF&quot;</highlight><highlight class="normal">).has_value());</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><sp/><sp/>EXPECT_FALSE(wmm::read_model(fs::path(__FILE__).parent_path()<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;WMM2025_TestValues.txt&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="43"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight></codeline>
+<codeline lineno="45"><highlight class="normal">TEST(Wmm,<sp/>DecimalYear)<sp/>{</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">using<sp/>namespace<sp/></highlight><highlight class="normal">std::chrono;</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/><sp/>EXPECT_DOUBLE_EQ(wmm::decimal_year(2025y<sp/>/<sp/>January<sp/>/<sp/>1),<sp/>2025.0);</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/>EXPECT_DOUBLE_EQ(wmm::decimal_year(2025y<sp/>/<sp/>July<sp/>/<sp/>2),<sp/>2025<sp/>+<sp/>182.0<sp/>/<sp/>365);</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"><sp/><sp/>EXPECT_DOUBLE_EQ(wmm::decimal_year(2028y<sp/>/<sp/>December<sp/>/<sp/>31),<sp/>2028<sp/>+<sp/>365.0<sp/>/<sp/>366);<sp/><sp/></highlight><highlight class="comment">//<sp/>leap<sp/>year</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="50"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp"/>
+  </compounddef>
+</doxygen>

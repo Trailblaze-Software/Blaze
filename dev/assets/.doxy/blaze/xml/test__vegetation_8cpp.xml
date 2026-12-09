@@ -33,17 +33,29 @@
         </childnode>
         <childnode refid="17" relation="include">
         </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="22" relation="include">
+        </childnode>
         <childnode refid="11" relation="include">
         </childnode>
         <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="40" relation="include">
         </childnode>
         <childnode refid="15" relation="include">
         </childnode>
         <childnode refid="30" relation="include">
         </childnode>
+        <childnode refid="44" relation="include">
+        </childnode>
         <childnode refid="27" relation="include">
         </childnode>
-        <childnode refid="44" relation="include">
+        <childnode refid="46" relation="include">
         </childnode>
       </node>
       <node id="28">
@@ -114,7 +126,17 @@
         <childnode refid="33" relation="include">
         </childnode>
       </node>
-      <node id="45">
+      <node id="44">
+        <label>isom/map_spec.hpp</label>
+        <link refid="map__spec_8hpp_source"/>
+        <childnode refid="45" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+      </node>
+      <node id="47">
         <label>las/las_point.hpp</label>
         <link refid="las__point_8hpp_source"/>
         <childnode refid="25" relation="include">
@@ -192,7 +214,7 @@
         <childnode refid="40" relation="include">
         </childnode>
       </node>
-      <node id="44">
+      <node id="46">
         <label>utilities/resources.hpp</label>
         <link refid="resources_8hpp_source"/>
         <childnode refid="27" relation="include">
@@ -257,7 +279,7 @@
         </childnode>
         <childnode refid="4" relation="include">
         </childnode>
-        <childnode refid="45" relation="include">
+        <childnode refid="47" relation="include">
         </childnode>
         <childnode refid="34" relation="include">
         </childnode>
@@ -269,6 +291,9 @@
       </node>
       <node id="31">
         <label>array</label>
+      </node>
+      <node id="45">
+        <label>cctype</label>
       </node>
       <node id="39">
         <label>chrono</label>

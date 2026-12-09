@@ -12,11 +12,17 @@
 
 #include <cmath>
 #include <iostream>
+#include <limits>
+#include <map>
 #include <optional>
 #include <set>
+#include <stdexcept>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "isom/colors.hpp"
+#include "isom/map_spec.hpp"
 #include "utilities/filesystem.hpp"
 #include "utilities/resources.hpp"
 
@@ -160,6 +166,8 @@ struct VegeConfig {
 struct RenderConfig {
   double scale = 10000.0;
   double dpi = 600.0;
+  // Specification of the exported OpenOrienteering Mapper map (map.omap).
+  MapSpec map_spec = MapSpec::ISOM;
 };
 
 struct WaterConfig {
@@ -198,53 +206,54 @@ struct WaterConfigs {
 
 struct ContourConfigs {
   std::map<std::string, ContourConfig> configs;
-  double min_interval;
 
+  ContourConfigs() = default;
+  explicit ContourConfigs(std::map<std::string, ContourConfig> in_configs)
+      : configs(std::move(in_configs)) {}
+
+  // The finest interval: contours are traced at its multiples. Intervals <= 0 (a new or
+  // unparsable entry in the GUI) are ignored; max() if there are none.
   static double minimum_interval(const std::map<std::string, ContourConfig>& configs) {
     double min_interval = std::numeric_limits<double>::max();
     for (const auto& [_, config] : configs) {
-      min_interval = std::min(min_interval, config.interval);
+      if (config.interval > 0) min_interval = std::min(min_interval, config.interval);
     }
     return min_interval;
   }
-
-  ContourConfigs() : min_interval(std::numeric_limits<double>::max()) {}
-
-  explicit ContourConfigs(std::map<std::string, ContourConfig> in_configs)
-      : configs(std::move(in_configs)), min_interval(minimum_interval(configs)) {}
+  // Worked out on each call, as the GUI edits `configs` in place.
+  double min_interval() const { return minimum_interval(configs); }
 
   const ContourConfig& operator[](const std::string& key) const { return configs.at(key); }
 
   const ContourConfig& pick_from_height(double height) const {
-    auto max_valid_interval = std::numeric_limits<double>::min();
-    const ContourConfig* config_to_return = nullptr;
-    for (const auto& [_, config] : configs) {
-      if (config.interval > max_valid_interval &&
-          std::fmod(std::abs(height), config.interval) < 1e-8) {
-        max_valid_interval = config.interval;
-        config_to_return = &config;
-      }
-    }
-    return *config_to_return;
+    return entry_for_height(height).second;
   }
 
   std::string layer_name_from_height(double height) const {
-    auto max_valid_interval = std::numeric_limits<double>::min();
-    std::string layer_name = "Contour";
-    for (const auto& [name, config] : configs) {
-      if (config.interval > max_valid_interval &&
-          std::fmod(std::abs(height), config.interval) < 1e-8) {
-        if (name == "form_line" || name == "formline") {
-          layer_name = "103_Form_Line";
-        } else if (name == "index") {
-          layer_name = "102_Index_Contour";
-        } else if (name == "normal") {
-          layer_name = "101_Contour";
-        }
-        max_valid_interval = config.interval;
+    const std::string& name = entry_for_height(height).first;
+    if (name == "form_line" || name == "formline") return "103_Form_Line";
+    if (name == "index") return "102_Index_Contour";
+    if (name == "normal") return "101_Contour";
+    return "Contour";
+  }
+
+ private:
+  // The entry with the largest interval `height` is a multiple of (to rounding), else the
+  // finest one, at whose multiples the contours were traced.
+  const std::pair<const std::string, ContourConfig>& entry_for_height(double height) const {
+    const std::pair<const std::string, ContourConfig>* best = nullptr;
+    const std::pair<const std::string, ContourConfig>* finest = nullptr;
+    for (const auto& entry : configs) {
+      const double interval = entry.second.interval;
+      if (interval <= 0) continue;
+      if (!finest || interval < finest->second.interval) finest = &entry;
+      if (std::abs(std::remainder(height, interval)) < 1e-6 &&
+          (!best || interval > best->second.interval)) {
+        best = &entry;
       }
     }
-    return layer_name;
+    if (!best && !finest) throw std::runtime_error("No contour interval is set");
+    return best ? *best : *finest;
   }
 };
 

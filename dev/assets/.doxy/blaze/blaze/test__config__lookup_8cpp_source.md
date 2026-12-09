@@ -10,6 +10,9 @@
 ```C++
 #include <gtest/gtest.h>
 
+#include <fstream>
+#include <iterator>
+
 #include "config_input/config_input.hpp"
 #include "testing/output_dir.hpp"
 
@@ -20,7 +23,35 @@
 TEST(ContourConfigs, MinInterval) {
   ContourConfigs configs({{"normal", ContourConfig{2.5, 3, RGBColor(0, 0, 0), 0.14}},
                           {"index", ContourConfig{10.0, 5, RGBColor(0, 0, 0), 0.25}}});
-  EXPECT_DOUBLE_EQ(configs.min_interval, 2.5);
+  EXPECT_DOUBLE_EQ(configs.min_interval(), 2.5);
+}
+
+// The GUI edits the intervals in place: the next run must trace at the new finest one.
+TEST(ContourConfigs, MinIntervalFollowsEdits) {
+  ContourConfigs configs({{"normal", ContourConfig{5.0, 3, RGBColor(0, 0, 0), 0.14}},
+                          {"index", ContourConfig{25.0, 5, RGBColor(0, 0, 0), 0.25}}});
+  configs.configs["normal"].interval = 1.25;
+  EXPECT_DOUBLE_EQ(configs.min_interval(), 1.25);
+  configs.configs["formline"] = ContourConfig{0.625, 3, RGBColor(0, 0, 0), 0.1};
+  EXPECT_DOUBLE_EQ(configs.min_interval(), 0.625);
+}
+
+// A new GUI entry, or text that doesn't parse ("1,25"), has interval 0.
+TEST(ContourConfigs, IgnoresZeroIntervals) {
+  ContourConfigs configs({{"normal", ContourConfig{0.0, 3, RGBColor(0, 0, 0), 0.14}},
+                          {"index", ContourConfig{25.0, 5, RGBColor(0, 0, 0), 0.25}}});
+  EXPECT_DOUBLE_EQ(configs.min_interval(), 25.0);
+  EXPECT_EQ(configs.layer_name_from_height(50.0), "102_Index_Contour");
+}
+
+TEST(ContourConfigs, PickFromHeightToleratesRounding) {
+  ContourConfigs configs({{"normal", ContourConfig{0.1, 3, RGBColor(0, 0, 0), 0.14}},
+                          {"index", ContourConfig{0.5, 5, RGBColor(0, 0, 0), 0.25}}});
+  // 3 * 0.1 is 0.30000000000000004, whose fmod by 0.1 is 0.0999...
+  EXPECT_EQ(configs.layer_name_from_height(3 * 0.1), "101_Contour");
+  EXPECT_EQ(configs.layer_name_from_height(15 * 0.1), "102_Index_Contour");
+  // A height no interval divides falls back to the finest.
+  EXPECT_DOUBLE_EQ(configs.pick_from_height(0.33).interval, 0.1);
 }
 
 TEST(ContourConfigs, PickFromHeight) {
@@ -80,7 +111,7 @@ TEST(ContourConfigs, IndexOperator) {
 
 TEST(ContourConfigs, DefaultConstruction) {
   ContourConfigs configs;
-  EXPECT_DOUBLE_EQ(configs.min_interval, std::numeric_limits<double>::max());
+  EXPECT_DOUBLE_EQ(configs.min_interval(), std::numeric_limits<double>::max());
 }
 
 // =============================================================================
@@ -237,6 +268,28 @@ TEST(ConfigJson, GroundAndWaterOverlayRoundTrip) {
   EXPECT_FALSE(loaded.ground.use_only_ground_class);
   EXPECT_DOUBLE_EQ(loaded.ground.outlier_threshold_m, 1.25);
   EXPECT_EQ(to_rgb(loaded.water.classified_overlay_color).getBlue(), 255);
+}
+
+// =============================================================================
+// RenderConfig map_spec (OpenOrienteering Mapper export)
+// =============================================================================
+
+TEST(RenderConfig, MapSpecDefaultsToIsom) {
+  EXPECT_EQ(Config::Default().render.map_spec, MapSpec::ISOM);
+  EXPECT_EQ(RenderConfig{}.map_spec, MapSpec::ISOM);
+}
+
+TEST(RenderConfig, MapSpecRoundTrips) {
+  const fs::path file = blaze::test::unique_test_output_path("map_spec_config", ".json");
+  Config config = Config::Default();
+  config.render.map_spec = MapSpec::ISSprOM;
+  config.write_to_file(file);
+  EXPECT_EQ(Config::FromFile(file).render.map_spec, MapSpec::ISSprOM);
+
+  // The value is written as a readable string.
+  std::ifstream in(file);
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  EXPECT_NE(text.find("\"map_spec\": \"issprom\""), std::string::npos);
 }
 ```
 

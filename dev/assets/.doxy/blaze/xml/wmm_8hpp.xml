@@ -1,0 +1,220 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="wmm_8hpp" kind="file" language="C++">
+    <compoundname>wmm.hpp</compoundname>
+    <includes local="no">chrono</includes>
+    <includes local="no">cmath</includes>
+    <includes local="no">fstream</includes>
+    <includes local="no">numbers</includes>
+    <includes local="no">optional</includes>
+    <includes local="no">sstream</includes>
+    <includes local="no">string</includes>
+    <includes refid="filesystem_8hpp" local="yes">utilities/filesystem.hpp</includes>
+    <includedby refid="omap_8hpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp</includedby>
+    <includedby refid="test__omap_8cpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp</includedby>
+    <includedby refid="test__wmm_8cpp" local="yes">/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_wmm.cpp</includedby>
+    <incdepgraph>
+      <node id="1">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp</label>
+        <link refid="wmm_8hpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+      </node>
+      <node id="9">
+        <label>utilities/filesystem.hpp</label>
+        <link refid="filesystem_8hpp_source"/>
+      </node>
+      <node id="2">
+        <label>chrono</label>
+      </node>
+      <node id="3">
+        <label>cmath</label>
+      </node>
+      <node id="4">
+        <label>fstream</label>
+      </node>
+      <node id="5">
+        <label>numbers</label>
+      </node>
+      <node id="6">
+        <label>optional</label>
+      </node>
+      <node id="7">
+        <label>sstream</label>
+      </node>
+      <node id="8">
+        <label>string</label>
+      </node>
+    </incdepgraph>
+    <invincdepgraph>
+      <node id="2">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp</label>
+        <link refid="omap_8hpp_source"/>
+      </node>
+      <node id="1">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp</label>
+        <link refid="wmm_8hpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+    </invincdepgraph>
+    <innerclass refid="structwmm_1_1Model" prot="public">wmm::Model</innerclass>
+    <innerclass refid="structwmm_1_1Field" prot="public">wmm::Field</innerclass>
+    <innernamespace refid="namespacewmm">wmm</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="preprocessor">#pragma<sp/>once</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Magnetic<sp/>declination<sp/>from<sp/>the<sp/>World<sp/>Magnetic<sp/>Model<sp/>(NOAA<sp/>NCEI<sp/>and<sp/>the<sp/>British</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Geological<sp/>Survey,<sp/>public<sp/>domain;<sp/>https://www.ncei.noaa.gov/products/world-magnetic-model),</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="comment">//<sp/>following<sp/>its<sp/>technical<sp/>report.<sp/>The<sp/>coefficients<sp/>are<sp/>NOAA&apos;s<sp/>WMM.COF,<sp/>unmodified,</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="comment">//<sp/>in<sp/>assets/wmm;<sp/>the<sp/>QGIS<sp/>plugin<sp/>(qgis_plugin/blaze_loader/wmm.py)<sp/>reads<sp/>the<sp/>same</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight><highlight class="comment">//<sp/>file.<sp/>A<sp/>model<sp/>is<sp/>valid<sp/>for<sp/>five<sp/>years<sp/>from<sp/>its<sp/>epoch:<sp/>for<sp/>the<sp/>next,<sp/>replace<sp/>WMM.COF.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;chrono&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;cmath&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;fstream&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;numbers&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;optional&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;sstream&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;string&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="16"><highlight class="normal"></highlight></codeline>
+<codeline lineno="17"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/filesystem.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight><highlight class="keyword">namespace<sp/></highlight><highlight class="normal">wmm<sp/>{</highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight></codeline>
+<codeline lineno="21"><highlight class="normal"></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>DEGREE<sp/>=<sp/>12;</highlight></codeline>
+<codeline lineno="22"><highlight class="normal"></highlight></codeline>
+<codeline lineno="23" refid="structwmm_1_1Model" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="structwmm_1_1Model" kindref="compound">Model</ref><sp/>{</highlight></codeline>
+<codeline lineno="24"><highlight class="normal"><sp/><sp/>std::string<sp/>name;<sp/><sp/></highlight><highlight class="comment">//<sp/>e.g.<sp/>&quot;WMM-2025&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="25"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>epoch<sp/>=<sp/>0;<sp/><sp/></highlight><highlight class="comment">//<sp/>decimal<sp/>year;<sp/>valid<sp/>until<sp/>epoch<sp/>+<sp/>5</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="26"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Gauss<sp/>coefficients<sp/>(nT)<sp/>and<sp/>their<sp/>rates<sp/>of<sp/>change<sp/>(nT<sp/>per<sp/>year),<sp/>by<sp/>degree<sp/>n<sp/>and<sp/>order<sp/>m.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>g[DEGREE<sp/>+<sp/>1][DEGREE<sp/>+<sp/>1]<sp/>=<sp/>{},<sp/>h[DEGREE<sp/>+<sp/>1][DEGREE<sp/>+<sp/>1]<sp/>=<sp/>{};</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>g_dot[DEGREE<sp/>+<sp/>1][DEGREE<sp/>+<sp/>1]<sp/>=<sp/>{},<sp/>h_dot[DEGREE<sp/>+<sp/>1][DEGREE<sp/>+<sp/>1]<sp/>=<sp/>{};</highlight></codeline>
+<codeline lineno="29"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"></highlight></codeline>
+<codeline lineno="31"><highlight class="normal"></highlight><highlight class="comment">//<sp/>A<sp/>WMM.COF<sp/>file:<sp/>a<sp/>header<sp/>&quot;epoch<sp/>name<sp/>date&quot;,<sp/>then<sp/>&quot;n<sp/>m<sp/>g<sp/>h<sp/>g_dot<sp/>h_dot&quot;<sp/>for</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight><highlight class="comment">//<sp/>every<sp/>degree<sp/>and<sp/>order,<sp/>ended<sp/>by<sp/>a<sp/>line<sp/>of<sp/>9s.<sp/>nullopt<sp/>if<sp/>it<sp/>is<sp/>not<sp/>one.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"></highlight><highlight class="keyword">inline</highlight><highlight class="normal"><sp/>std::optional&lt;Model&gt;<sp/>read_model(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path&amp;<sp/>path)<sp/>{</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"><sp/><sp/>std::ifstream<sp/>in(path);</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"><sp/><sp/><ref refid="structwmm_1_1Model" kindref="compound">Model</ref><sp/>model;</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"><sp/><sp/>std::string<sp/>line;</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!std::getline(in,<sp/>line)<sp/>||<sp/>!(std::istringstream(line)<sp/>&gt;&gt;<sp/>model.epoch<sp/>&gt;&gt;<sp/>model.name))<sp/>{</highlight></codeline>
+<codeline lineno="38"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>std::nullopt;</highlight></codeline>
+<codeline lineno="39"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="40"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>rows<sp/>=<sp/>0;</highlight></codeline>
+<codeline lineno="41"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">while</highlight><highlight class="normal"><sp/>(std::getline(in,<sp/>line))<sp/>{</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><sp/><sp/><sp/><sp/>std::istringstream<sp/>row(line);</highlight></codeline>
+<codeline lineno="43"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>n,<sp/>m;</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>g,<sp/>h,<sp/>g_dot,<sp/>h_dot;</highlight></codeline>
+<codeline lineno="45"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(!(row<sp/>&gt;&gt;<sp/>n<sp/>&gt;&gt;<sp/>m<sp/>&gt;&gt;<sp/>g<sp/>&gt;&gt;<sp/>h<sp/>&gt;&gt;<sp/>g_dot<sp/>&gt;&gt;<sp/>h_dot))<sp/></highlight><highlight class="keywordflow">break</highlight><highlight class="normal">;<sp/><sp/></highlight><highlight class="comment">//<sp/>the<sp/>line<sp/>of<sp/>9s</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(n<sp/>&lt;<sp/>1<sp/>||<sp/>n<sp/>&gt;<sp/>DEGREE<sp/>||<sp/>m<sp/>&lt;<sp/>0<sp/>||<sp/>m<sp/>&gt;<sp/>n)<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>std::nullopt;</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/><sp/><sp/><sp/>model.g[n][m]<sp/>=<sp/>g;</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/><sp/><sp/>model.h[n][m]<sp/>=<sp/>h;</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"><sp/><sp/><sp/><sp/>model.g_dot[n][m]<sp/>=<sp/>g_dot;</highlight></codeline>
+<codeline lineno="50"><highlight class="normal"><sp/><sp/><sp/><sp/>model.h_dot[n][m]<sp/>=<sp/>h_dot;</highlight></codeline>
+<codeline lineno="51"><highlight class="normal"><sp/><sp/><sp/><sp/>rows++;</highlight></codeline>
+<codeline lineno="52"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="53"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(rows<sp/>!=<sp/>DEGREE<sp/>*<sp/>(DEGREE<sp/>+<sp/>3)<sp/>/<sp/>2)<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>std::nullopt;</highlight></codeline>
+<codeline lineno="54"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>model;</highlight></codeline>
+<codeline lineno="55"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="56"><highlight class="normal"></highlight></codeline>
+<codeline lineno="57"><highlight class="normal"></highlight><highlight class="comment">//<sp/>The<sp/>main<sp/>field<sp/>in<sp/>nT:<sp/>north,<sp/>east<sp/>and<sp/>down.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="58" refid="structwmm_1_1Field" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="structwmm_1_1Field" kindref="compound">Field</ref><sp/>{</highlight></codeline>
+<codeline lineno="59"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>x,<sp/>y,<sp/>z;</highlight></codeline>
+<codeline lineno="60"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"></highlight></codeline>
+<codeline lineno="62"><highlight class="normal"></highlight><highlight class="comment">//<sp/>The<sp/>field<sp/>at<sp/>a<sp/>WGS<sp/>84<sp/>latitude<sp/>and<sp/>longitude<sp/>(degrees)<sp/>and<sp/>height<sp/>above<sp/>the</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="63"><highlight class="normal"></highlight><highlight class="comment">//<sp/>ellipsoid<sp/>(km),<sp/>at<sp/>a<sp/>decimal<sp/>year.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="64"><highlight class="normal"></highlight><highlight class="keyword">inline</highlight><highlight class="normal"><sp/><ref refid="structwmm_1_1Field" kindref="compound">Field</ref><sp/>field(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structwmm_1_1Model" kindref="compound">Model</ref>&amp;<sp/>model,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lat_deg,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lon_deg,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>height_km,</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>year)<sp/>{</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>N<sp/>=<sp/>DEGREE;</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>A<sp/>=<sp/>6378.137,<sp/>F<sp/>=<sp/>1<sp/>/<sp/>298.257223563,<sp/>E2<sp/>=<sp/>F<sp/>*<sp/>(2<sp/>-<sp/>F);<sp/><sp/></highlight><highlight class="comment">//<sp/>WGS<sp/>84,<sp/>km</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>RE<sp/>=<sp/>6371.2;<sp/><sp/></highlight><highlight class="comment">//<sp/>geomagnetic<sp/>reference<sp/>radius,<sp/>km</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>RAD<sp/>=<sp/>std::numbers::pi<sp/>/<sp/>180;</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Geodetic<sp/>to<sp/>geocentric<sp/>spherical<sp/>coordinates.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>phi<sp/>=<sp/>lat_deg<sp/>*<sp/>RAD,<sp/>lambda<sp/>=<sp/>lon_deg<sp/>*<sp/>RAD;</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>rc<sp/>=<sp/>A<sp/>/<sp/>std::sqrt(1<sp/>-<sp/>E2<sp/>*<sp/>std::sin(phi)<sp/>*<sp/>std::sin(phi));</highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>p<sp/>=<sp/>(rc<sp/>+<sp/>height_km)<sp/>*<sp/>std::cos(phi);</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>z<sp/>=<sp/>(rc<sp/>*<sp/>(1<sp/>-<sp/>E2)<sp/>+<sp/>height_km)<sp/>*<sp/>std::sin(phi);</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>r<sp/>=<sp/>std::hypot(p,<sp/>z);</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>phi_c<sp/>=<sp/>std::asin(z<sp/>/<sp/>r);</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Associated<sp/>Legendre<sp/>functions<sp/>of<sp/>the<sp/>geocentric<sp/>colatitude<sp/>(Gauss<sp/>normalised)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="78"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>and<sp/>their<sp/>derivatives,<sp/>with<sp/>the<sp/>factors<sp/>that<sp/>make<sp/>them<sp/>Schmidt<sp/>semi-normalised.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="79"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>ct<sp/>=<sp/>std::sin(phi_c),<sp/>st<sp/>=<sp/>std::cos(phi_c);</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>P[N<sp/>+<sp/>1][N<sp/>+<sp/>1]<sp/>=<sp/>{},<sp/>dP[N<sp/>+<sp/>1][N<sp/>+<sp/>1]<sp/>=<sp/>{},<sp/>S[N<sp/>+<sp/>1][N<sp/>+<sp/>1]<sp/>=<sp/>{};</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"><sp/><sp/>P[0][0]<sp/>=<sp/>S[0][0]<sp/>=<sp/>1;</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>n<sp/>=<sp/>1;<sp/>n<sp/>&lt;=<sp/>N;<sp/>n++)<sp/>{</highlight></codeline>
+<codeline lineno="83"><highlight class="normal"><sp/><sp/><sp/><sp/>S[n][0]<sp/>=<sp/>S[n<sp/>-<sp/>1][0]<sp/>*<sp/>(2<sp/>*<sp/>n<sp/>-<sp/>1)<sp/>/<sp/>n;</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>m<sp/>=<sp/>0;<sp/>m<sp/>&lt;=<sp/>n;<sp/>m++)<sp/>{</highlight></codeline>
+<codeline lineno="85"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(m<sp/>&gt;<sp/>0)<sp/>S[n][m]<sp/>=<sp/>S[n][m<sp/>-<sp/>1]<sp/>*<sp/>std::sqrt((n<sp/>-<sp/>m<sp/>+<sp/>1)<sp/>*<sp/>(m<sp/>==<sp/>1<sp/>?<sp/>2.0<sp/>:<sp/>1.0)<sp/>/<sp/>(n<sp/>+<sp/>m));</highlight></codeline>
+<codeline lineno="86"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(m<sp/>==<sp/>n)<sp/>{</highlight></codeline>
+<codeline lineno="87"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>P[n][m]<sp/>=<sp/>st<sp/>*<sp/>P[n<sp/>-<sp/>1][m<sp/>-<sp/>1];</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>dP[n][m]<sp/>=<sp/>st<sp/>*<sp/>dP[n<sp/>-<sp/>1][m<sp/>-<sp/>1]<sp/>+<sp/>ct<sp/>*<sp/>P[n<sp/>-<sp/>1][m<sp/>-<sp/>1];</highlight></codeline>
+<codeline lineno="89"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="90"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>P[n][m]<sp/>=<sp/>ct<sp/>*<sp/>P[n<sp/>-<sp/>1][m];</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>dP[n][m]<sp/>=<sp/>ct<sp/>*<sp/>dP[n<sp/>-<sp/>1][m]<sp/>-<sp/>st<sp/>*<sp/>P[n<sp/>-<sp/>1][m];</highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(n<sp/>&gt;<sp/>1)<sp/>{</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>k<sp/>=<sp/>double((n<sp/>-<sp/>1)<sp/>*<sp/>(n<sp/>-<sp/>1)<sp/>-<sp/>m<sp/>*<sp/>m)<sp/>/<sp/>((2<sp/>*<sp/>n<sp/>-<sp/>1)<sp/>*<sp/>(2<sp/>*<sp/>n<sp/>-<sp/>3));</highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>P[n][m]<sp/>-=<sp/>k<sp/>*<sp/>P[n<sp/>-<sp/>2][m];</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>dP[n][m]<sp/>-=<sp/>k<sp/>*<sp/>dP[n<sp/>-<sp/>2][m];</highlight></codeline>
+<codeline lineno="96"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="99"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>The<sp/>field<sp/>in<sp/>geocentric<sp/>components.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="101"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>dt<sp/>=<sp/>year<sp/>-<sp/>model.epoch;</highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>x<sp/>=<sp/>0,<sp/>y<sp/>=<sp/>0,<sp/>down<sp/>=<sp/>0;</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>n<sp/>=<sp/>1;<sp/>n<sp/>&lt;=<sp/>N;<sp/>n++)<sp/>{</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>ar<sp/>=<sp/>std::pow(RE<sp/>/<sp/>r,<sp/>n<sp/>+<sp/>2);</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>m<sp/>=<sp/>0;<sp/>m<sp/>&lt;=<sp/>n;<sp/>m++)<sp/>{</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>g<sp/>=<sp/>(model.g[n][m]<sp/>+<sp/>dt<sp/>*<sp/>model.g_dot[n][m])<sp/>*<sp/>S[n][m];</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>h<sp/>=<sp/>(model.h[n][m]<sp/>+<sp/>dt<sp/>*<sp/>model.h_dot[n][m])<sp/>*<sp/>S[n][m];</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>cm<sp/>=<sp/>std::cos(m<sp/>*<sp/>lambda),<sp/>sm<sp/>=<sp/>std::sin(m<sp/>*<sp/>lambda);</highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>x<sp/>+=<sp/>ar<sp/>*<sp/>(g<sp/>*<sp/>cm<sp/>+<sp/>h<sp/>*<sp/>sm)<sp/>*<sp/>dP[n][m];</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>y<sp/>+=<sp/>ar<sp/>*<sp/>m<sp/>*<sp/>(g<sp/>*<sp/>sm<sp/>-<sp/>h<sp/>*<sp/>cm)<sp/>*<sp/>P[n][m]<sp/>/<sp/>st;</highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>down<sp/>-=<sp/>(n<sp/>+<sp/>1)<sp/>*<sp/>ar<sp/>*<sp/>(g<sp/>*<sp/>cm<sp/>+<sp/>h<sp/>*<sp/>sm)<sp/>*<sp/>P[n][m];</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Rotated<sp/>to<sp/>geodetic<sp/>north<sp/>and<sp/>down.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>psi<sp/>=<sp/>phi_c<sp/>-<sp/>phi;</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>{x<sp/>*<sp/>std::cos(psi)<sp/>-<sp/>down<sp/>*<sp/>std::sin(psi),<sp/>y,<sp/>x<sp/>*<sp/>std::sin(psi)<sp/>+<sp/>down<sp/>*<sp/>std::cos(psi)};</highlight></codeline>
+<codeline lineno="117"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"></highlight></codeline>
+<codeline lineno="119"><highlight class="normal"></highlight><highlight class="comment">//<sp/>The<sp/>angle<sp/>from<sp/>true<sp/>north<sp/>to<sp/>magnetic<sp/>north<sp/>(degrees,<sp/>east<sp/>positive).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="120"><highlight class="normal"></highlight><highlight class="keyword">inline</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>declination(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structwmm_1_1Model" kindref="compound">Model</ref>&amp;<sp/>model,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lat_deg,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lon_deg,<sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>height_km,</highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>year)<sp/>{</highlight></codeline>
+<codeline lineno="122"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structwmm_1_1Field" kindref="compound">Field</ref><sp/>f<sp/>=<sp/>field(model,<sp/>lat_deg,<sp/>lon_deg,<sp/>height_km,<sp/>year);</highlight></codeline>
+<codeline lineno="123"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>std::atan2(f.y,<sp/>f.x)<sp/>*<sp/>180<sp/>/<sp/>std::numbers::pi;</highlight></codeline>
+<codeline lineno="124"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="125"><highlight class="normal"></highlight></codeline>
+<codeline lineno="126"><highlight class="normal"></highlight><highlight class="comment">//<sp/>A<sp/>date<sp/>as<sp/>the<sp/>model&apos;s<sp/>decimal<sp/>year<sp/>(1<sp/>January<sp/>is<sp/>.0).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="127"><highlight class="normal"></highlight><highlight class="keyword">inline</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>decimal_year(std::chrono::year_month_day<sp/>date)<sp/>{</highlight></codeline>
+<codeline lineno="128"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">using<sp/>namespace<sp/></highlight><highlight class="normal">std::chrono;</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>sys_days<sp/>start{date.year()<sp/>/<sp/>January<sp/>/<sp/>1},<sp/>next{(date.year()<sp/>+<sp/>years{1})<sp/>/<sp/>January<sp/>/<sp/>1};</highlight></codeline>
+<codeline lineno="130"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(date.year())<sp/>+</highlight></codeline>
+<codeline lineno="131"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">((sys_days{date}<sp/>-<sp/>start).count())<sp/>/<sp/>(next<sp/>-<sp/>start).count();</highlight></codeline>
+<codeline lineno="132"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="133"><highlight class="normal"></highlight></codeline>
+<codeline lineno="134"><highlight class="normal">}<sp/><sp/></highlight><highlight class="comment">//<sp/>namespace<sp/>wmm</highlight><highlight class="normal"></highlight></codeline>
+    </programlisting>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/wmm.hpp"/>
+  </compounddef>
+</doxygen>

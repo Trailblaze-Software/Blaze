@@ -1,0 +1,1168 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="test__omap_8cpp" kind="file" language="C++">
+    <compoundname>test_omap.cpp</compoundname>
+    <includes local="no">gtest/gtest.h</includes>
+    <includes local="no">chrono</includes>
+    <includes local="no">cmath</includes>
+    <includes local="no">numbers</includes>
+    <includes local="no">pugixml.hpp</includes>
+    <includes local="no">string</includes>
+    <includes local="no">string_view</includes>
+    <includes local="no">vector</includes>
+    <includes refid="crs_8hpp" local="yes">io/crs.hpp</includes>
+    <includes refid="gpkg_8hpp" local="yes">io/gpkg.hpp</includes>
+    <includes refid="omap_8hpp" local="yes">io/omap.hpp</includes>
+    <includes refid="wmm_8hpp" local="yes">io/wmm.hpp</includes>
+    <includes refid="polyline_8hpp" local="yes">polyline/polyline.hpp</includes>
+    <includes refid="output__dir_8hpp" local="yes">testing/output_dir.hpp</includes>
+    <includes refid="coordinate_8hpp" local="yes">utilities/coordinate.hpp</includes>
+    <includes refid="filesystem_8hpp" local="yes">utilities/filesystem.hpp</includes>
+    <includes refid="progress__tracker_8hpp" local="yes">utilities/progress_tracker.hpp</includes>
+    <includes refid="resources_8hpp" local="yes">utilities/resources.hpp</includes>
+    <incdepgraph>
+      <node id="16">
+        <label>assert/assert.hpp</label>
+        <link refid="assert_8hpp_source"/>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="19" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="21" relation="include">
+        </childnode>
+        <childnode refid="25" relation="include">
+        </childnode>
+      </node>
+      <node id="50">
+        <label>assert/gdal_assert.hpp</label>
+        <link refid="gdal__assert_8hpp_source"/>
+        <childnode refid="47" relation="include">
+        </childnode>
+        <childnode refid="27" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="51" relation="include">
+        </childnode>
+      </node>
+      <node id="55">
+        <label>config_input/config_input.hpp</label>
+        <link refid="config__input_8hpp_source"/>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="34" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="54" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="38" relation="include">
+        </childnode>
+        <childnode refid="56" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="57" relation="include">
+        </childnode>
+      </node>
+      <node id="52">
+        <label>contour/contour.hpp</label>
+        <link refid="contour_8hpp_source"/>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="53" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="54" relation="include">
+        </childnode>
+        <childnode refid="55" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+        <childnode refid="58" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+      </node>
+      <node id="36">
+        <label>grid/forward_grid.hpp</label>
+        <link refid="forward__grid_8hpp_source"/>
+        <childnode refid="31" relation="include">
+        </childnode>
+      </node>
+      <node id="29">
+        <label>grid/grid.hpp</label>
+        <link refid="grid_8hpp_source"/>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="30" relation="include">
+        </childnode>
+        <childnode refid="31" relation="include">
+        </childnode>
+        <childnode refid="32" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="34" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="35" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="36" relation="include">
+        </childnode>
+        <childnode refid="37" relation="include">
+        </childnode>
+        <childnode refid="38" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="42" relation="include">
+        </childnode>
+      </node>
+      <node id="58">
+        <label>grid/grid_ops.hpp</label>
+        <link refid="grid__ops_8hpp_source"/>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="59" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="60" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+        <childnode refid="61" relation="include">
+        </childnode>
+      </node>
+      <node id="37">
+        <label>grid/raster.hpp</label>
+        <link refid="raster_8hpp_source"/>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>io/crs.hpp</label>
+        <link refid="crs_8hpp_source"/>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+        <childnode refid="45" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+      </node>
+      <node id="63">
+        <label>io/gdal_init.hpp</label>
+        <link refid="gdal__init_8hpp_source"/>
+        <childnode refid="62" relation="include">
+        </childnode>
+      </node>
+      <node id="46">
+        <label>io/gpkg.hpp</label>
+        <link refid="gpkg_8hpp_source"/>
+        <childnode refid="47" relation="include">
+        </childnode>
+        <childnode refid="48" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="49" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="40" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="50" relation="include">
+        </childnode>
+        <childnode refid="52" relation="include">
+        </childnode>
+        <childnode refid="62" relation="include">
+        </childnode>
+        <childnode refid="63" relation="include">
+        </childnode>
+        <childnode refid="64" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="61" relation="include">
+        </childnode>
+      </node>
+      <node id="65">
+        <label>io/omap.hpp</label>
+        <link refid="omap_8hpp_source"/>
+        <childnode refid="47" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="48" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="22" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="63" relation="include">
+        </childnode>
+        <childnode refid="66" relation="include">
+        </childnode>
+        <childnode refid="56" relation="include">
+        </childnode>
+        <childnode refid="21" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="61" relation="include">
+        </childnode>
+        <childnode refid="57" relation="include">
+        </childnode>
+      </node>
+      <node id="45">
+        <label>io/proj_data.hpp</label>
+        <link refid="proj__data_8hpp_source"/>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp</label>
+        <link refid="test__omap_8cpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
+        <childnode refid="46" relation="include">
+        </childnode>
+        <childnode refid="65" relation="include">
+        </childnode>
+        <childnode refid="66" relation="include">
+        </childnode>
+        <childnode refid="64" relation="include">
+        </childnode>
+        <childnode refid="68" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="61" relation="include">
+        </childnode>
+        <childnode refid="57" relation="include">
+        </childnode>
+      </node>
+      <node id="66">
+        <label>io/wmm.hpp</label>
+        <link refid="wmm_8hpp_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="67" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="38">
+        <label>isom/colors.hpp</label>
+        <link refid="colors_8hpp_source"/>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="39" relation="include">
+        </childnode>
+        <childnode refid="40" relation="include">
+        </childnode>
+      </node>
+      <node id="56">
+        <label>isom/map_spec.hpp</label>
+        <link refid="map__spec_8hpp_source"/>
+        <childnode refid="14" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+      </node>
+      <node id="64">
+        <label>polyline/polyline.hpp</label>
+        <link refid="polyline_8hpp_source"/>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="41" relation="include">
+        </childnode>
+      </node>
+      <node id="21">
+        <label>printing/to_string.hpp</label>
+        <link refid="to__string_8hpp_source"/>
+        <childnode refid="22" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+      </node>
+      <node id="68">
+        <label>testing/output_dir.hpp</label>
+        <link refid="output__dir_8hpp_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="69" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="70" relation="include">
+        </childnode>
+        <childnode refid="71" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="72" relation="include">
+        </childnode>
+      </node>
+      <node id="41">
+        <label>utilities/coordinate.hpp</label>
+        <link refid="coordinate_8hpp_source"/>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="39" relation="include">
+        </childnode>
+        <childnode refid="35" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+      </node>
+      <node id="28">
+        <label>utilities/filesystem.hpp</label>
+        <link refid="filesystem_8hpp_source"/>
+      </node>
+      <node id="44">
+        <label>utilities/memory_tracker.hpp</label>
+        <link refid="memory__tracker_8hpp_source"/>
+        <childnode refid="31" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+      </node>
+      <node id="61">
+        <label>utilities/progress_tracker.hpp</label>
+        <link refid="progress__tracker_8hpp_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="27" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="54" relation="include">
+        </childnode>
+      </node>
+      <node id="57">
+        <label>utilities/resources.hpp</label>
+        <link refid="resources_8hpp_source"/>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="25">
+        <label>utilities/trace_recorder.hpp</label>
+        <link refid="trace__recorder_8hpp_source"/>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="27" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="42">
+        <label>utilities/tracked_allocator.hpp</label>
+        <link refid="tracked__allocator_8hpp_source"/>
+        <childnode refid="31" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="43" relation="include">
+        </childnode>
+        <childnode refid="35" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="44" relation="include">
+        </childnode>
+      </node>
+      <node id="12">
+        <label>algorithm</label>
+      </node>
+      <node id="13">
+        <label>array</label>
+      </node>
+      <node id="69">
+        <label>atomic</label>
+      </node>
+      <node id="53">
+        <label>cassert</label>
+      </node>
+      <node id="14">
+        <label>cctype</label>
+      </node>
+      <node id="3">
+        <label>chrono</label>
+      </node>
+      <node id="4">
+        <label>cmath</label>
+      </node>
+      <node id="30">
+        <label>concepts</label>
+      </node>
+      <node id="47">
+        <label>cpl_error.h</label>
+      </node>
+      <node id="31">
+        <label>cstddef</label>
+      </node>
+      <node id="26">
+        <label>cstdint</label>
+      </node>
+      <node id="32">
+        <label>cstring</label>
+      </node>
+      <node id="59">
+        <label>deque</label>
+      </node>
+      <node id="19">
+        <label>experimental/source_location</label>
+      </node>
+      <node id="70">
+        <label>filesystem</label>
+      </node>
+      <node id="67">
+        <label>fstream</label>
+      </node>
+      <node id="49">
+        <label>functional</label>
+      </node>
+      <node id="62">
+        <label>gdal_priv.h</label>
+      </node>
+      <node id="2">
+        <label>gtest/gtest.h</label>
+      </node>
+      <node id="22">
+        <label>iomanip</label>
+      </node>
+      <node id="17">
+        <label>iostream</label>
+      </node>
+      <node id="33">
+        <label>limits</label>
+      </node>
+      <node id="23">
+        <label>map</label>
+      </node>
+      <node id="15">
+        <label>memory</label>
+      </node>
+      <node id="43">
+        <label>new</label>
+      </node>
+      <node id="5">
+        <label>numbers</label>
+      </node>
+      <node id="60">
+        <label>numeric</label>
+      </node>
+      <node id="51">
+        <label>ogr_core.h</label>
+      </node>
+      <node id="11">
+        <label>ogr_spatialref.h</label>
+      </node>
+      <node id="48">
+        <label>ogrsf_frmts.h</label>
+      </node>
+      <node id="18">
+        <label>optional</label>
+      </node>
+      <node id="39">
+        <label>ostream</label>
+      </node>
+      <node id="6">
+        <label>pugixml.hpp</label>
+      </node>
+      <node id="71">
+        <label>random</label>
+      </node>
+      <node id="24">
+        <label>set</label>
+      </node>
+      <node id="27">
+        <label>source_location</label>
+      </node>
+      <node id="20">
+        <label>sstream</label>
+      </node>
+      <node id="34">
+        <label>stdexcept</label>
+      </node>
+      <node id="7">
+        <label>string</label>
+      </node>
+      <node id="8">
+        <label>string_view</label>
+      </node>
+      <node id="35">
+        <label>type_traits</label>
+      </node>
+      <node id="72">
+        <label>unistd.h</label>
+      </node>
+      <node id="54">
+        <label>utility</label>
+      </node>
+      <node id="40">
+        <label>variant</label>
+      </node>
+      <node id="9">
+        <label>vector</label>
+      </node>
+    </incdepgraph>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="test__omap_8cpp_1a4af36ee86142c35df6c47c376af23137" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, WritesGeoreferencedMap)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>WritesGeoreferencedMap</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="86" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="86" bodyend="157"/>
+      </memberdef>
+      <memberdef kind="function" id="test__omap_8cpp_1a404cdaa5dde26ec1fb5d8022dd38bef4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, MapUpIsMagneticNorth)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>MapUpIsMagneticNorth</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="159" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="159" bodyend="194"/>
+      </memberdef>
+      <memberdef kind="function" id="test__omap_8cpp_1a0340561eb50d6dad2c8b06558d7ea02d" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, AddsExistingTemplatesBehindTheMap)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>AddsExistingTemplatesBehindTheMap</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="196" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="196" bodyend="245"/>
+      </memberdef>
+      <memberdef kind="function" id="test__omap_8cpp_1a0a2df9c305ccb1a2cfff1e7278fb0c5f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, EnlargesSymbolsForLargerScales)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>EnlargesSymbolsForLargerScales</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="247" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="247" bodyend="305"/>
+      </memberdef>
+      <memberdef kind="function" id="test__omap_8cpp_1a5e310a69bceb49e2d9e7f38d3d1208f8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, BundledSymbolSets)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>BundledSymbolSets</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="307" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="307" bodyend="334"/>
+      </memberdef>
+      <memberdef kind="function" id="test__omap_8cpp_1a13923a77c128f1e1c6e819cc11ff3a88" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TEST</definition>
+        <argsstring>(Omap, IssprOmMapUsesSprintSymbols)</argsstring>
+        <name>TEST</name>
+        <param>
+          <type>Omap</type>
+        </param>
+        <param>
+          <type>IssprOmMapUsesSprintSymbols</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" line="336" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp" bodystart="336" bodyend="358"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="preprocessor">#include<sp/>&lt;gtest/gtest.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;chrono&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;cmath&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;numbers&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;pugixml.hpp&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;string&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;string_view&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;vector&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;io/crs.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;io/gpkg.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;io/omap.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;io/wmm.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;polyline/polyline.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="16"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;testing/output_dir.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="17"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/coordinate.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/filesystem.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/progress_tracker.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;utilities/resources.hpp&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="21"><highlight class="normal"></highlight></codeline>
+<codeline lineno="22"><highlight class="normal"></highlight><highlight class="keyword">namespace<sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal">std::string<sp/>utm55s_wkt()<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>user_crs_to_wkt(</highlight><highlight class="stringliteral">&quot;EPSG:32755&quot;</highlight><highlight class="normal">);<sp/>}</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"></highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight><highlight class="comment">//<sp/>The<sp/>&lt;map&gt;<sp/>element<sp/>of<sp/>a<sp/>Mapper<sp/>file,<sp/>parsed<sp/>into<sp/>`doc`.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal">pugi::xml_node<sp/>load_map(pugi::xml_document&amp;<sp/>doc,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path&amp;<sp/>p)<sp/>{</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(doc.load_file(p.c_str()))<sp/>&lt;&lt;<sp/>p;</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>doc.child(</highlight><highlight class="stringliteral">&quot;map&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="30"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="31"><highlight class="normal"></highlight></codeline>
+<codeline lineno="32"><highlight class="normal">pugi::xml_node<sp/>objects_of(pugi::xml_node<sp/>map)<sp/>{</highlight></codeline>
+<codeline lineno="33"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>map.child(</highlight><highlight class="stringliteral">&quot;barrier&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;parts&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;part&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;objects&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="34"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"></highlight></codeline>
+<codeline lineno="36"><highlight class="normal"></highlight><highlight class="keyword">template</highlight><highlight class="normal"><sp/>&lt;</highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>Range&gt;</highlight></codeline>
+<codeline lineno="37"><highlight class="normal">std::vector&lt;pugi::xml_node&gt;<sp/>nodes(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>Range&amp;<sp/>range)<sp/>{</highlight></codeline>
+<codeline lineno="38"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>{range.begin(),<sp/>range.end()};</highlight></codeline>
+<codeline lineno="39"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="40"><highlight class="normal"></highlight></codeline>
+<codeline lineno="41"><highlight class="normal">std::vector&lt;omap::detail::MapPoint&gt;<sp/>coords_of(pugi::xml_node<sp/>coords)<sp/>{</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>omap::detail::parse_coords(coords.child_value());</highlight></codeline>
+<codeline lineno="43"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight></codeline>
+<codeline lineno="45"><highlight class="normal">pugi::xml_node<sp/>symbol_of(pugi::xml_node<sp/>map,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>code)<sp/>{</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>map.child(</highlight><highlight class="stringliteral">&quot;barrier&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;symbols&quot;</highlight><highlight class="normal">).find_child_by_attribute(</highlight><highlight class="stringliteral">&quot;symbol&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;code&quot;</highlight><highlight class="normal">,<sp/>code);</highlight></codeline>
+<codeline lineno="47"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"></highlight></codeline>
+<codeline lineno="49"><highlight class="normal"></highlight><highlight class="comment">//<sp/>The<sp/>first<sp/>`attr`<sp/>of<sp/>a<sp/>&lt;tag&gt;<sp/>in<sp/>symbol<sp/>`code`.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="50"><highlight class="normal"></highlight><highlight class="keywordtype">long</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">long</highlight><highlight class="normal"><sp/>symbol_value(pugi::xml_node<sp/>map,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>code,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>tag,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>attr)<sp/>{</highlight></codeline>
+<codeline lineno="51"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>e<sp/>=<sp/>symbol_of(map,<sp/>code).find_node(</highlight></codeline>
+<codeline lineno="52"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>[&amp;](pugi::xml_node<sp/>n)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>std::string_view(n.name())<sp/>==<sp/>tag<sp/>&amp;&amp;<sp/>n.attribute(attr);<sp/>});</highlight></codeline>
+<codeline lineno="53"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(e)<sp/>&lt;&lt;<sp/>code<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>tag<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>attr;</highlight></codeline>
+<codeline lineno="54"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>e.attribute(attr).as_llong();</highlight></codeline>
+<codeline lineno="55"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="56"><highlight class="normal"></highlight></codeline>
+<codeline lineno="57"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Every<sp/>point<sp/>of<sp/>the<sp/>shapes<sp/>symbol<sp/>`code`<sp/>is<sp/>drawn<sp/>with,<sp/>whether<sp/>written<sp/>as</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="58"><highlight class="normal"></highlight><highlight class="comment">//<sp/>text<sp/>or<sp/>as<sp/>&lt;coord&gt;<sp/>elements.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="59"><highlight class="normal">std::vector&lt;omap::detail::MapPoint&gt;<sp/>points_of(pugi::xml_node<sp/>map,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>code)<sp/>{</highlight></codeline>
+<codeline lineno="60"><highlight class="normal"><sp/><sp/>std::vector&lt;omap::detail::MapPoint&gt;<sp/>out;</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xpath_node<sp/>c<sp/>:<sp/>symbol_of(map,<sp/>code).select_nodes(</highlight><highlight class="stringliteral">&quot;.//coords&quot;</highlight><highlight class="normal">))<sp/>{</highlight></codeline>
+<codeline lineno="62"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>points<sp/>=<sp/>coords_of(c.node());</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/>out.insert(out.end(),<sp/>points.begin(),<sp/>points.end());</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>p<sp/>:<sp/>c.node().children(</highlight><highlight class="stringliteral">&quot;coord&quot;</highlight><highlight class="normal">))<sp/>{</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>out.push_back({p.attribute(</highlight><highlight class="stringliteral">&quot;x&quot;</highlight><highlight class="normal">).as_llong(),<sp/>p.attribute(</highlight><highlight class="stringliteral">&quot;y&quot;</highlight><highlight class="normal">).as_llong(),</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>p.attribute(</highlight><highlight class="stringliteral">&quot;flags&quot;</highlight><highlight class="normal">).as_llong()});</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>out;</highlight></codeline>
+<codeline lineno="70"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"></highlight></codeline>
+<codeline lineno="72"><highlight class="normal"></highlight><highlight class="comment">//<sp/>A<sp/>small<sp/>north-up<sp/>raster<sp/>at<sp/>0.5<sp/>m<sp/>with<sp/>its<sp/>top-left<sp/>corner<sp/>at<sp/>(700000,<sp/>6000100).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="73"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>write_test_tif(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path&amp;<sp/>path,<sp/>GDALDataType<sp/>type,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>bands)<sp/>{</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/>GDALDriver*<sp/>driver<sp/>=<sp/>GetGDALDriverManager()-&gt;GetDriverByName(</highlight><highlight class="stringliteral">&quot;GTiff&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/>GDALDataset*<sp/>ds<sp/>=<sp/>driver-&gt;Create(path.string().c_str(),<sp/>8,<sp/>6,<sp/>bands,<sp/>type,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/>ASSERT_NE(ds,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>gt[6]<sp/>=<sp/>{700000,<sp/>0.5,<sp/>0,<sp/>6000100,<sp/>0,<sp/>-0.5};</highlight></codeline>
+<codeline lineno="78"><highlight class="normal"><sp/><sp/>ds-&gt;SetGeoTransform(gt);</highlight></codeline>
+<codeline lineno="79"><highlight class="normal"><sp/><sp/>ds-&gt;SetProjection(utm55s_wkt().c_str());</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>b<sp/>=<sp/>1;<sp/>b<sp/>&lt;=<sp/>bands;<sp/>b++)<sp/>ds-&gt;GetRasterBand(b)-&gt;Fill(100);</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"><sp/><sp/>GDALClose(ds);</highlight></codeline>
+<codeline lineno="82"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="83"><highlight class="normal"></highlight></codeline>
+<codeline lineno="84"><highlight class="normal">}<sp/><sp/></highlight><highlight class="comment">//<sp/>namespace</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="85"><highlight class="normal"></highlight></codeline>
+<codeline lineno="86"><highlight class="normal">TEST(Omap,<sp/>WritesGeoreferencedMap)<sp/>{</highlight></codeline>
+<codeline lineno="87"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>gpkg<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_src&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.gpkg&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>out<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_out&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.omap&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="89"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>E<sp/>=<sp/>700000,<sp/>N<sp/>=<sp/>6000000;</highlight></codeline>
+<codeline lineno="90"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classGPKGWriter" kindref="compound">GPKGWriter</ref><sp/>writer(gpkg.string(),<sp/>utm55s_wkt(),<sp/></highlight><highlight class="stringliteral">&quot;Contour&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Closed<sp/>contour<sp/>loop,<sp/>open<sp/>contour,<sp/>a<sp/>forest<sp/>area<sp/>with<sp/>a<sp/>hole,<sp/>and<sp/>an</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>unknown<sp/>layer<sp/>that<sp/>must<sp/>be<sp/>ignored.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="stringliteral">&quot;101_Contour&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{E,<sp/>N},<sp/>{E<sp/>+<sp/>100,<sp/>N},<sp/>{E<sp/>+<sp/>100,<sp/>N<sp/>+<sp/>100},<sp/>{E,<sp/>N<sp/>+<sp/>100},<sp/>{E,<sp/>N}}});</highlight></codeline>
+<codeline lineno="96"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;102_Index_Contour&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{E<sp/>-<sp/>50,<sp/>N<sp/>-<sp/>50},<sp/>{E<sp/>+<sp/>150,<sp/>N<sp/>-<sp/>50}}});</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polygon(</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="stringliteral">&quot;405_Forest&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;405&quot;</highlight><highlight class="normal">,<sp/>{{E,<sp/>N},<sp/>{E<sp/>+<sp/>200,<sp/>N},<sp/>{E<sp/>+<sp/>200,<sp/>N<sp/>+<sp/>200},<sp/>{E,<sp/>N<sp/>+<sp/>200},<sp/>{E,<sp/>N}},</highlight></codeline>
+<codeline lineno="99"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{{{E<sp/>+<sp/>50,<sp/>N<sp/>+<sp/>50},<sp/>{E<sp/>+<sp/>50,<sp/>N<sp/>+<sp/>60},<sp/>{E<sp/>+<sp/>60,<sp/>N<sp/>+<sp/>60},<sp/>{E<sp/>+<sp/>50,<sp/>N<sp/>+<sp/>50}}});</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;something_else&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{E,<sp/>N},<sp/>{E<sp/>+<sp/>1,<sp/>N<sp/>+<sp/>1}}});</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>A<sp/>line<sp/>on<sp/>an<sp/>area<sp/>symbol:<sp/>wrong<sp/>geometry<sp/>type,<sp/>skipped.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;410_Fight&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{E,<sp/>N},<sp/>{E<sp/>+<sp/>30,<sp/>N<sp/>+<sp/>30}}});</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"></highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structomap_1_1OmapExportStats" kindref="compound">omap::OmapExportStats</ref><sp/>stats<sp/>=<sp/>omap::write_omap(</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>{gpkg,<sp/>gpkg.parent_path()<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;missing.gpkg&quot;</highlight><highlight class="normal">},<sp/>out,<sp/>MapSpec::ISOM,<sp/>15000,<sp/><ref refid="classProgressTracker" kindref="compound">ProgressTracker</ref>());</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.objects,<sp/>3u);</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.skipped_wrong_geometry,<sp/>1u);</highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.skipped_unknown_layer,<sp/>1u);</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"></highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/>pugi::xml_document<sp/>doc;</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>map<sp/>=<sp/>load_map(doc,<sp/>out);</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(map);</highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/>EXPECT_EQ(nodes(map.child(</highlight><highlight class="stringliteral">&quot;barrier&quot;</highlight><highlight class="normal">).children(</highlight><highlight class="stringliteral">&quot;parts&quot;</highlight><highlight class="normal">)).size(),<sp/>1u);</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>objects<sp/>=<sp/>objects_of(map);</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/>EXPECT_EQ(nodes(objects.children(</highlight><highlight class="stringliteral">&quot;object&quot;</highlight><highlight class="normal">)).size(),<sp/>3u);</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/>EXPECT_EQ(objects.attribute(</highlight><highlight class="stringliteral">&quot;count&quot;</highlight><highlight class="normal">).as_uint(),<sp/>3u);</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>georef<sp/>=<sp/>map.child(</highlight><highlight class="stringliteral">&quot;georeferencing&quot;</highlight><highlight class="normal">),</highlight></codeline>
+<codeline lineno="119"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>projected<sp/>=<sp/>georef.child(</highlight><highlight class="stringliteral">&quot;projected_crs&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"><sp/><sp/>EXPECT_STREQ(projected.attribute(</highlight><highlight class="stringliteral">&quot;id&quot;</highlight><highlight class="normal">).as_string(),<sp/></highlight><highlight class="stringliteral">&quot;PROJ.4&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(std::string(projected.child_value(</highlight><highlight class="stringliteral">&quot;spec&quot;</highlight><highlight class="normal">)).starts_with(</highlight><highlight class="stringliteral">&quot;+proj=utm<sp/>+zone=55<sp/>+south&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="122"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>200<sp/>km<sp/>east<sp/>of<sp/>the<sp/>central<sp/>meridian:<sp/>k<sp/>=<sp/>0.9996<sp/>(1<sp/>+<sp/>x^2<sp/>/<sp/>2R^2)<sp/>~<sp/>1.000093.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="123"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>grid_scale_factor<sp/>=<sp/>georef.attribute(</highlight><highlight class="stringliteral">&quot;grid_scale_factor&quot;</highlight><highlight class="normal">).as_double();</highlight></codeline>
+<codeline lineno="124"><highlight class="normal"><sp/><sp/>EXPECT_NEAR(grid_scale_factor,<sp/>1.000093,<sp/>2e-6);</highlight></codeline>
+<codeline lineno="125"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Map<sp/>up<sp/>is<sp/>magnetic<sp/>north:<sp/>south-east<sp/>Australia,<sp/>declination<sp/>about<sp/>12.5<sp/>deg<sp/>E.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="126"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Mapper<sp/>takes<sp/>the<sp/>convergence<sp/>as<sp/>declination<sp/>-<sp/>grivation:<sp/>~<sp/>dlon<sp/>*<sp/>sin(lat)<sp/>=</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="127"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>2.22<sp/>deg<sp/>*<sp/>sin(-36.1<sp/>deg)<sp/>~<sp/>-1.31<sp/>deg.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="128"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>declination<sp/>=<sp/>georef.attribute(</highlight><highlight class="stringliteral">&quot;declination&quot;</highlight><highlight class="normal">).as_double(),</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>grivation<sp/>=<sp/>georef.attribute(</highlight><highlight class="stringliteral">&quot;grivation&quot;</highlight><highlight class="normal">).as_double();</highlight></codeline>
+<codeline lineno="130"><highlight class="normal"><sp/><sp/>EXPECT_GT(declination,<sp/>11);</highlight></codeline>
+<codeline lineno="131"><highlight class="normal"><sp/><sp/>EXPECT_LT(declination,<sp/>14);</highlight></codeline>
+<codeline lineno="132"><highlight class="normal"><sp/><sp/>EXPECT_NEAR(declination<sp/>-<sp/>grivation,<sp/>-1.31,<sp/>0.011);</highlight></codeline>
+<codeline lineno="133"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Ref<sp/>point:<sp/>centre<sp/>of<sp/>the<sp/>data<sp/>extent<sp/>(E-50..E+200,<sp/>N-50..N+200).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="134"><highlight class="normal"><sp/><sp/>EXPECT_EQ(projected.child(</highlight><highlight class="stringliteral">&quot;ref_point&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;x&quot;</highlight><highlight class="normal">).as_llong(),<sp/>700075);</highlight></codeline>
+<codeline lineno="135"><highlight class="normal"><sp/><sp/>EXPECT_EQ(projected.child(</highlight><highlight class="stringliteral">&quot;ref_point&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;y&quot;</highlight><highlight class="normal">).as_llong(),<sp/>6000075);</highlight></codeline>
+<codeline lineno="136"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Southern<sp/>hemisphere.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="137"><highlight class="normal"><sp/><sp/>EXPECT_LT(georef.child(</highlight><highlight class="stringliteral">&quot;geographic_crs&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;ref_point_deg&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;lat&quot;</highlight><highlight class="normal">).as_double(),<sp/>0);</highlight></codeline>
+<codeline lineno="138"><highlight class="normal"></highlight></codeline>
+<codeline lineno="139"><highlight class="normal"><sp/><sp/>pugi::xml_document<sp/>set;</highlight></codeline>
+<codeline lineno="140"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>symbols<sp/>=<sp/>omap::parse_symbols(load_map(set,<sp/>omap::symbol_set_for(MapSpec::ISOM)));</highlight></codeline>
+<codeline lineno="141"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>forest<sp/>=<sp/>objects.find_child_by_attribute(</highlight></codeline>
+<codeline lineno="142"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="stringliteral">&quot;object&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;symbol&quot;</highlight><highlight class="normal">,<sp/>std::to_string(symbols.at(</highlight><highlight class="stringliteral">&quot;405&quot;</highlight><highlight class="normal">).id).c_str());</highlight></codeline>
+<codeline lineno="143"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(forest);</highlight></codeline>
+<codeline lineno="144"><highlight class="normal"><sp/><sp/>EXPECT_EQ(forest.attribute(</highlight><highlight class="stringliteral">&quot;type&quot;</highlight><highlight class="normal">).as_int(),<sp/>1);</highlight></codeline>
+<codeline lineno="145"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Forest:<sp/>exterior<sp/>(5<sp/>coords<sp/>incl.<sp/>close)<sp/>+<sp/>hole<sp/>(4)<sp/>=<sp/>9,<sp/>both<sp/>rings<sp/>closed<sp/>with<sp/>flag<sp/>18.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="146"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>coords<sp/>=<sp/>coords_of(forest.child(</highlight><highlight class="stringliteral">&quot;coords&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="147"><highlight class="normal"><sp/><sp/>EXPECT_EQ(forest.child(</highlight><highlight class="stringliteral">&quot;coords&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;count&quot;</highlight><highlight class="normal">).as_uint(),<sp/>9u);</highlight></codeline>
+<codeline lineno="148"><highlight class="normal"><sp/><sp/>ASSERT_EQ(coords.size(),<sp/>9u);</highlight></codeline>
+<codeline lineno="149"><highlight class="normal"><sp/><sp/>EXPECT_EQ(coords[4][2],<sp/>18);</highlight></codeline>
+<codeline lineno="150"><highlight class="normal"><sp/><sp/>EXPECT_EQ(coords[8][2],<sp/>18);</highlight></codeline>
+<codeline lineno="151"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>1:15000,<sp/>1<sp/>m<sp/>=<sp/>66.67<sp/>map<sp/>units;<sp/>(E,<sp/>N)<sp/>is<sp/>75<sp/>m<sp/>west<sp/>and<sp/>south<sp/>of<sp/>the<sp/>ref<sp/>point,</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="152"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>turned<sp/>by<sp/>the<sp/>grivation<sp/>(Mapper&apos;s<sp/>y<sp/>axis<sp/>points<sp/>down).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="153"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>k<sp/>=<sp/>1e6<sp/>/<sp/>15000.0<sp/>/<sp/>grid_scale_factor;</highlight></codeline>
+<codeline lineno="154"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>a<sp/>=<sp/>grivation<sp/>*<sp/>std::numbers::pi<sp/>/<sp/>180;</highlight></codeline>
+<codeline lineno="155"><highlight class="normal"><sp/><sp/>EXPECT_EQ(coords[0][0],<sp/>std::llround((-75<sp/>*<sp/>std::cos(a)<sp/>+<sp/>75<sp/>*<sp/>std::sin(a))<sp/>*<sp/>k));</highlight></codeline>
+<codeline lineno="156"><highlight class="normal"><sp/><sp/>EXPECT_EQ(coords[0][1],<sp/>std::llround((75<sp/>*<sp/>std::sin(a)<sp/>+<sp/>75<sp/>*<sp/>std::cos(a))<sp/>*<sp/>k));</highlight></codeline>
+<codeline lineno="157"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="158"><highlight class="normal"></highlight></codeline>
+<codeline lineno="159"><highlight class="normal">TEST(Omap,<sp/>MapUpIsMagneticNorth)<sp/>{</highlight></codeline>
+<codeline lineno="160"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>A<sp/>200<sp/>m<sp/>line<sp/>from<sp/>(E,<sp/>N)<sp/>due<sp/>magnetic<sp/>north<sp/>(today,<sp/>by<sp/>the<sp/>World<sp/>Magnetic</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="161"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Model)<sp/>is<sp/>vertical<sp/>on<sp/>the<sp/>map<sp/>and<sp/>points<sp/>up.<sp/>Unturned,<sp/>it<sp/>would<sp/>lean<sp/>~14<sp/>deg.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="162"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>E<sp/>=<sp/>700000,<sp/>N<sp/>=<sp/>6000000,<sp/>L<sp/>=<sp/>200,<sp/>RAD<sp/>=<sp/>std::numbers::pi<sp/>/<sp/>180;</highlight></codeline>
+<codeline lineno="163"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::string<sp/>utm<sp/>=<sp/>utm55s_wkt(),<sp/>wgs84<sp/>=<sp/>user_crs_to_wkt(</highlight><highlight class="stringliteral">&quot;EPSG:4326&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="164"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>to_wgs84<sp/>=<sp/>make_coord_transform(utm,<sp/>wgs84),<sp/>to_utm<sp/>=<sp/>make_coord_transform(wgs84,<sp/>utm);</highlight></codeline>
+<codeline lineno="165"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lon<sp/>=<sp/>E,<sp/>lat<sp/>=<sp/>N;</highlight></codeline>
+<codeline lineno="166"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(transform_xy_h(to_wgs84.get(),<sp/>lon,<sp/>lat));</highlight></codeline>
+<codeline lineno="167"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::chrono::year_month_day<sp/>today{</highlight></codeline>
+<codeline lineno="168"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>std::chrono::floor&lt;std::chrono::days&gt;(std::chrono::system_clock::now())};</highlight></codeline>
+<codeline lineno="169"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>model<sp/>=<sp/>wmm::read_model(AssetRetriever::get_asset(</highlight><highlight class="stringliteral">&quot;wmm/WMM.COF&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="170"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(model.has_value());</highlight></codeline>
+<codeline lineno="171"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>d<sp/>=<sp/>wmm::declination(*model,<sp/>lat,<sp/>lon,<sp/>0,<sp/>wmm::decimal_year(today))<sp/>*<sp/>RAD;</highlight></codeline>
+<codeline lineno="172"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Step<sp/>L<sp/>metres<sp/>along<sp/>azimuth<sp/>d<sp/>on<sp/>the<sp/>WGS<sp/>84<sp/>ellipsoid<sp/>(radii<sp/>of<sp/>curvature).</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="173"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>a<sp/>=<sp/>6378137,<sp/>f<sp/>=<sp/>1<sp/>/<sp/>298.257223563,<sp/>e2<sp/>=<sp/>f<sp/>*<sp/>(2<sp/>-<sp/>f),<sp/>s<sp/>=<sp/>std::sin(lat<sp/>*<sp/>RAD);</highlight></codeline>
+<codeline lineno="174"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>meridian<sp/>=<sp/>a<sp/>*<sp/>(1<sp/>-<sp/>e2)<sp/>/<sp/>std::pow(1<sp/>-<sp/>e2<sp/>*<sp/>s<sp/>*<sp/>s,<sp/>1.5),</highlight></codeline>
+<codeline lineno="175"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>normal<sp/>=<sp/>a<sp/>/<sp/>std::sqrt(1<sp/>-<sp/>e2<sp/>*<sp/>s<sp/>*<sp/>s);</highlight></codeline>
+<codeline lineno="176"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>lon_b<sp/>=<sp/>lon<sp/>+<sp/>L<sp/>*<sp/>std::sin(d)<sp/>/<sp/>(normal<sp/>*<sp/>std::cos(lat<sp/>*<sp/>RAD))<sp/>/<sp/>RAD,</highlight></codeline>
+<codeline lineno="177"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>lat_b<sp/>=<sp/>lat<sp/>+<sp/>L<sp/>*<sp/>std::cos(d)<sp/>/<sp/>meridian<sp/>/<sp/>RAD;</highlight></codeline>
+<codeline lineno="178"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(transform_xy_h(to_utm.get(),<sp/>lon_b,<sp/>lat_b));</highlight></codeline>
+<codeline lineno="179"><highlight class="normal"></highlight></codeline>
+<codeline lineno="180"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>gpkg<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_north_src&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.gpkg&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="181"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>out<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_north_out&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.omap&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="182"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="183"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classGPKGWriter" kindref="compound">GPKGWriter</ref><sp/>writer(gpkg.string(),<sp/>utm55s_wkt(),<sp/></highlight><highlight class="stringliteral">&quot;Contour&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="184"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;101_Contour&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{E,<sp/>N},<sp/>{lon_b,<sp/>lat_b}}});</highlight></codeline>
+<codeline lineno="185"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="186"><highlight class="normal"><sp/><sp/>ASSERT_EQ(omap::write_omap({gpkg},<sp/>out,<sp/>MapSpec::ISOM,<sp/>15000,<sp/><ref refid="classProgressTracker" kindref="compound">ProgressTracker</ref>()).objects,<sp/>1u);</highlight></codeline>
+<codeline lineno="187"><highlight class="normal"><sp/><sp/>pugi::xml_document<sp/>doc;</highlight></codeline>
+<codeline lineno="188"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>line<sp/>=<sp/>coords_of(objects_of(load_map(doc,<sp/>out)).child(</highlight><highlight class="stringliteral">&quot;object&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;coords&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="189"><highlight class="normal"><sp/><sp/>ASSERT_EQ(line.size(),<sp/>2u);</highlight></codeline>
+<codeline lineno="190"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>0.01<sp/>deg<sp/>(Mapper&apos;s<sp/>precision)<sp/>over<sp/>200<sp/>m<sp/>is<sp/>0.035<sp/>m,<sp/>2.3<sp/>map<sp/>units.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="191"><highlight class="normal"><sp/><sp/>EXPECT_NEAR(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(line[1][0]<sp/>-<sp/>line[0][0]),<sp/>0,<sp/>5);</highlight></codeline>
+<codeline lineno="192"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Up:<sp/>Mapper&apos;s<sp/>y<sp/>axis<sp/>points<sp/>down.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="193"><highlight class="normal"><sp/><sp/>EXPECT_NEAR(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(line[1][1]<sp/>-<sp/>line[0][1]),<sp/>-L<sp/>*<sp/>1e6<sp/>/<sp/>15000,<sp/>5);</highlight></codeline>
+<codeline lineno="194"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="195"><highlight class="normal"></highlight></codeline>
+<codeline lineno="196"><highlight class="normal">TEST(Omap,<sp/>AddsExistingTemplatesBehindTheMap)<sp/>{</highlight></codeline>
+<codeline lineno="197"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>dir<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_templates&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="198"><highlight class="normal"><sp/><sp/>fs::create_directories(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;sub&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="199"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>gpkg<sp/>=<sp/>dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;src.gpkg&quot;</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="200"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="201"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classGPKGWriter" kindref="compound">GPKGWriter</ref><sp/>writer(gpkg.string(),<sp/>utm55s_wkt(),<sp/></highlight><highlight class="stringliteral">&quot;Contour&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="202"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;101_Contour&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{700000,<sp/>6000000},<sp/>{700100,<sp/>6000000}}});</highlight></codeline>
+<codeline lineno="203"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="204"><highlight class="normal"><sp/><sp/>write_test_tif(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;fine_slope.tif&quot;</highlight><highlight class="normal">,<sp/>GDT_Byte,<sp/>1);</highlight></codeline>
+<codeline lineno="205"><highlight class="normal"><sp/><sp/>write_test_tif(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;sub&quot;</highlight><highlight class="normal"><sp/>/<sp/></highlight><highlight class="stringliteral">&quot;slope.tif&quot;</highlight><highlight class="normal">,<sp/>GDT_Byte,<sp/>4);</highlight></codeline>
+<codeline lineno="206"><highlight class="normal"><sp/><sp/>write_test_tif(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;ground.tif&quot;</highlight><highlight class="normal">,<sp/>GDT_Float64,<sp/>1);<sp/><sp/></highlight><highlight class="comment">//<sp/>a<sp/>DEM:<sp/>Mapper<sp/>can&apos;t<sp/>show<sp/>it</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="207"><highlight class="normal"></highlight></codeline>
+<codeline lineno="208"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>out<sp/>=<sp/>dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;map.omap&quot;</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="209"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structomap_1_1OmapExportStats" kindref="compound">omap::OmapExportStats</ref><sp/>stats<sp/>=</highlight></codeline>
+<codeline lineno="210"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>omap::write_omap({gpkg},<sp/>out,<sp/>MapSpec::ISOM,<sp/>15000,<sp/><ref refid="classProgressTracker" kindref="compound">ProgressTracker</ref>(),</highlight></codeline>
+<codeline lineno="211"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{{dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;missing.tif&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="212"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;sub&quot;</highlight><highlight class="normal"><sp/>/<sp/></highlight><highlight class="stringliteral">&quot;slope.tif&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="213"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;ground.tif&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="214"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;fine_slope.tif&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">}});</highlight></codeline>
+<codeline lineno="215"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.templates,<sp/>2u);</highlight></codeline>
+<codeline lineno="216"><highlight class="normal"></highlight></codeline>
+<codeline lineno="217"><highlight class="normal"><sp/><sp/>pugi::xml_document<sp/>doc;</highlight></codeline>
+<codeline lineno="218"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>barrier<sp/>=<sp/>load_map(doc,<sp/>out).child(</highlight><highlight class="stringliteral">&quot;barrier&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="219"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>list<sp/>=<sp/>barrier.child(</highlight><highlight class="stringliteral">&quot;templates&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="220"><highlight class="normal"><sp/><sp/>EXPECT_EQ(list.attribute(</highlight><highlight class="stringliteral">&quot;count&quot;</highlight><highlight class="normal">).as_uint(),<sp/>2u);</highlight></codeline>
+<codeline lineno="221"><highlight class="normal"><sp/><sp/>EXPECT_EQ(list.attribute(</highlight><highlight class="stringliteral">&quot;first_front_template&quot;</highlight><highlight class="normal">).as_uint(),<sp/>2u);<sp/><sp/></highlight><highlight class="comment">//<sp/>all<sp/>behind<sp/>the<sp/>map</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="222"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>The<sp/>GeoTIFFs<sp/>themselves,<sp/>in<sp/>order,<sp/>as<sp/>georeferenced<sp/>GDAL<sp/>templates;<sp/>no<sp/>copies<sp/>are<sp/>written.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="223"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>templates<sp/>=<sp/>nodes(list.children(</highlight><highlight class="stringliteral">&quot;template&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="224"><highlight class="normal"><sp/><sp/>ASSERT_EQ(templates.size(),<sp/>2u);</highlight></codeline>
+<codeline lineno="225"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>t<sp/>:<sp/>templates)<sp/>{</highlight></codeline>
+<codeline lineno="226"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_STREQ(t.attribute(</highlight><highlight class="stringliteral">&quot;type&quot;</highlight><highlight class="normal">).as_string(),<sp/></highlight><highlight class="stringliteral">&quot;GdalTemplate&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="227"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_TRUE(t.attribute(</highlight><highlight class="stringliteral">&quot;georef&quot;</highlight><highlight class="normal">).as_bool());</highlight></codeline>
+<codeline lineno="228"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_STREQ(t.child(</highlight><highlight class="stringliteral">&quot;crs_spec&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;language&quot;</highlight><highlight class="normal">).as_string(),<sp/></highlight><highlight class="stringliteral">&quot;PROJ.4&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="229"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_TRUE(std::string(t.child_value(</highlight><highlight class="stringliteral">&quot;crs_spec&quot;</highlight><highlight class="normal">)).starts_with(</highlight><highlight class="stringliteral">&quot;+proj=utm<sp/>+zone=55<sp/>+south&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="230"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="231"><highlight class="normal"><sp/><sp/>EXPECT_STREQ(templates[0].attribute(</highlight><highlight class="stringliteral">&quot;relpath&quot;</highlight><highlight class="normal">).as_string(),<sp/></highlight><highlight class="stringliteral">&quot;sub/slope.tif&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="232"><highlight class="normal"><sp/><sp/>EXPECT_STREQ(templates[1].attribute(</highlight><highlight class="stringliteral">&quot;relpath&quot;</highlight><highlight class="normal">).as_string(),<sp/></highlight><highlight class="stringliteral">&quot;fine_slope.tif&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="233"><highlight class="normal"><sp/><sp/>EXPECT_EQ(templates[1].attribute(</highlight><highlight class="stringliteral">&quot;path&quot;</highlight><highlight class="normal">).as_string(),</highlight></codeline>
+<codeline lineno="234"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;fine_slope.tif&quot;</highlight><highlight class="normal">).lexically_normal().generic_string());</highlight></codeline>
+<codeline lineno="235"><highlight class="normal"><sp/><sp/>EXPECT_FALSE(fs::exists(dir<sp/>/<sp/></highlight><highlight class="stringliteral">&quot;templates&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="236"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>One<sp/>map<sp/>view,<sp/>with<sp/>the<sp/>visibility<sp/>in<sp/>template<sp/>order.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="237"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>view<sp/>=<sp/>barrier.child(</highlight><highlight class="stringliteral">&quot;view&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="238"><highlight class="normal"><sp/><sp/>EXPECT_EQ(nodes(view.children(</highlight><highlight class="stringliteral">&quot;map_view&quot;</highlight><highlight class="normal">)).size(),<sp/>1u);</highlight></codeline>
+<codeline lineno="239"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>refs<sp/>=<sp/>nodes(view.child(</highlight><highlight class="stringliteral">&quot;map_view&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;templates&quot;</highlight><highlight class="normal">).children(</highlight><highlight class="stringliteral">&quot;ref&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="240"><highlight class="normal"><sp/><sp/>ASSERT_EQ(refs.size(),<sp/>2u);</highlight></codeline>
+<codeline lineno="241"><highlight class="normal"><sp/><sp/>EXPECT_EQ(refs[0].attribute(</highlight><highlight class="stringliteral">&quot;template&quot;</highlight><highlight class="normal">).as_int(),<sp/>0);</highlight></codeline>
+<codeline lineno="242"><highlight class="normal"><sp/><sp/>EXPECT_FALSE(refs[0].attribute(</highlight><highlight class="stringliteral">&quot;visible&quot;</highlight><highlight class="normal">).as_bool());</highlight></codeline>
+<codeline lineno="243"><highlight class="normal"><sp/><sp/>EXPECT_EQ(refs[1].attribute(</highlight><highlight class="stringliteral">&quot;template&quot;</highlight><highlight class="normal">).as_int(),<sp/>1);</highlight></codeline>
+<codeline lineno="244"><highlight class="normal"><sp/><sp/>EXPECT_TRUE(refs[1].attribute(</highlight><highlight class="stringliteral">&quot;visible&quot;</highlight><highlight class="normal">).as_bool());</highlight></codeline>
+<codeline lineno="245"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="246"><highlight class="normal"></highlight></codeline>
+<codeline lineno="247"><highlight class="normal">TEST(Omap,<sp/>EnlargesSymbolsForLargerScales)<sp/>{</highlight></codeline>
+<codeline lineno="248"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>ISOM<sp/>2.9.1,<sp/>ISSprOM<sp/>3.1:<sp/>on<sp/>a<sp/>map<sp/>at<sp/>a<sp/>larger<sp/>scale<sp/>than<sp/>its<sp/>symbol<sp/>set&apos;s,</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="249"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>every<sp/>length<sp/>grows<sp/>in<sp/>proportion<sp/>and<sp/>areas<sp/>with<sp/>its<sp/>square;<sp/>counts<sp/>(416&apos;s</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="250"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>minimum<sp/>number<sp/>of<sp/>tags)<sp/>and<sp/>the<sp/>registration<sp/>mark<sp/>(602)<sp/>stay<sp/>as<sp/>they<sp/>are.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="251"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>gpkg<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_scale_src&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.gpkg&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="252"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="253"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classGPKGWriter" kindref="compound">GPKGWriter</ref><sp/>writer(gpkg.string(),<sp/>utm55s_wkt(),<sp/></highlight><highlight class="stringliteral">&quot;Contour&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="254"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;101_Contour&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{700000,<sp/>6000000},<sp/>{700100,<sp/>6000000}}});</highlight></codeline>
+<codeline lineno="255"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="256"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">Case<sp/>{</highlight></codeline>
+<codeline lineno="257"><highlight class="normal"><sp/><sp/><sp/><sp/>MapSpec<sp/>spec;</highlight></codeline>
+<codeline lineno="258"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>scale,<sp/>k;</highlight></codeline>
+<codeline lineno="259"><highlight class="normal"><sp/><sp/>};</highlight></codeline>
+<codeline lineno="260"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>Case&amp;<sp/>c<sp/>:<sp/>{Case{MapSpec::ISOM,<sp/>15000,<sp/>1},<sp/>Case{MapSpec::ISOM,<sp/>10000,<sp/>1.5},</highlight></codeline>
+<codeline lineno="261"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Case{MapSpec::ISOM,<sp/>5000,<sp/>3},<sp/>Case{MapSpec::ISSprOM,<sp/>3000,<sp/>4.0<sp/>/<sp/>3}})<sp/>{</highlight></codeline>
+<codeline lineno="262"><highlight class="normal"><sp/><sp/><sp/><sp/>SCOPED_TRACE(c.scale);</highlight></codeline>
+<codeline lineno="263"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>out<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_scale_out&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.omap&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="264"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_EQ(omap::write_omap({gpkg},<sp/>out,<sp/>c.spec,<sp/>c.scale,<sp/><ref refid="classProgressTracker" kindref="compound">ProgressTracker</ref>()).objects,<sp/>1u);</highlight></codeline>
+<codeline lineno="265"><highlight class="normal"><sp/><sp/><sp/><sp/>pugi::xml_document<sp/>set_doc,<sp/>doc;</highlight></codeline>
+<codeline lineno="266"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>set<sp/>=<sp/>load_map(set_doc,<sp/>omap::symbol_set_for(c.spec)),</highlight></codeline>
+<codeline lineno="267"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>map<sp/>=<sp/>load_map(doc,<sp/>out);</highlight></codeline>
+<codeline lineno="268"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>georef<sp/>=<sp/>map.child(</highlight><highlight class="stringliteral">&quot;georeferencing&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="269"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_EQ(georef.attribute(</highlight><highlight class="stringliteral">&quot;scale&quot;</highlight><highlight class="normal">).as_double(),<sp/>c.scale);</highlight></codeline>
+<codeline lineno="270"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>The<sp/>100<sp/>m<sp/>contour,<sp/>at<sp/>the<sp/>map&apos;s<sp/>scale.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="271"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>line<sp/>=<sp/>coords_of(objects_of(map).child(</highlight><highlight class="stringliteral">&quot;object&quot;</highlight><highlight class="normal">).child(</highlight><highlight class="stringliteral">&quot;coords&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="272"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_EQ(line.size(),<sp/>2u);</highlight></codeline>
+<codeline lineno="273"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_NEAR(std::hypot(line[1][0]<sp/>-<sp/>line[0][0],<sp/>line[1][1]<sp/>-<sp/>line[0][1]),</highlight></codeline>
+<codeline lineno="274"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>100<sp/>*<sp/>1e6<sp/>/<sp/>c.scale<sp/>/<sp/>georef.attribute(</highlight><highlight class="stringliteral">&quot;grid_scale_factor&quot;</highlight><highlight class="normal">).as_double(),<sp/>1);</highlight></codeline>
+<codeline lineno="275"><highlight class="normal"></highlight></codeline>
+<codeline lineno="276"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal">Value<sp/>{</highlight></codeline>
+<codeline lineno="277"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*code,<sp/>*tag,<sp/>*attr;</highlight></codeline>
+<codeline lineno="278"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>power;<sp/><sp/></highlight><highlight class="comment">//<sp/>1<sp/>for<sp/>a<sp/>length,<sp/>2<sp/>for<sp/>an<sp/>area,<sp/>0<sp/>for<sp/>a<sp/>count</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="279"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
+<codeline lineno="280"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>Value&amp;<sp/>v<sp/>:</highlight></codeline>
+<codeline lineno="281"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{Value{</highlight><highlight class="stringliteral">&quot;101&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;line_symbol&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;line_width&quot;</highlight><highlight class="normal">,<sp/>1},</highlight></codeline>
+<codeline lineno="282"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Value{</highlight><highlight class="stringliteral">&quot;201&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;line_symbol&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;segment_length&quot;</highlight><highlight class="normal">,<sp/>1},</highlight></codeline>
+<codeline lineno="283"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Value{</highlight><highlight class="stringliteral">&quot;407&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;pattern&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;line_spacing&quot;</highlight><highlight class="normal">,<sp/>1},<sp/>Value{</highlight><highlight class="stringliteral">&quot;704&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;font&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;size&quot;</highlight><highlight class="normal">,<sp/>1},</highlight></codeline>
+<codeline lineno="284"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Value{</highlight><highlight class="stringliteral">&quot;206&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;area_symbol&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;min_area&quot;</highlight><highlight class="normal">,<sp/>2},</highlight></codeline>
+<codeline lineno="285"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Value{</highlight><highlight class="stringliteral">&quot;416&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;line_symbol&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;minimum_mid_symbol_count&quot;</highlight><highlight class="normal">,<sp/>0}})<sp/>{</highlight></codeline>
+<codeline lineno="286"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">double</highlight><highlight class="normal"><sp/>f<sp/>=<sp/>v.power<sp/>==<sp/>2<sp/>?<sp/>c.k<sp/>*<sp/>c.k<sp/>:<sp/>v.power<sp/>==<sp/>1<sp/>?<sp/>c.k<sp/>:<sp/>1;</highlight></codeline>
+<codeline lineno="287"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(symbol_value(map,<sp/>v.code,<sp/>v.tag,<sp/>v.attr),</highlight></codeline>
+<codeline lineno="288"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::llround(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(symbol_value(set,<sp/>v.code,<sp/>v.tag,<sp/>v.attr))<sp/>*<sp/>f))</highlight></codeline>
+<codeline lineno="289"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>&lt;&lt;<sp/>v.code<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>v.attr;</highlight></codeline>
+<codeline lineno="290"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="291"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>The<sp/>shapes<sp/>of<sp/>201&apos;s<sp/>tags.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="292"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>base<sp/>=<sp/>points_of(set,<sp/></highlight><highlight class="stringliteral">&quot;201&quot;</highlight><highlight class="normal">),<sp/>enlarged<sp/>=<sp/>points_of(map,<sp/></highlight><highlight class="stringliteral">&quot;201&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="293"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_FALSE(base.empty());</highlight></codeline>
+<codeline lineno="294"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_EQ(enlarged.size(),<sp/>base.size());</highlight></codeline>
+<codeline lineno="295"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>base.size();<sp/>i++)<sp/>{</highlight></codeline>
+<codeline lineno="296"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(enlarged[i][0],<sp/>std::llround(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(base[i][0])<sp/>*<sp/>c.k));</highlight></codeline>
+<codeline lineno="297"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(enlarged[i][1],<sp/>std::llround(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">double</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(base[i][1])<sp/>*<sp/>c.k));</highlight></codeline>
+<codeline lineno="298"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(enlarged[i][2],<sp/>base[i][2]);</highlight></codeline>
+<codeline lineno="299"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="300"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(c.spec<sp/>==<sp/>MapSpec::ISOM)<sp/>{</highlight></codeline>
+<codeline lineno="301"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>ASSERT_FALSE(points_of(set,<sp/></highlight><highlight class="stringliteral">&quot;602&quot;</highlight><highlight class="normal">).empty());</highlight></codeline>
+<codeline lineno="302"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(points_of(map,<sp/></highlight><highlight class="stringliteral">&quot;602&quot;</highlight><highlight class="normal">),<sp/>points_of(set,<sp/></highlight><highlight class="stringliteral">&quot;602&quot;</highlight><highlight class="normal">));</highlight></codeline>
+<codeline lineno="303"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="304"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="305"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="306"><highlight class="normal"></highlight></codeline>
+<codeline lineno="307"><highlight class="normal">TEST(Omap,<sp/>BundledSymbolSets)<sp/>{</highlight></codeline>
+<codeline lineno="308"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Each<sp/>specification<sp/>resolves<sp/>to<sp/>a<sp/>bundled<sp/>set<sp/>at<sp/>its<sp/>own<sp/>scale.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="309"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;MapSpec,<sp/>double&gt;<sp/>cases[]<sp/>=<sp/>{{MapSpec::ISOM,<sp/>15000},<sp/>{MapSpec::ISSprOM,<sp/>4000}};</highlight></codeline>
+<codeline lineno="310"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">size_t</highlight><highlight class="normal"><sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>std::size(cases);<sp/>i++)<sp/>{</highlight></codeline>
+<codeline lineno="311"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>set<sp/>=<sp/>omap::symbol_set_for(cases[i].first);</highlight></codeline>
+<codeline lineno="312"><highlight class="normal"><sp/><sp/><sp/><sp/>ASSERT_TRUE(fs::exists(set))<sp/>&lt;&lt;<sp/>set;</highlight></codeline>
+<codeline lineno="313"><highlight class="normal"><sp/><sp/><sp/><sp/>pugi::xml_document<sp/>doc;</highlight></codeline>
+<codeline lineno="314"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>map<sp/>=<sp/>load_map(doc,<sp/>set);</highlight></codeline>
+<codeline lineno="315"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_EQ(map.child(</highlight><highlight class="stringliteral">&quot;georeferencing&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;scale&quot;</highlight><highlight class="normal">).as_double(),<sp/>cases[i].second)<sp/>&lt;&lt;<sp/>set;</highlight></codeline>
+<codeline lineno="316"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>No<sp/>edit<sp/>history:<sp/>Ctrl+Z<sp/>in<sp/>a<sp/>map<sp/>made<sp/>from<sp/>the<sp/>set<sp/>would<sp/>replay<sp/>it.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="317"><highlight class="normal"><sp/><sp/><sp/><sp/>EXPECT_FALSE(map.find_node([](pugi::xml_node<sp/>n)<sp/>{</highlight></codeline>
+<codeline lineno="318"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>return<sp/>std::string_view(n.name())<sp/>==<sp/></highlight><highlight class="stringliteral">&quot;undo&quot;</highlight><highlight class="normal"><sp/>||<sp/>std::string_view(n.name())<sp/>==<sp/></highlight><highlight class="stringliteral">&quot;redo&quot;</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="319"><highlight class="normal"><sp/><sp/><sp/><sp/>}))<sp/>&lt;&lt;<sp/>set;</highlight></codeline>
+<codeline lineno="320"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>symbols<sp/>=<sp/>omap::parse_symbols(map);</highlight></codeline>
+<codeline lineno="321"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Point<sp/>symbols&apos;<sp/>parts,<sp/>nested<sp/>inside<sp/>them,<sp/>have<sp/>no<sp/>id<sp/>and<sp/>are<sp/>not<sp/>listed.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="322"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[code,<sp/>info]<sp/>:<sp/>symbols)<sp/>EXPECT_GE(info.id,<sp/>0)<sp/>&lt;&lt;<sp/>set<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>code;</highlight></codeline>
+<codeline lineno="323"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Everything<sp/>blaze<sp/>exports<sp/>has<sp/>a<sp/>symbol<sp/>of<sp/>the<sp/>right<sp/>kind.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="324"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>stream<sp/>=<sp/>cases[i].first<sp/>==<sp/>MapSpec::ISSprOM<sp/>?<sp/></highlight><highlight class="stringliteral">&quot;305&quot;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="stringliteral">&quot;304&quot;</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="325"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>code<sp/>:<sp/>{</highlight><highlight class="stringliteral">&quot;101&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;102&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;103&quot;</highlight><highlight class="normal">,<sp/>stream})<sp/>{</highlight></codeline>
+<codeline lineno="326"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>ASSERT_TRUE(symbols.count(code))<sp/>&lt;&lt;<sp/>set<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>code;</highlight></codeline>
+<codeline lineno="327"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(symbols.at(code).type,<sp/>omap::SymbolType::Line)<sp/>&lt;&lt;<sp/>set<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>code;</highlight></codeline>
+<codeline lineno="328"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="329"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>code<sp/>:<sp/>{</highlight><highlight class="stringliteral">&quot;403&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;405&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;406&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;408&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;410&quot;</highlight><highlight class="normal">})<sp/>{</highlight></codeline>
+<codeline lineno="330"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>ASSERT_TRUE(symbols.count(code))<sp/>&lt;&lt;<sp/>set<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>code;</highlight></codeline>
+<codeline lineno="331"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>EXPECT_EQ(symbols.at(code).type,<sp/>omap::SymbolType::Area)<sp/>&lt;&lt;<sp/>set<sp/>&lt;&lt;<sp/></highlight><highlight class="stringliteral">&quot;<sp/>&quot;</highlight><highlight class="normal"><sp/>&lt;&lt;<sp/>code;</highlight></codeline>
+<codeline lineno="332"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="333"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="334"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="335"><highlight class="normal"></highlight></codeline>
+<codeline lineno="336"><highlight class="normal">TEST(Omap,<sp/>IssprOmMapUsesSprintSymbols)<sp/>{</highlight></codeline>
+<codeline lineno="337"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>gpkg<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_sprint_src&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.gpkg&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="338"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>out<sp/>=<sp/>blaze::test::unique_test_output_path(</highlight><highlight class="stringliteral">&quot;omap_sprint_out&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;.omap&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="339"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="340"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classGPKGWriter" kindref="compound">GPKGWriter</ref><sp/>writer(gpkg.string(),<sp/>utm55s_wkt(),<sp/></highlight><highlight class="stringliteral">&quot;streams&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="341"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polyline(<ref refid="classPolyline" kindref="compound">Polyline</ref>{</highlight><highlight class="stringliteral">&quot;streams&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;&quot;</highlight><highlight class="normal">,<sp/>{{700000,<sp/>6000000},<sp/>{700050,<sp/>6000020}}});</highlight></codeline>
+<codeline lineno="342"><highlight class="normal"><sp/><sp/><sp/><sp/>writer.write_polygon(</highlight></codeline>
+<codeline lineno="343"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="stringliteral">&quot;405_Forest&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;405&quot;</highlight><highlight class="normal">,</highlight></codeline>
+<codeline lineno="344"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{{700000,<sp/>6000000},<sp/>{700100,<sp/>6000000},<sp/>{700100,<sp/>6000100},<sp/>{700000,<sp/>6000000}},<sp/>{});</highlight></codeline>
+<codeline lineno="345"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="346"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>fs::path<sp/>set<sp/>=<sp/>omap::symbol_set_for(MapSpec::ISSprOM);</highlight></codeline>
+<codeline lineno="347"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>stats<sp/>=<sp/>omap::write_omap({gpkg},<sp/>out,<sp/>MapSpec::ISSprOM,<sp/>4000,<sp/><ref refid="classProgressTracker" kindref="compound">ProgressTracker</ref>());</highlight></codeline>
+<codeline lineno="348"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.objects,<sp/>2u);</highlight></codeline>
+<codeline lineno="349"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stats.skipped_missing_symbol,<sp/>0u);</highlight></codeline>
+<codeline lineno="350"><highlight class="normal"><sp/><sp/>pugi::xml_document<sp/>set_doc,<sp/>doc;</highlight></codeline>
+<codeline lineno="351"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>symbols<sp/>=<sp/>omap::parse_symbols(load_map(set_doc,<sp/>set));</highlight></codeline>
+<codeline lineno="352"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>map<sp/>=<sp/>load_map(doc,<sp/>out);</highlight></codeline>
+<codeline lineno="353"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>pugi::xml_node<sp/>stream<sp/>=<sp/>objects_of(map).find_child_by_attribute(</highlight></codeline>
+<codeline lineno="354"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="stringliteral">&quot;object&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;symbol&quot;</highlight><highlight class="normal">,<sp/>std::to_string(symbols.at(</highlight><highlight class="stringliteral">&quot;305&quot;</highlight><highlight class="normal">).id).c_str());</highlight></codeline>
+<codeline lineno="355"><highlight class="normal"><sp/><sp/>ASSERT_TRUE(stream);</highlight></codeline>
+<codeline lineno="356"><highlight class="normal"><sp/><sp/>EXPECT_EQ(stream.attribute(</highlight><highlight class="stringliteral">&quot;type&quot;</highlight><highlight class="normal">).as_int(),<sp/>1);</highlight></codeline>
+<codeline lineno="357"><highlight class="normal"><sp/><sp/>EXPECT_EQ(map.child(</highlight><highlight class="stringliteral">&quot;georeferencing&quot;</highlight><highlight class="normal">).attribute(</highlight><highlight class="stringliteral">&quot;scale&quot;</highlight><highlight class="normal">).as_int(),<sp/>4000);</highlight></codeline>
+<codeline lineno="358"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/tests/test_omap.cpp"/>
+  </compounddef>
+</doxygen>

@@ -21,6 +21,7 @@
 * `#include "crt/crt.hpp"`
 * `#include "grid/grid.hpp"`
 * `#include "io/gpkg.hpp"`
+* `#include "io/omap.hpp"`
 * `#include "las/las_file.hpp"`
 * `#include "las/tile_mode.hpp"`
 * `#include "methods/water/water.hpp"`

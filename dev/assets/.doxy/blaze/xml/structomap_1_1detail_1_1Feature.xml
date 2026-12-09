@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="structomap_1_1detail_1_1Feature" kind="struct" language="C++" prot="public">
+    <compoundname>omap::detail::Feature</compoundname>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>Kind</name>
+        <qualifiedname>omap::detail::Feature::Kind</qualifiedname>
+        <enumvalue id="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3a2a3cd5946cfd317eb99c3d32e35e2d4c" prot="public">
+          <name>Point</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3a4803e6b9e63dabf04de980788d6a13c4" prot="public">
+          <name>Line</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3adeec4ff19974f12ed781cb9a59064214" prot="public">
+          <name>Area</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="98" column="3" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="98" bodyend="98"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Feature_1a8906cb33b8ce5cd11d9d2e4644375d8b" prot="public" static="no" mutable="no">
+        <type>std::string</type>
+        <definition>std::string omap::detail::Feature::code</definition>
+        <argsstring></argsstring>
+        <name>code</name>
+        <qualifiedname>omap::detail::Feature::code</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="97" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="97" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Feature_1a676de16e33a919ef294396811f3a6eff" prot="public" static="no" mutable="no">
+        <type>enum omap::detail::Feature::Kind</type>
+        <definition>enum omap::detail::Feature::Kind omap::detail::Feature::kind</definition>
+        <argsstring></argsstring>
+        <name>kind</name>
+        <qualifiedname>omap::detail::Feature::kind</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="98" column="23"/>
+      </memberdef>
+      <memberdef kind="variable" id="structomap_1_1detail_1_1Feature_1a857fb8814035843f574ef2f42ab048dd" prot="public" static="no" mutable="no">
+        <type>std::vector&lt; std::vector&lt; <ref refid="classCoordinate2D" kindref="compound">Coordinate2D</ref>&lt; double &gt; &gt; &gt;</type>
+        <definition>std::vector&lt;std::vector&lt;Coordinate2D&lt;double&gt; &gt; &gt; omap::detail::Feature::parts</definition>
+        <argsstring></argsstring>
+        <name>parts</name>
+        <qualifiedname>omap::detail::Feature::parts</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="99" column="15" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="99" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" line="96" column="1" bodyfile="/home/runner/work/Blaze/Blaze/src/lib/io/omap.hpp" bodystart="96" bodyend="100"/>
+    <listofallmembers>
+      <member refid="structomap_1_1detail_1_1Feature_1a8906cb33b8ce5cd11d9d2e4644375d8b" prot="public" virt="non-virtual"><scope>omap::detail::Feature</scope><name>code</name></member>
+      <member refid="structomap_1_1detail_1_1Feature_1a8b8c67e91d337f82b91a0d022d4b8bc3" prot="public" virt="non-virtual"><scope>omap::detail::Feature</scope><name>Kind</name></member>
+      <member refid="structomap_1_1detail_1_1Feature_1a676de16e33a919ef294396811f3a6eff" prot="public" virt="non-virtual"><scope>omap::detail::Feature</scope><name>kind</name></member>
+      <member refid="structomap_1_1detail_1_1Feature_1a857fb8814035843f574ef2f42ab048dd" prot="public" virt="non-virtual"><scope>omap::detail::Feature</scope><name>parts</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

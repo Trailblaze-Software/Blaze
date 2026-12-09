@@ -18,6 +18,7 @@
 * `#include "grid/grid_ops.hpp"`
 * `#include "grid/img_grid.hpp"`
 * `#include "io/gpkg.hpp"`
+* `#include "io/omap.hpp"`
 * `#include "isom/colors.hpp"`
 * `#include "las/binned_points.hpp"`
 * `#include "las/las_file.hpp"`

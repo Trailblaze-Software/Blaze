@@ -63,6 +63,7 @@
 | Type | Name |
 | ---: | :--- |
 |   | [**TEST**](#function-test) (ContourGen, ContourGen) <br> |
+|   | [**TEST**](#function-test) (ContourGen, TracesTheEditedInterval) <br> |
 |   | [**TEST**](#function-test) (ContourGen, ContourGen2) <br> |
 |   | [**TEST**](#function-test) (IdentifyContoursAtHeights, SingleHeightCrossing) <br> |
 |   | [**TEST**](#function-test) (IdentifyContoursAtHeights, NoCrossing) <br> |
@@ -127,6 +128,22 @@
 TEST (
     ContourGen,
     ContourGen
+) 
+```
+
+
+
+
+<hr>
+
+
+
+### function TEST 
+
+```C++
+TEST (
+    ContourGen,
+    TracesTheEditedInterval
 ) 
 ```
 
