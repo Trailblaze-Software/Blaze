@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map xmlns="http://openorienteering.org/apps/mapper/xml/v2" version="9">
-<notes>ISSprOM 2019-2 Revision 6 (January 2024), colours per IOF Printing and Colour Definitions Revision 4 (September 2024). Derived from the ISSprOM 2019-2 set of OpenOrienteering Mapper pull request #2504 (GPL-3.0); symbol descriptions from the specification (© IOF). Checked against the specifications by Blaze's scripts/omapper/check_symbol_sets.py.</notes>
+<notes>ISSprOM 2019-2 Revision 6 (January 2024), colours per IOF Printing and Colour Definitions Revision 4 (September 2024). Derived from the ISSprOM 2019-2 set of OpenOrienteering Mapper pull request #2504 (GPL-3.0); symbol descriptions from the specification (© IOF).</notes>
 <georeferencing scale="4000">
 <projected_crs id="Local" />
 </georeferencing>
@@ -883,7 +883,7 @@ Minimum height: 1.5 m.
 Minimum length: 1.1 mm (footprint 4.4 m).</description>
 <line_symbol color="4" line_width="500" minimum_length="1100" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="4000" end_length="0" show_at_least_one_symbol="true" minimum_mid_symbol_count="0" minimum_mid_symbol_count_when_closed="0" dash_length="4000" break_length="1000" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0" />
 </symbol>
-<symbol type="2" id="30" code="201.4" name="Impassable cliff, tag line">
+<symbol type="2" id="30" code="201.4" name="Uncrossable cliff, tag line">
 <description>An uncrossable cliff, quarry or earth bank (see symbol Earth bank 104).
 Tags are drawn downwards, showing its full extent from the top line to the foot. For vertical rock faces the tags may be omitted if space is short, e.g. narrow passages between cliffs (the passage should be drawn with a width of at least 0.4 mm). The tags may extend over an area symbol representing detail immediately below the rock face. When a rock face drops straight into water, making it impossible to pass under the cliff along the water’s edge, the bank line is omitted or the tags shall clearly extend over the bank line. An uncrossable cliff should interplay with the contour lines.
 Minimum height: 1.5 m.
@@ -2584,7 +2584,7 @@ Minimum: one triangle in complex situation (should be avoided), two triangles in
 An underpass or a tunnel is a passage running underneath the ground or a building, especially a passage for pedestrians or vehicles. A cartographic gap of 0.2 mm shall apply at the beginning and the end of the line. The line is only used when there is no other barrier line defining the extent of the lower level area.
 For very short underpasses or tunnels where there is not enough space for a line of minimum length, the line can be omitted if the area is also delimited by the symbol Area runnable at lower level (512.3).
 Minimum length: 2 dashes at full size (0.7 mm - footprint 2.8 m).</description>
-<line_symbol color="-1" line_width="0" minimum_length="0" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="450" end_length="220" show_at_least_one_symbol="true" minimum_mid_symbol_count="2" minimum_mid_symbol_count_when_closed="0" dash_length="250" break_length="500" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
+<line_symbol color="-1" line_width="0" minimum_length="700" join_style="1" cap_style="0" start_offset="0" end_offset="0" segment_length="450" end_length="125" show_at_least_one_symbol="true" minimum_mid_symbol_count="2" minimum_mid_symbol_count_when_closed="0" dash_length="250" break_length="500" dashes_in_group="1" in_group_break_length="500" mid_symbols_per_spot="1" mid_symbol_distance="0">
 <mid_symbol>
 <symbol type="1" code="" name="Mid symbol">
 <point_symbol rotatable="true" inner_radius="1000" inner_color="-1" outer_width="0" outer_color="-1" elements="1">

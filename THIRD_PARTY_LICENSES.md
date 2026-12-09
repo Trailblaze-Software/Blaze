@@ -305,9 +305,17 @@ are the text of those specifications, © International Orienteering Federation.
 ## World Magnetic Model (WMM2025)
 
 `assets/wmm/WMM.COF` (and the test values in `src/lib/io/tests/WMM2025_TestValues.txt`)
-are NOAA's coefficient file for the World Magnetic Model 2025, unmodified, produced by
-NOAA's National Centers for Environmental Information and the British Geological Survey
-(https://doi.org/10.25921/aqfd-sd83). The model is in the public domain (CC0).
+are NOAA's coefficient file for the World Magnetic Model 2025, unmodified:
+
+NOAA NCEI Geomagnetic Modeling Team; British Geological Survey. 2024: World Magnetic
+Model 2025. NOAA National Centers for Environmental Information.
+https://doi.org/10.25921/aqfd-sd83
+
+Produced by NOAA NCEI, the model is "not subject to copyright protection within the
+United States" and free to use. Blaze computes it as described in Chulliat et al., 2025:
+The US/UK World Magnetic Model for 2025-2030: Technical Report, NCEI, NOAA,
+https://doi.org/10.25923/prbc-s316. WMM2025 is valid until the end of 2029: replace
+`WMM.COF` with the next model's then.
 
 **Source:** https://www.ncei.noaa.gov/products/world-magnetic-model
 
