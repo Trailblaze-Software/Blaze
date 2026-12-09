@@ -31,6 +31,7 @@ linux-build
 *.tif
 *.aux.xml
 *.omap*
+!assets/omapper/*.omap
 *.xmap*
 *.dxf
 *.crt

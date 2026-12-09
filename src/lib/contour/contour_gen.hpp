@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -288,8 +289,9 @@ template <typename T>
 std::vector<Contour> generate_contours(const GeoGrid<T>& grid, const ContourConfigs& contour_config,
                                        ProgressTracker&& progress_tracker) {
   START_TRACKER("generating contours");
-  GridGraph is_contour =
-      identify_contours(grid, contour_config.min_interval, SUBTRACKER(0.0, 0.5, progress_tracker));
+  if (contour_config.min_interval() == std::numeric_limits<double>::max()) return {};
+  GridGraph is_contour = identify_contours(grid, contour_config.min_interval(),
+                                           SUBTRACKER(0.0, 0.5, progress_tracker));
   std::vector<Contour> contours;
   detail::trace_contours(
       grid, is_contour,

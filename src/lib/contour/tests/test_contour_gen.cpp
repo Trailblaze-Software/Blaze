@@ -26,6 +26,22 @@ TEST(ContourGen, ContourGen) {
   EXPECT_TRUE(contours[0].is_loop());
 }
 
+// An interval edited after the configs were built (as in the GUI) is the one traced.
+TEST(ContourGen, TracesTheEditedInterval) {
+  std::vector<std::vector<double>> data(3);
+  for (auto& row : data) {
+    for (int x = 0; x <= 10; x++) row.push_back(x);
+  }
+  ContourConfigs configs({{"normal", ContourConfig{5.0, 1, RGBColor(0, 0, 0, 0), 0.14}},
+                          {"index", ContourConfig{25.0, 1, RGBColor(0, 0, 0, 0), 0.25}}});
+  configs.configs["normal"].interval = 1.25;
+  std::set<double> heights;
+  for (const Contour& c : generate_contours(GeoGrid<double>(data), configs, ProgressTracker())) {
+    heights.insert(c.height());
+  }
+  for (double h : {1.25, 2.5, 3.75, 5.0, 6.25, 7.5, 8.75}) EXPECT_TRUE(heights.contains(h)) << h;
+}
+
 TEST(ContourGen, ContourGen2) {
   std::vector<std::vector<double>> data = {{0.5, 0.5, 0.5, 0.5, 0.5}, {0.5, 1.5, 1.5, 1.5, 0.5},
                                            {0.5, 1.5, 2.1, 1.5, 0.5}, {0.5, 1.5, 2.1, 1.5, 0.5},

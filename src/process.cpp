@@ -8,6 +8,7 @@
 #include "grid/grid_ops.hpp"
 #include "grid/img_grid.hpp"
 #include "io/gpkg.hpp"
+#include "io/omap.hpp"
 #include "isom/colors.hpp"
 #include "las/binned_points.hpp"
 #include "las/las_file.hpp"
@@ -370,8 +371,7 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
       }
     }
   }
-  // crt name must match gpkg name (keeping for compatibility)
-  write_to_crt(output_dir / "contours.crt", SUBTRACKER(0.785, 0.786));
+  write_crt(output_dir / "contours.gpkg", config.render.map_spec, SUBTRACKER(0.785, 0.786));
 
   // Write streams to GPKG
   {
@@ -483,7 +483,8 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
       write_vege_polygons_gpkg(vege_polygons, output_dir / "vegetation.gpkg",
                                las_file.projection().to_string(),
                                SUBTRACKER(0.92, 0.98, vege_tracker));
-      write_vegetation_crt(output_dir / "vegetation.crt", SUBTRACKER(0.98, 1.0, vege_tracker));
+      write_crt(output_dir / "vegetation.gpkg", config.render.map_spec,
+                SUBTRACKER(0.98, 1.0, vege_tracker));
     }
   }  // vege_tracker destructor advances progress to 0.88
 
@@ -620,8 +621,13 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
   }
   {
     ProgressTracker vector_render =
-        progress_tracker.subtracker(0.9425, 1.0, "render vector final image");
+        progress_tracker.subtracker(0.9425, 0.99, "render vector final image");
     render_final_maps(draw_vector_vege, output_dir / "final_img_vector.tif",
                       output_dir / "final_img_vector_extra_contours.tif", vector_render);
   }
+
+  omap::write_omap({output_dir / "trimmed_contours.gpkg", output_dir / "streams.gpkg",
+                    output_dir / "vegetation.gpkg"},
+                   output_dir / "map.omap", config.render.map_spec, config.render.scale,
+                   SUBTRACKER(0.99, 1.0), omap::default_templates(output_dir));
 }

@@ -249,6 +249,78 @@ SOFTWARE.
 
 ---
 
+## pugixml
+
+pugixml is licensed under the MIT License.
+
+**License Text:**
+
+```
+MIT License
+
+Copyright (c) 2006-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+```
+
+---
+
+## OpenOrienteering Mapper symbol sets
+
+The ISOM 2017-2 and ISSprOM 2019-2 symbol sets in `assets/omapper` are derived from
+OpenOrienteering Mapper's, which are licensed under the GNU General Public License
+v3.0, the same licence as Blaze (see `LICENSE`):
+
+- ISOM 2017-2: Mapper's 1:15 000 set (commit eae21b0585), with the symbols added since
+  2022 (105.2, 513.2 and 715) from pull request #2524 (commit e07a2b8b79).
+- ISSprOM 2019-2: pull request #2504 (commit 221444fc74).
+
+They are corrected to the IOF's ISOM 2017-2 and ISSprOM 2019-2 Revision 6 (January 2024)
+and Printing and Colour Definitions Revision 4 (September 2024). The symbol descriptions
+are the text of those specifications, © International Orienteering Federation.
+
+**Source:** https://github.com/OpenOrienteering/mapper
+
+---
+
+## World Magnetic Model (WMM2025)
+
+`assets/wmm/WMM.COF` (and the test values in `src/lib/io/tests/WMM2025_TestValues.txt`)
+are NOAA's coefficient file for the World Magnetic Model 2025, unmodified:
+
+NOAA NCEI Geomagnetic Modeling Team; British Geological Survey. 2024: World Magnetic
+Model 2025. NOAA National Centers for Environmental Information.
+https://doi.org/10.25921/aqfd-sd83
+
+Produced by NOAA NCEI, the model is "not subject to copyright protection within the
+United States" and free to use. Blaze computes it as described in Chulliat et al., 2025:
+The US/UK World Magnetic Model for 2025-2030: Technical Report, NCEI, NOAA,
+https://doi.org/10.25923/prbc-s316. WMM2025 is valid until the end of 2029: replace
+`WMM.COF` with the next model's then.
+
+**Source:** https://www.ncei.noaa.gov/products/world-magnetic-model
+
+---
+
 ## Google Test (googletest)
 
 Google Test is licensed under the BSD 3-Clause License.

@@ -7,7 +7,6 @@
  ***************************************************************************/
 """
 
-import importlib
 import os
 from pathlib import Path
 
@@ -16,24 +15,6 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
 from .blaze_loader_dialog import BlazeLoaderDialog
-
-
-def check_qpip_installed():
-    """Check if QPIP plugin is installed and available.
-
-    Uses the standard Python approach: try to import the module.
-    QGIS automatically adds plugin directories to sys.path when plugins are loaded.
-    """
-    try:
-        import qpip
-
-        # Verify it has the function we need
-        if hasattr(qpip, "pip_install"):
-            return True
-    except ImportError:
-        pass
-
-    return False
 
 
 def check_compass_routes_installed():
@@ -48,36 +29,6 @@ def check_compass_routes_installed():
         return False
 
 
-def ensure_geomag_installed():
-    """Try to install geomag package for accurate magnetic declination.
-    Returns: (installed, message)
-    """
-    try:
-        importlib.import_module("geomag")
-        return True, "geomag available"
-    except ImportError:
-        pass
-
-    # Check if QPIP is available
-    if not check_qpip_installed():
-        return False, "QPIP plugin not installed"
-
-    # Try to install via QPIP
-    try:
-        # QPIP should be importable if check_qpip_installed() returned True
-        from qpip import pip_install
-
-        QgsMessageLog.logMessage("Installing geomag via QPIP...", "Blaze", Qgis.Info)
-        pip_install(["geomag"])
-        QgsMessageLog.logMessage("geomag installed successfully", "Blaze", Qgis.Info)
-        return True, "geomag installed via QPIP"
-    except ImportError:
-        return False, "QPIP plugin not available for import"
-    except Exception as e:
-        QgsMessageLog.logMessage(f"Could not install geomag via QPIP: {e}", "Blaze", Qgis.Warning)
-        return False, f"Failed to install geomag: {e}"
-
-
 class BlazeLoader:
     """QGIS Plugin Implementation."""
 
@@ -85,17 +36,6 @@ class BlazeLoader:
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)
         self.last_folder = None
-
-        # Try to install geomag for accurate magnetic declination
-        geomag_ok, geomag_msg = ensure_geomag_installed()
-        if not geomag_ok:
-            QgsMessageLog.logMessage(
-                f"Magnetic declination: {geomag_msg}. "
-                "For accurate declination, install QPIP plugin (Plugins > Manage and Install Plugins > search 'qpip'), "
-                "then restart QGIS. geomag will be auto-installed.",
-                "Blaze",
-                Qgis.Warning,
-            )
 
         # Check if Compass Routes plugin is installed (needed for magnetic north lines)
         if not check_compass_routes_installed():

@@ -59,5 +59,6 @@ If you run into any problems, please [submit an issue](https://github.com/Trailb
 - [Installation](installation/index.md)
 - [Quick Start Guide](usage/index.md)
 - [QGIS Plugin](usage/qgis-plugin.md)
+- [OpenOrienteering Mapper](usage/openorienteering-mapper.md)
 
 ---

@@ -167,6 +167,12 @@ def package_plugin():
                 print(f"  ✓ {filepath.relative_to(plugin_dir)}")
                 file_count += 1
 
+        # The World Magnetic Model's coefficients, shared with Blaze (wmm.py reads them).
+        cof = repo_root / "assets" / "wmm" / "WMM.COF"
+        zipf.write(cof, "blaze_loader/WMM.COF")
+        print("  ✓ WMM.COF (from assets/wmm)")
+        file_count += 1
+
     file_size = output_zip.stat().st_size / 1024  # KB
     print("\n✓ Plugin packaged successfully!")
     print(f"  Total files: {file_count}")
