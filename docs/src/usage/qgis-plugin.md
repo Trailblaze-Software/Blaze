@@ -4,6 +4,8 @@ The **Blaze Map Loader** plugin simplifies importing processed results into QGIS
 
 ## Installation
 
+The plugin needs QGIS 3.20 or later.
+
 1. Download the latest plugin zip file from [https://github.com/Trailblaze-Software/Blaze/releases](https://github.com/Trailblaze-Software/Blaze/releases).
 
 2. Install in QGIS using `Plugins > Manage and Install Plugins > Install from ZIP`.
