@@ -1,17 +1,14 @@
 #include <gtest/gtest.h>
-#include <ogr_spatialref.h>
 
-#include <array>
 #include <chrono>
 #include <cmath>
-#include <memory>
 #include <numbers>
 #include <pugixml.hpp>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "io/crs.hpp"
 #include "io/gpkg.hpp"
 #include "io/omap.hpp"
 #include "io/wmm.hpp"
@@ -24,15 +21,7 @@
 
 namespace {
 
-std::string utm55s_wkt() {
-  OGRSpatialReference srs;
-  EXPECT_EQ(srs.importFromEPSG(32755), OGRERR_NONE);
-  char* wkt = nullptr;
-  srs.exportToWkt(&wkt);
-  std::string out(wkt);
-  CPLFree(wkt);
-  return out;
-}
+std::string utm55s_wkt() { return user_crs_to_wkt("EPSG:32755"); }
 
 // The <map> element of a Mapper file, parsed into `doc`.
 pugi::xml_node load_map(pugi::xml_document& doc, const fs::path& p) {
@@ -49,20 +38,8 @@ std::vector<pugi::xml_node> nodes(const Range& range) {
   return {range.begin(), range.end()};
 }
 
-// The points of a <coords> element: x, y and flags (0 if none).
-std::vector<std::array<long long, 3>> coords_of(pugi::xml_node coords) {
-  std::vector<std::array<long long, 3>> out;
-  std::istringstream items(coords.child_value());
-  std::string item;
-  while (std::getline(items, item, ';')) {
-    std::istringstream fields(item);
-    std::array<long long, 3> p{0, 0, 0};
-    if (fields >> p[0] >> p[1]) {
-      fields >> p[2];
-      out.push_back(p);
-    }
-  }
-  return out;
+std::vector<omap::detail::MapPoint> coords_of(pugi::xml_node coords) {
+  return omap::detail::parse_coords(coords.child_value());
 }
 
 pugi::xml_node symbol_of(pugi::xml_node map, const char* code) {
@@ -78,9 +55,9 @@ long long symbol_value(pugi::xml_node map, const char* code, const char* tag, co
 }
 
 // Every point of the shapes symbol `code` is drawn with, whether written as
-// text (.omap) or as <coord> elements (.xmap).
-std::vector<std::array<long long, 3>> points_of(pugi::xml_node map, const char* code) {
-  std::vector<std::array<long long, 3>> out;
+// text or as <coord> elements.
+std::vector<omap::detail::MapPoint> points_of(pugi::xml_node map, const char* code) {
+  std::vector<omap::detail::MapPoint> out;
   for (const pugi::xpath_node c : symbol_of(map, code).select_nodes(".//coords")) {
     const auto points = coords_of(c.node());
     out.insert(out.end(), points.begin(), points.end());
@@ -105,31 +82,6 @@ void write_test_tif(const fs::path& path, GDALDataType type, int bands) {
 }
 
 }  // namespace
-
-TEST(Omap, IsomCodeForLayer) {
-  EXPECT_EQ(omap::isom_code_for_layer("101_Contour"), "101");
-  EXPECT_EQ(omap::isom_code_for_layer("405_Forest"), "405");
-  EXPECT_EQ(omap::isom_code_for_layer("301.1_Lake"), "301.1");
-  EXPECT_EQ(omap::isom_code_for_layer("410"), "410");
-  EXPECT_EQ(omap::isom_code_for_layer("streams"), "304");
-  EXPECT_EQ(omap::isom_code_for_layer("streams", MapSpec::ISSprOM), "305");  // ISSprOM has no 304
-  EXPECT_EQ(omap::isom_code_for_layer("405_Forest", MapSpec::ISSprOM), "405");
-  EXPECT_EQ(omap::isom_code_for_layer("Contour"), std::nullopt);
-  EXPECT_EQ(omap::isom_code_for_layer("1010_Thing"), std::nullopt);
-  EXPECT_EQ(omap::isom_code_for_layer("405Forest"), std::nullopt);
-}
-
-TEST(Omap, ParsesSymbolSet) {
-  pugi::xml_document doc;
-  const auto symbols = omap::parse_symbols(load_map(doc, omap::symbol_set_for(MapSpec::ISOM)));
-  ASSERT_TRUE(symbols.count("101"));
-  ASSERT_TRUE(symbols.count("405"));
-  ASSERT_TRUE(symbols.count("304"));
-  EXPECT_EQ(symbols.at("101").type, omap::SymbolType::Line);
-  EXPECT_EQ(symbols.at("405").type, omap::SymbolType::Area);
-  // Nested element symbols of point symbols have no id and must not shadow anything.
-  for (const auto& [code, info] : symbols) EXPECT_GE(info.id, 0) << code;
-}
 
 TEST(Omap, WritesGeoreferencedMap) {
   const fs::path gpkg = blaze::test::unique_test_output_path("omap_src", ".gpkg");
@@ -208,16 +160,10 @@ TEST(Omap, MapUpIsMagneticNorth) {
   // A 200 m line from (E, N) due magnetic north (today, by the World Magnetic
   // Model) is vertical on the map and points up. Unturned, it would lean ~14 deg.
   const double E = 700000, N = 6000000, L = 200, RAD = std::numbers::pi / 180;
-  OGRSpatialReference utm, wgs84;
-  utm.importFromEPSG(32755);
-  wgs84.SetWellKnownGeogCS("WGS84");
-  utm.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
-  wgs84.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
-  std::unique_ptr<OGRCoordinateTransformation> to_wgs84(
-      OGRCreateCoordinateTransformation(&utm, &wgs84)),
-      to_utm(OGRCreateCoordinateTransformation(&wgs84, &utm));
+  const std::string utm = utm55s_wkt(), wgs84 = user_crs_to_wkt("EPSG:4326");
+  const auto to_wgs84 = make_coord_transform(utm, wgs84), to_utm = make_coord_transform(wgs84, utm);
   double lon = E, lat = N;
-  ASSERT_TRUE(to_wgs84->Transform(1, &lon, &lat));
+  ASSERT_TRUE(transform_xy_h(to_wgs84.get(), lon, lat));
   const std::chrono::year_month_day today{
       std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
   const auto model = wmm::read_model(AssetRetriever::get_asset("wmm/WMM.COF"));
@@ -229,7 +175,7 @@ TEST(Omap, MapUpIsMagneticNorth) {
                normal = a / std::sqrt(1 - e2 * s * s);
   double lon_b = lon + L * std::sin(d) / (normal * std::cos(lat * RAD)) / RAD,
          lat_b = lat + L * std::cos(d) / meridian / RAD;
-  ASSERT_TRUE(to_utm->Transform(1, &lon_b, &lat_b));
+  ASSERT_TRUE(transform_xy_h(to_utm.get(), lon_b, lat_b));
 
   const fs::path gpkg = blaze::test::unique_test_output_path("omap_north_src", ".gpkg");
   const fs::path out = blaze::test::unique_test_output_path("omap_north_out", ".omap");
@@ -367,23 +313,23 @@ TEST(Omap, BundledSymbolSets) {
     pugi::xml_document doc;
     const pugi::xml_node map = load_map(doc, set);
     EXPECT_EQ(map.child("georeferencing").attribute("scale").as_double(), cases[i].second) << set;
-    // The elements write_omap fills in.
-    for (const char* e : {"notes", "georeferencing"}) EXPECT_TRUE(map.child(e)) << set << " " << e;
-    for (const char* e : {"symbols", "parts", "templates", "view"}) {
-      EXPECT_TRUE(map.child("barrier").child(e)) << set << " " << e;
-    }
     // No edit history: Ctrl+Z in a map made from the set would replay it.
     EXPECT_FALSE(map.find_node([](pugi::xml_node n) {
       return std::string_view(n.name()) == "undo" || std::string_view(n.name()) == "redo";
     })) << set;
     const auto symbols = omap::parse_symbols(map);
+    // Point symbols' parts, nested inside them, have no id and are not listed.
+    for (const auto& [code, info] : symbols) EXPECT_GE(info.id, 0) << set << " " << code;
     // Everything blaze exports has a symbol of the right kind.
-    for (const char* code : {"101", "102", "103", "403", "405", "406", "408", "410"}) {
-      ASSERT_TRUE(symbols.count(code)) << set << " " << code;
-    }
     const char* stream = cases[i].first == MapSpec::ISSprOM ? "305" : "304";
-    ASSERT_TRUE(symbols.count(stream)) << set;
-    EXPECT_EQ(symbols.at(stream).type, omap::SymbolType::Line);
+    for (const char* code : {"101", "102", "103", stream}) {
+      ASSERT_TRUE(symbols.count(code)) << set << " " << code;
+      EXPECT_EQ(symbols.at(code).type, omap::SymbolType::Line) << set << " " << code;
+    }
+    for (const char* code : {"403", "405", "406", "408", "410"}) {
+      ASSERT_TRUE(symbols.count(code)) << set << " " << code;
+      EXPECT_EQ(symbols.at(code).type, omap::SymbolType::Area) << set << " " << code;
+    }
   }
 }
 

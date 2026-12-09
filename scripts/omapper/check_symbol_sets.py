@@ -67,6 +67,11 @@ SPEC_HEADING = re.compile(r"^(\d{3}(?:\.\d+)?)\s+([A-Z].*?)\s*(?:\(([PLAT](?:,\s
 SECTION_HEADING = re.compile(r"^\d+(\.\d+)*\.? +[A-Z]")  # 3.4 Vegetation
 
 
+def spec_symbols(pdf: Path) -> dict[str, tuple[str, str]]:
+    """{code: (name, type letters, e.g. "L, T", or "")} of every symbol heading of an IOF spec."""
+    return {code: (name, kind) for code, (name, kind, _) in _spec_entries(pdf).items()}
+
+
 def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
     """{code: (name, text)} of every symbol entry of an IOF spec: the body text
     in the right-hand column under its heading, up to the next heading, without
@@ -74,27 +79,27 @@ def spec_texts(pdf: Path) -> dict[str, tuple[str, str]]:
     Paragraphs are separated by newlines."""
     return {
         code: (name, "\n".join(x for x in (re.sub(r"\s*Colour:.*$", "", x) for x in paras) if x))
-        for code, (name, paras) in _spec_entries(pdf).items()
+        for code, (name, _, paras) in _spec_entries(pdf).items()
     }
 
 
 def spec_colours(pdf: Path) -> dict[str, str | None]:
     """{code: the text of its "Colour:" line, e.g. "brown." or None} of an IOF spec."""
     out = {}
-    for code, (_, paras) in _spec_entries(pdf).items():
+    for code, (_, _, paras) in _spec_entries(pdf).items():
         m = re.search(r"Colour:\s*(.*)$", " ".join(paras))
         out[code] = m.group(1).strip() if m else None
     return out
 
 
 @functools.cache
-def _spec_entries(pdf: Path) -> dict[str, tuple[str, list[str]]]:
-    """{code: (name, paragraphs)} for spec_texts and spec_colours."""
+def _spec_entries(pdf: Path) -> dict[str, tuple[str, str, list[str]]]:
+    """{code: (name, type letters, paragraphs)} for spec_symbols, spec_texts and spec_colours."""
     try:
         out = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
     except FileNotFoundError:
         raise SystemExit("pdftotext not found: install poppler-utils") from None
-    found: dict[str, tuple[str, list[tuple[str, bool]]]] = {}
+    found: dict[str, tuple[str, str, list[tuple[str, bool]]]] = {}
     cur = None
     for page in re.finditer(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', out, re.S):
         width = float(page.group(1))
@@ -154,15 +159,15 @@ def _spec_entries(pdf: Path) -> dict[str, tuple[str, list[str]]]:
             if m and (m.group(3) or height > 12.65):
                 cur = None if m.group(1) in found else m.group(1)
                 if cur:
-                    found[cur] = (m.group(2), [])
+                    found[cur] = (m.group(2), m.group(3) or "", [])
             elif SECTION_HEADING.match(text):
                 cur = None
             elif cur:
-                found[cur][1].append((text, x1 < right - 15))  # a short line may end a paragraph
+                found[cur][2].append((text, x1 < right - 15))  # a short line may end a paragraph
         if breaks:  # a section starts below the last line of text
             cur = None
-    res: dict[str, tuple[str, list[str]]] = {}
-    for code, (name, lines_) in found.items():
+    res: dict[str, tuple[str, str, list[str]]] = {}
+    for code, (name, kind, lines_) in found.items():
         paras, p = [], ""
         for text, short in lines_:
             if text.startswith("•") and p:
@@ -176,8 +181,15 @@ def _spec_entries(pdf: Path) -> dict[str, tuple[str, list[str]]]:
                 paras.append(p)
                 p = ""
         paras.append(p)
-        res[code] = (name, paras)
+        res[code] = (name, kind, paras)
     return res
+
+
+def base_of(code: str, codes) -> str:
+    """The spec symbol `code` belongs to: itself or its nearest parent in `codes` ("" if none)."""
+    while code and code not in codes:
+        code = code.rsplit(".", 1)[0] if "." in code else ""
+    return code
 
 
 def _norm(t: str) -> str:
@@ -229,232 +241,6 @@ def pcd_table(pdf: Path) -> dict[str, list[tuple[str, tuple[float, ...]]]]:
     return table
 
 
-ISOM_SYMBOLS = {  # code: (name, type), every symbol heading of ISOM 2017-2 Rev 6 (pp. 14-39)
-    "101": ("Contour", "L"),
-    "102": ("Index contour", "L, T"),
-    "103": ("Form line", "L"),
-    "104": ("Earth bank", "L"),
-    "105.1": ("Earth wall", "L"),
-    "105.2": ("Retaining earth wall", "L"),
-    "106": ("Ruined earth wall", "L"),
-    "107": ("Erosion gully", "L"),
-    "108": ("Small erosion gully", "L"),
-    "109": ("Small knoll", "P"),
-    "110": ("Small elongated knoll", "P"),
-    "111": ("Small depression", "P"),
-    "112": ("Pit", "P"),
-    "113": ("Broken ground", "A"),
-    "114": ("Very broken ground", "A"),
-    "115": ("Prominent landform feature", "P"),
-    "201": ("Impassable cliff", "L"),
-    "202": ("Cliff", "L"),
-    "203.1": ("Rocky pit or cave", "P"),
-    "203.2": ("Dangerous pit", "P"),
-    "204": ("Boulder", "P"),
-    "205": ("Large boulder", "P"),
-    "206": ("Gigantic boulder or rock pillar", "A"),
-    "207": ("Boulder cluster", "P"),
-    "208": ("Boulder field", "A"),
-    "209": ("Dense boulder field", "A"),
-    "210": ("Stony ground, slow running", "A"),
-    "211": ("Stony ground, walk", "A"),
-    "212": ("Stony ground, fight", "A"),
-    "213": ("Sandy ground", "A"),
-    "214": ("Bare rock", "A"),
-    "215": ("Trench", "L"),
-    "301": ("Uncrossable body of water", "A"),
-    "302": ("Shallow body of water", "A"),
-    "303": ("Waterhole", "P"),
-    "304": ("Crossable watercourse", "L"),
-    "305": ("Small crossable watercourse", "L"),
-    "306": ("Minor/seasonal water channel", "L"),
-    "307": ("Uncrossable marsh", "A"),
-    "308": ("Marsh", "A"),
-    "309": ("Narrow marsh", "L"),
-    "310": ("Indistinct marsh", "A"),
-    "311": ("Well, fountain or water tank", "P"),
-    "312": ("Spring", "P"),
-    "313": ("Prominent water feature", "P"),
-    "401": ("Open land", "A"),
-    "402": ("Open land with scattered trees", "A"),
-    "403": ("Rough open land", "A"),
-    "404": ("Rough open land with scattered trees", "A"),
-    "405": ("Forest", "A"),
-    "406": ("Vegetation: slow running", "A"),
-    "407": ("Vegetation, slow running, good visibility", "A"),
-    "408": ("Vegetation: walk", "A"),
-    "409": ("Vegetation: walk, good visibility", "A"),
-    "410": ("Vegetation: fight", "A"),
-    "412": ("Cultivated land", "A"),
-    "413": ("Orchard", "A"),
-    "414": ("Vineyard or similar", "A"),
-    "415": ("Distinct cultivation boundary", "L"),
-    "416": ("Distinct vegetation boundary", "L"),
-    "417": ("Prominent large tree", "P"),
-    "418": ("Prominent bush or tree", "P"),
-    "419": ("Prominent vegetation feature", "P"),
-    "501": ("Paved area", "A"),
-    "502": ("Wide road", "L"),
-    "503": ("Road", "L"),
-    "504": ("Vehicle track", "L"),
-    "505": ("Footpath", "L"),
-    "506": ("Small footpath", "L"),
-    "507": ("Less distinct small footpath", "L"),
-    "508": ("Narrow ride or linear trace through the terrain", "L"),
-    "509": ("Railway", "L"),
-    "510": ("Power line, cableway or skilift", "L, P"),
-    "511": ("Major power line", "L, P"),
-    "512": ("Bridge / tunnel", "L, P"),
-    "513.1": ("Wall", "L"),
-    "513.2": ("Retaining wall", "L"),
-    "514": ("Ruined wall", "L"),
-    "515": ("Impassable wall", "L"),
-    "516": ("Fence", "L"),
-    "517": ("Ruined fence", "L"),
-    "518": ("Impassable fence", "L"),
-    "519": ("Crossing point", "P"),
-    "520": ("Area that shall not be entered", "A"),
-    "521": ("Building", "A"),
-    "522": ("Canopy", "A"),
-    "523": ("Ruin", "L"),
-    "524": ("High tower", "P"),
-    "525": ("Small tower", "P"),
-    "526": ("Cairn", "P"),
-    "527": ("Fodder rack", "P"),
-    "528": ("Prominent line feature", "L"),
-    "529": ("Prominent uncrossable line feature", "L"),
-    "530": ("Prominent man-made feature - ring", "P"),
-    "531": ("Prominent man-made feature - x", "P"),
-    "532": ("Stairway", "L"),
-    "601": ("Magnetic north line", "L"),
-    "602": ("Registration mark", "P"),
-    "603": ("Spot height", "P, T"),
-    "701": ("Start", "P"),
-    "702": ("Map issue point", "P"),
-    "703": ("Control point", "P"),
-    "704": ("Control number", "T"),
-    "705": ("Course line", "L"),
-    "706": ("Finish", "P"),
-    "707": ("Marked route", "L"),
-    "708": ("Out-of-bounds boundary", "L"),
-    "709": ("Out-of-bounds area", "A"),
-    "710": ("Crossing point", "L"),
-    "711": ("Out-of-bounds route", "L"),
-    "712": ("First aid post", "P"),
-    "713": ("Refreshment point", "P"),
-    "715": ("Continuing point after map exchange", "P"),
-}
-
-
-ISSPROM_SYMBOLS = {  # code: (name, type), every symbol heading of ISSprOM 2019-2 Rev 6 (pp. 8-29)
-    "101": ("Contour", "L"),
-    "102": ("Index contour", "L, T"),
-    "103": ("Form line", "L"),
-    "104": ("Earth bank", "L"),
-    "105.1": ("Small earth wall", "L"),
-    "105.2": ("Retaining earth wall seen only from one side", "L"),
-    "107": ("Erosion gully", "L"),
-    "108": ("Small erosion gully", "L"),
-    "109": ("Small knoll", "P"),
-    "110": ("Small elongated knoll", "P"),
-    "111": ("Small depression", "P"),
-    "112": ("Pit or hole", "P"),
-    "113": ("Broken ground", "A"),
-    "115": ("Prominent landform feature", "P"),
-    "201": ("Uncrossable cliff", "L"),
-    "202": ("Passable rock face", "L"),
-    "203": ("Rocky pit or cave", "P"),
-    "204": ("Boulder", "P"),
-    "205": ("Large boulder", "P"),
-    "206": ("Gigantic boulder or rock pillar", "A"),
-    "207": ("Boulder cluster", "P"),
-    "208": ("Boulder field", "A"),
-    "210": ("Stony ground", "A"),
-    "213": ("Open sandy ground", "A"),
-    "214": ("Bare rock", "A"),
-    "301": ("Uncrossable body of water", "A"),
-    "302": ("Shallow body of water", "A"),
-    "303": ("Waterhole", "P"),
-    "305": ("Small crossable watercourse", "L"),
-    "306": ("Minor / seasonal watercourse", "L"),
-    "307": ("Uncrossable marsh", "A"),
-    "308": ("Marsh", "A"),
-    "309": ("Narrow marsh", "L"),
-    "310": ("Indistinct marsh", "A"),
-    "311": ("Small fountain or well", "P"),
-    "312": ("Spring", "P"),
-    "313": ("Prominent water feature", "P"),
-    "401": ("Open land", "A"),
-    "402": ("Open land with scattered trees", "A"),
-    "403": ("Rough open land", "A"),
-    "404": ("Rough open land with scattered trees", "A"),
-    "405": ("Forest", "A"),
-    "406": ("Vegetation: slow running", "A"),
-    "407": ("Vegetation: slow running, good visibility", "A"),
-    "408": ("Vegetation: walk", "A"),
-    "409": ("Vegetation: walk, good visibility", "A"),
-    "410": ("Vegetation: fight", "A"),
-    "411": ("Uncrossable vegetation", "A"),
-    "412": ("Cultivated land", "A"),
-    "413": ("Orchard", "A"),
-    "414": ("Vineyard or similar", "A"),
-    "415": ("Distinct cultivation boundary", "L"),
-    "416": ("Distinct vegetation boundary", "L"),
-    "417": ("Prominent large tree", "P"),
-    "418": ("Prominent bush or small tree", "P"),
-    "419": ("Prominent vegetation feature", "P"),
-    "501": ("Paved area", "A"),
-    "501.1": ("Step or edge of paved area", "L"),
-    "501.2": ("Step or edge of paved area at lower level", "L"),
-    "501.3": ("Paved area with scattered trees", "A"),
-    "505": ("Unpaved footpath or track", "L"),
-    "506": ("Small unpaved footpath or track", "L"),
-    "507": ("Less distinct small path", "L"),
-    "508": ("Narrow ride", "L"),
-    "509.1": ("Railway", "L"),
-    "509.2": ("Tramway", "L"),
-    "510": ("Power line, cableway or ski lift", "L"),
-    "511": ("Major power line", "L"),
-    "512.1": ("Bridge or tunnel entrance", "L"),
-    "512.2": ("Underpass or tunnel", "L"),
-    "512.3": ("Area runnable at lower level", "A"),
-    "513.1": ("Passable wall", "L"),
-    "513.2": ("Passable retaining wall", "L"),
-    "515": ("Uncrossable wall", "L"),
-    "516": ("Passable fence or railing", "L"),
-    "518": ("Uncrossable fence or railing", "L"),
-    "519": ("Crossing point (optional)", "P"),
-    "520": ("Area that shall not be entered", "A"),
-    "521": ("Building", "A"),
-    "522": ("Canopy", "A"),
-    "522.1": ("Pillar", "P"),
-    "524": ("High tower", "P"),
-    "525": ("Small tower", "P"),
-    "526": ("Cairn, memorial, sculpture, small monument or boundary stone", "P"),
-    "527": ("Fodder rack", "P"),
-    "528": ("Prominent line feature", "L"),
-    "529": ("Prominent uncrossable line feature", "L"),
-    "530": ("Prominent man-made feature – ring", "P"),
-    "531": ("Prominent man-made feature – x", "P"),
-    "532": ("Stairway", "L"),
-    "533": ("Area with obstacles", "A"),
-    "601": ("Magnetic north line", "L"),
-    "701": ("Start", "P"),
-    "702": ("Map issue point", "P"),
-    "703": ("Control point", "P"),
-    "704": ("Control number", "T"),
-    "705": ("Course line", "L"),
-    "706": ("Finish", "P"),
-    "707": ("Marked route", "L"),
-    "708": ("Out-of-bounds boundary", "L"),
-    "709": ("Out-of-bounds area", "A"),
-    "710.1": ("Crossing point", "P"),
-    "710.2": ("Crossing section", "L"),
-    "714": ("Temporary construction or closed area", "A"),
-    "715": ("Continuing point after map exchange", "P"),
-}
-
-
 def need(v, what):
     if v is None:
         raise SystemExit(f"not a Mapper symbol set: missing {what}")
@@ -502,20 +288,85 @@ def near(a, b, tol=0.0005):  # mm; the sets are in whole µm
     return abs(a - b) <= tol
 
 
+class Checks(list):
+    """The rows (what is checked, passed, detail) for a set: call it to add one."""
+
+    def __init__(self, s: Set):
+        super().__init__()
+        self.s = s
+
+    def __call__(self, row: str, ok: object, detail: object = "") -> None:
+        self.append((row, bool(ok), detail))
+
+    def only(self, row, code, colours):
+        got = self.s.colour_names(code) if code in self.s.syms else "missing"
+        self(row, got == set(colours), got)
+
+    def uses(self, row, code, colour):
+        got = self.s.colour_names(code) if code in self.s.syms else "missing"
+        self(row, code in self.s.syms and colour in got, got)
+
+    def width(self, row, code, w, tag="line_symbol", attr="line_width"):
+        got = self.s.widths(code, tag, attr) if code in self.s.syms else "missing"
+        self(row, code in self.s.syms and any(near(x, w) for x in got), got)
+
+    def min_area(self, code, mm2, cite=""):
+        got = self.s.mm(self.s.first(code, "area_symbol", "min_area"))
+        self(f"{cite} {code} minimum area {mm2} mm²".strip(), near(got, mm2), got)
+
+    def min_length(self, code, mm, cite=""):
+        got = self.s.mm(self.s.first(code, "line_symbol", "minimum_length"))
+        self(f"{cite} {code} minimum length {mm} mm".strip(), near(got, mm), got)
+
+    def circles(self, row, code, cc, line=0.35):
+        """Course circles: their diameters centre to centre (CC) and line width, mm."""
+        s, ps = self.s, list(self.s.syms[code].iter(NS + "point_symbol"))
+        got = sorted(round(2 * s.mm(p.get("inner_radius")) + s.mm(p.get("outer_width")), 3) for p in ps)
+        lines = {s.mm(p.get("outer_width")) for p in ps}
+        self(row, len(got) == len(cc) and all(map(near, got, cc)) and all(near(x, line) for x in lines), (got, lines))
+
+    def stairway(self, page, code):
+        got = self.s.colour_names(code)
+        between = self.s.first(code, "line_symbol", "color")
+        self(f"{page} {code} stairway black, nothing between the lines", got == {"Black 100%"} and between == "-1", got)
+
+    def railway(self, code, page=""):
+        s = self.s
+        ls = {s.colours[int(need(e.get("color"), "color"))][0]: e for e in s.syms[code].iter(NS + "line_symbol")}
+        black, white = ls.get("Black 100%"), ls.get("White for railroad")
+        self(
+            f"{page} {code} railway: black 0.45 mm under white dashes 0.25 x 1.0 every 2.5 mm".strip(),
+            black is not None
+            and white is not None
+            and len(ls) == 2
+            and near(s.mm(black.get("line_width")), 0.45)
+            and near(s.mm(white.get("line_width")), 0.25)
+            and near(s.mm(white.get("dash_length")), 1.0)
+            and near(s.mm(white.get("break_length")), 1.5)
+            and black.find(NS + "borders") is None,
+            {k: e.get("line_width") for k, e in ls.items()},
+        )
+
+
+def coords(cs: ET.Element) -> list[tuple[int, int, int]]:
+    """The points (x, y, flags) of a <coords> element, written as text or as <coord> elements."""
+    if cs.text and cs.text.strip():
+        fields = [p.split() for p in cs.text.split(";")]
+        return [(int(f[0]), int(f[1]), int(f[2]) if len(f) > 2 else 0) for f in fields if len(f) >= 2]
+    return [
+        (int(need(c.get("x"), "x")), int(need(c.get("y"), "y")), int(c.get("flags", "0")))
+        for c in cs.iter(NS + "coord")
+    ]
+
+
+def all_coords(e: ET.Element) -> list[tuple[int, int]]:
+    """Every coordinate under element e (0.001 mm)."""
+    return [(x, y) for cs in e.iter(NS + "coords") for x, y, _ in coords(cs)]
+
+
 def _path(obj: ET.Element) -> list[tuple[list[tuple[float, float]], bool]]:
     """An object's coordinates as polylines (Béziers sampled) with a closed flag."""
-    cs = need(obj.find(NS + "coords"), "<coords>")
-    pts: list[tuple[float, float, int]] = []
-    if cs.text and cs.text.strip():
-        for p in cs.text.split(";"):
-            f = p.split()
-            if len(f) >= 2:
-                pts.append((int(f[0]), int(f[1]), int(f[2]) if len(f) > 2 else 0))
-    else:
-        pts = [
-            (int(need(c.get("x"), "x")), int(need(c.get("y"), "y")), int(c.get("flags", "0")))
-            for c in cs.iter(NS + "coord")
-        ]
+    pts = coords(need(obj.find(NS + "coords"), "<coords>"))
     out, cur, i = [], [], 0
     while i < len(pts):
         x, y, f = pts[i]
@@ -629,7 +480,8 @@ def drawn_box(s: Set, c, page: str, code: str, w=None, h=None, top=None, bottom=
     )
 
 
-def common_checks(s: Set, c):
+def common_checks(s: Set) -> list:
+    c = Checks(s)
     # Pylons: 510's bar and the mast squares keep their size at bends; 511's bar
     # scales with the bend (as the two lines spread) and overhangs the lines'
     # outer edges by 0.3 mm (OM): ISOM p. 32, ISSprOM p. 22 (drawn at a bend).
@@ -668,7 +520,6 @@ def common_checks(s: Set, c):
         if p.get("no_clipping")
     ]
     c("402/404 dots cut at the area edge (ISSprOM p. 16 drawing)", not uncut, uncut)
-    c("no Mapper logo (999)", "999" not in s.syms)
     if "799" in s.syms:  # start and finish as 701 and 706
         st = s.syms["799"].find(f"{NS}line_symbol/{NS}start_symbol/{NS}symbol")
         tri = max(
@@ -690,16 +541,18 @@ def common_checks(s: Set, c):
     )
     in_parts = [o for p in s.root.iter(NS + "parts") for o in p.iter(NS + "object")]
     c("example map emptied", not in_parts, len(in_parts))
+    return c
 
 
 # Mapper symbol type -> spec type letters it can carry (16 = combined)
 TYPE_LETTERS = {"1": {"P"}, "2": {"L"}, "4": {"A"}, "8": {"T"}, "16": {"A", "L"}}
 
 
-def coverage_checks(s: Set, spec: dict, c):
+def coverage_checks(s: Set, spec: dict) -> list:
     """Every spec symbol is in the set (as its code or Mapper's sub-codes of it,
     e.g. ISOM 601.1-601.4), of the right kind and name; every set symbol is a
     spec symbol or a variant of one."""
+    c = Checks(s)
 
     def family(code):
         return [k for k in s.syms if k == code or k.startswith(code + ".")]
@@ -707,11 +560,7 @@ def coverage_checks(s: Set, spec: dict, c):
     missing = [f"{k} {v[0]}" for k, v in spec.items() if not family(k)]
     c("every spec symbol present", not missing, missing)
 
-    def parent(code):
-        parts = code.split(".")
-        return next((".".join(parts[:n]) for n in range(len(parts), 0, -1) if ".".join(parts[:n]) in spec), None)
-
-    stray = [k for k in s.syms if parent(k) is None and k != "799"]  # 799: Mapper's quick course
+    stray = [k for k in s.syms if not base_of(k, spec) and k != "799"]  # 799: Mapper's quick course
     c("every symbol belongs to a spec symbol", not stray, stray)
     wrong_type = [
         (k, s.syms[k].get("type"), t)
@@ -722,29 +571,26 @@ def coverage_checks(s: Set, spec: dict, c):
     ]
     c("spec symbol types (P/L/A/T)", not wrong_type, wrong_type)
 
-    def norm(x):
-        return re.sub(r"[^a-z0-9]", "", x.lower().replace("–", "-"))
-
-    wrong = {k: (s.name(k), v) for k, (v, _) in spec.items() if k in s.syms and not norm(s.name(k)).startswith(norm(v))}
+    wrong = {
+        k: (s.name(k), v) for k, (v, _) in spec.items() if k in s.syms and not _norm(s.name(k)).startswith(_norm(v))
+    }
     c("spec symbol names", not wrong, wrong)
+    return c
 
 
-def description_checks(s: Set, spec: dict, texts: dict) -> list:
+def description_checks(s: Set, texts: dict, headings: int) -> list:
     """Descriptions are the spec's own text (Revision 6 PDF): each symbol's
     description ends with its spec entry's text (a variant's with its spec
     symbol's); anything before it is a Mapper usage note or other spec text."""
     R = []
-    lost = [k for k in spec if not texts.get(k, ("", ""))[1]]
+    R.append((f"PDF: {headings} symbol headings", len(texts) == headings, len(texts)))
+    lost = [k for k, (_, text) in texts.items() if not text]
     R.append(("PDF: text found for every spec symbol", not lost, lost))
-    names = {k: (texts[k][0], v[0]) for k, v in spec.items() if k in texts and _norm(texts[k][0]) != _norm(v[0])}
-    R.append(("PDF: headings match the symbol table", not names, names))
     everything = _norm(" ".join(text for _, text in texts.values()))
     wrong, extra = [], []
     for code, e in s.syms.items():
         desc = (e.findtext(NS + "description") or "").strip()
-        base = code
-        while base and base not in texts:
-            base = base.rsplit(".", 1)[0] if "." in base else ""
+        base = base_of(code, texts)
         if not base or not desc:
             continue
         text = texts[base][1]
@@ -762,10 +608,7 @@ def description_checks(s: Set, spec: dict, texts: dict) -> list:
 
 def colour_checks(s: Set, pcd, allowed_extra=frozenset()) -> list:
     """The colour table against the IOF one (PCD Rev 4, section 6)."""
-    R = []
-
-    def c(row: str, ok: object, detail: object = "") -> None:
-        R.append((row, bool(ok), detail))
+    c = Checks(s)
 
     names = [n for n, _ in s.colours]
     order = [names.index(n) for n, _ in pcd if n in names]
@@ -777,7 +620,7 @@ def colour_checks(s: Set, pcd, allowed_extra=frozenset()) -> list:
     c("PCD rev 4: CMYK values", not bad, bad)
     extra = [n for n in names if n not in dict(pcd) and n not in allowed_extra]
     c("PCD rev 4: only marked extras besides IOF colours", all("(extra)" in n for n in extra), extra)
-    return R
+    return c
 
 
 COLOUR_WORD = re.compile(
@@ -846,9 +689,7 @@ def colour_use_checks(s: Set, statements: dict, from_text: dict) -> list:
     names = [n for n, _ in s.colours]
     wrong = []
     for code, sym in s.syms.items():
-        base = code
-        while base and base not in statements:
-            base = base.rsplit(".", 1)[0] if "." in base else ""
+        base = base_of(code, statements)
         if not base:
             continue  # 799, Mapper's own
         allowed = statement_words(statements[base] or "") | from_text.get(code, (set(), ""))[0]
@@ -909,132 +750,68 @@ def ticks(s: Set, code: str) -> list[tuple[float, float]]:
     return out
 
 
-def checks(s: Set):
-    R = []
-
-    def c(row: str, ok: object, detail: object = "") -> None:
-        R.append((row, bool(ok), detail))
-
-    def has(code):
-        ok = code in s.syms
-        c(f"{code} present", ok)
-        return ok
-
-    def named(code, name):
-        c(
-            f"{code} named {name!r}",
-            has(code) and s.syms[code].get("name") == name,
-            s.syms.get(code, {}).get("name") if code in s.syms else None,
-        )
-
-    def width(row, code, w, tag="line_symbol", attr="line_width"):
-        c(
-            row,
-            code in s.syms and any(near(x, w) for x in s.widths(code, tag, attr)),
-            s.widths(code, tag, attr) if code in s.syms else "missing",
-        )
-
-    def uses(row, code, colour):
-        c(row, code in s.syms and colour in s.colour_names(code), s.colour_names(code) if code in s.syms else "missing")
-
-    def only(row, code, colours):
-        c(
-            row,
-            code in s.syms and s.colour_names(code) == set(colours),
-            s.colour_names(code) if code in s.syms else "missing",
-        )
-
+def checks(s: Set) -> list:
+    """ISOM 2017-2: the errata and values from the text and drawings."""
+    c = Checks(s)
     # ISOM errata, 20.01.2020
-    width("20.01.2020 415 line 0.14 -> 0.10 mm", "415", 0.10)
-    only("20.01.2020/2024 214 black 35%", "214", {"Black 35% area symbols"})
+    c.width("20.01.2020 415 line 0.14 -> 0.10 mm", "415", 0.10)
+    c.only("20.01.2020/2024 214 black 35%", "214", {"Black 35% area symbols"})
     for code in ("701", "703", "704", "705", "706", "708", "710", "712", "713", "715"):
-        only(f"3.7 / 2020 {code} lower purple", code, {"Lower purple for course overprint"})
+        c.only(f"3.7 / 2020 {code} lower purple", code, {"Lower purple for course overprint"})
     for code in ("702", "707", "709", "711"):
-        only(f"3.7 / 2020 {code} upper purple", code, {"Upper purple for course overprint"})
+        c.only(f"3.7 / 2020 {code} upper purple", code, {"Upper purple for course overprint"})
     # 23.01.2022
-    only("23.01.2022 416 green implementation dark green", "416.1", {"Dark green for forest edges"})
-    named("513.1", "Wall")
-    c("23.01.2022 513 renumbered (no plain 513)", "513" not in s.syms)
-    only("23.01.2022 521 large building black 50%", "521.3", {"Black 50% for large buildings"})
-    only("521 building black", "521", {"Black 100%"})
-    width("23.01.2022 601 blue north line 0.12 mm", "601.3", 0.12)
-    width("23.01.2022 601 blue north line pattern 0.12 mm", "601.4", 0.12, "pattern")
-    width("23.01.2022 709 cross hatch 0.2 mm", "709", 0.2, "pattern")
-    width("23.01.2022 709 cross hatch gap 1.2 mm", "709", 1.2, "pattern", "line_spacing")
-    c("23.01.2022 709 minimum 3 x 3 mm", near(s.mm(s.first("709", "area_symbol", "min_area")), 9.0))
+    c.only("23.01.2022 416 green implementation dark green", "416.1", {"Dark green for forest edges"})
+    c.only("23.01.2022 521 large building black 50%", "521.3", {"Black 50% for large buildings"})
+    c.only("521 building black", "521", {"Black 100%"})
+    c.width("23.01.2022 601 blue north line 0.12 mm", "601.3", 0.12)
+    c.width("23.01.2022 601 blue north line pattern 0.12 mm", "601.4", 0.12, "pattern")
+    c.width("23.01.2022 709 cross hatch 0.2 mm", "709", 0.2, "pattern")
+    c.width("23.01.2022 709 cross hatch gap 1.2 mm", "709", 1.2, "pattern", "line_spacing")
+    c.min_area("709", 9.0, "23.01.2022")  # 3 x 3 mm
     # 16.09.2022
-    named("206", "Gigantic boulder or rock pillar")
-    c("16.09.2022 206 minimum area 0.3 mm²", near(s.mm(s.first("206", "area_symbol", "min_area")), 0.3))
+    c.min_area("206", 0.3, "16.09.2022")
     # 20.01.2024
-    width("20.01.2024 104 line 0.18 -> 0.25 mm", "104", 0.25)
-    tags = [
-        p.split()[1] for e in s.syms["104"].iter(NS + "coords") for p in (e.text or "").split(";") if len(p.split()) > 1
-    ]
-    c("3.8 104 tags 0.40 mm beyond the line edge", near(max(abs(int(t)) for t in tags) / 1000, 0.125 + 0.4), tags)
-    named("105.1", "Earth wall")
-    c("20.01.2024 105 renumbered (no plain 105)", "105" not in s.syms)
-    named("105.2", "Retaining earth wall")
-    width("3.8 105.2 line 0.18 mm", "105.2", 0.18)
-    first_pt = (next(s.syms["105.2"].iter(NS + "coords")).text or "").split(";")[0].split()
+    c.width("20.01.2024 104 line 0.18 -> 0.25 mm", "104", 0.25)
+    c("3.8 104 tags 0.40 mm beyond the line edge", ys(s, "104")[-1:] == [round(0.125 + 0.4, 3)], ys(s, "104"))
+    c.width("3.8 105.2 line 0.18 mm", "105.2", 0.18)
+    x, y, _ = coords(next(s.syms["105.2"].iter(NS + "coords")))[0]
     c(
         "3.8 105.2 half dots ø0.45 shifted 0.07, every 1.0 mm",
-        near(s.mm(first_pt[0]), 0.225)
-        and near(s.mm(first_pt[1]), 0.07)
+        near(s.mm(x), 0.225)
+        and near(s.mm(y), 0.07)
         and near(s.mm(s.first("105.2", "line_symbol", "segment_length")), 1.0),
-        first_pt,
+        (x, y),
     )
-    uses("105.2 brown", "105.2", "Brown 100% line symbols")
-    named("203.1", "Rocky pit or cave")
-    named("203.2", "Dangerous pit")
+    c.uses("105.2 brown", "105.2", "Brown 100% line symbols")
     p = next(s.syms["203.2"].iter(NS + "point_symbol"))
     c(
         "p.20 203.2 ring 0.35 mm, OM 0.9 mm",
         near(s.mm(p.get("outer_width")), 0.35)
         and near(2 * s.mm(p.get("inner_radius")) + 2 * s.mm(p.get("outer_width")), 0.9),
     )
-    only("p.20 203.2 black and white", "203.2", {"Black 100%", "White over green and brown"})
-    width("20.01.2024 301 bank line 0.12 mm", "301.4", 0.12)
-    width("20.01.2024 307 outline 0.12 mm", "307.2", 0.12)
-    width("20.01.2024 308 minimum graphic 0.12 mm", "308.1", 0.12)
-    named("513.2", "Retaining wall")
-    width("3.8 513.2 line 0.14 mm", "513.2", 0.14)
-    c("20.01.2024 513.2 minimum length 1.4 mm", near(s.mm(s.first("513.2", "line_symbol", "minimum_length")), 1.4))
+    c.only("p.20 203.2 black and white", "203.2", {"Black 100%", "White over green and brown"})
+    c.width("20.01.2024 301 bank line 0.12 mm", "301.4", 0.12)
+    c.width("20.01.2024 307 outline 0.12 mm", "307.2", 0.12)
+    c.width("20.01.2024 308 minimum graphic 0.12 mm", "308.1", 0.12)
+    c.width("3.8 513.2 line 0.14 mm", "513.2", 0.14)
+    c.min_length("513.2", 1.4, "20.01.2024")
     for code in ("520.2", "520.3"):
         c(f"20.01.2024 520 alternative graphic removed ({code})", code not in s.syms)
-    not_spec = [k for k in ("104.9", "201.2", "201.9", "202.9", "203.9", "411", "502.1") if k in s.syms]
+    not_spec = [k for k in ("104.9", "201.2", "201.9", "202.9", "203.9", "502.1") if k in s.syms]
     c("no ISOM2000 / first-edition ISOM 2017 leftovers", not not_spec, not_spec)
-    common_checks(s, c)
-    only("520 yellow + green 50% (olive green)", "520", {"Olive green"})
-    named("715", "Continuing point after map exchange")
-    p = next(s.syms["715"].iter(NS + "point_symbol"))
-    c(
-        "p.39 715 ø5.0 mm (CC), 0.35 mm",
-        near(2 * s.mm(p.get("inner_radius")) + s.mm(p.get("outer_width")), 5.0)
-        and near(s.mm(p.get("outer_width")), 0.35),
-    )
+    c.only("520 yellow + green 50% (olive green)", "520", {"Olive green"})
+    c.circles("p.39 715 ø5.0 mm (CC), 0.35 mm", "715", [5.0])
     # Other spec values (ISOM 2017-2 Rev 6 text / omap-rs #15 audit)
-    width("410 minimum width 0.25 mm", "410.4", 0.25)
-    width("501 bordered with 0.1 mm", "501.2", 0.10)
-    only("501 paved area brown 50% (paved area colour)", "501.1", {"Brown 50% for paved area"})
+    c.width("410 minimum width 0.25 mm", "410.4", 0.25)
+    c.width("501 bordered with 0.1 mm", "501.2", 0.10)
+    c.only("501 paved area brown 50% (paved area colour)", "501.1", {"Brown 50% for paved area"})
     p = next(s.syms["418"].iter(NS + "point_symbol"))
     c(
         "p.29 418 ø0.6 with 0.2 mm white dot",
         near(s.mm(p.get("inner_radius")), 0.1) and near(s.mm(p.get("outer_width")), 0.2),
     )
-    named("508", "Narrow ride or linear trace through the terrain")
-    rail = {e.get("color"): e for e in s.syms["509"].iter(NS + "line_symbol")}
-    cn = {s.colours[int(need(k, "color"))][0]: e for k, e in rail.items()}
-    c(
-        "p.32 509 black 0.45 mm under white dashes 0.25 x 1.0 every 2.5 mm",
-        set(cn) == {"Black 100%", "White for railroad"}
-        and near(s.mm(cn["Black 100%"].get("line_width")), 0.45)
-        and near(s.mm(cn["White for railroad"].get("line_width")), 0.25)
-        and near(s.mm(cn["White for railroad"].get("dash_length")), 1.0)
-        and near(s.mm(cn["White for railroad"].get("break_length")), 1.5)
-        and cn["Black 100%"].find(NS + "borders") is None,
-        {k: v.attrib.get("line_width") for k, v in cn.items()},
-    )
-    named("529", "Prominent uncrossable line feature")
+    c.railway("509", "p.32")
     # Vegetation colours (the regression in Mapper PR #2524)
     for code, col in (
         ("405", "White over green and brown"),
@@ -1044,30 +821,21 @@ def checks(s: Set):
         ("401", "Yellow 100% area symbols"),
         ("403", "Yellow 50% area symbols"),
     ):
-        only(f"{code} colour", code, {col})
+        c.only(f"{code} colour", code, {col})
     for code in ("101", "102", "103"):
-        only(f"{code} brown line", code, {"Brown 100% line symbols"})
+        c.only(f"{code} brown line", code, {"Brown 100% line symbols"})
     for code in ("532", "532.1"):
-        c(
-            f"p.36 {code} stairway black, nothing between the lines",
-            s.colour_names(code) == {"Black 100%"} and s.first(code, "line_symbol", "color") == "-1",
-            s.colour_names(code),
-        )
-    coverage_checks(s, ISOM_SYMBOLS, c)
+        c.stairway("p.36", code)
     # Audit fixes (symbol pages)
-    for code, mm2 in (
-        ("214", 1.0),
-        ("405", 0.303),
-        ("404", 6.25),
-        ("404.1", 6.25),
-        ("414.1", 4.0),
-        ("522.1", 0.36),
-        ("501.1", 1.0),
-    ):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
+    for code, mm2 in {"214": 1.0, "404": 6.25, "404.1": 6.25, "405": 0.303, "408": 0.49, "408.1": 0.49}.items():
+        c.min_area(code, mm2)
+    for code, mm2 in {"408.2": 0.49, "410": 0.303, "410.1": 0.303, "410.2": 0.303, "410.3": 0.303}.items():
+        c.min_area(code, mm2)
+    for code, mm2 in {"414.1": 4.0, "501.1": 1.0, "522.1": 0.36}.items():
+        c.min_area(code, mm2)
     # 710: 3.0 mm overall = path of at least 1.0 mm + a 1.0 mm curve at each end
-    for code, ml in (("215", 1.0), ("711", 6.0), ("710", 1.0)):
-        c(f"{code} minimum length {ml} mm", near(s.mm(s.first(code, "line_symbol", "minimum_length")), ml))
+    for code, mm in {"105.1": 1.4, "215": 1.0, "710": 1.0, "711": 6.0}.items():
+        c.min_length(code, mm)
     c("501 combined: bounding line 0.1 mm", s.widths("501") == [0.1], s.widths("501"))
     c("704 font Arial", next(s.syms["704"].iter(NS + "font")).get("family") == "Arial")
     c(
@@ -1077,7 +845,7 @@ def checks(s: Set):
         and near(s.mm(s.first("523.2", "line_symbol", "line_width")), 0.16),
     )
     for code in ("401.1", "402.2", "402.3"):
-        uses(f"{code} yellow 75% option", code, "Yellow 75% area symbols")
+        c.uses(f"{code} yellow 75% option", code, "Yellow 75% area symbols")
     b = s.syms["710"].find(f"{NS}line_symbol/{NS}borders/{NS}border")
     ls = s.syms["710"].find(NS + "line_symbol")
     c(
@@ -1157,7 +925,6 @@ def checks(s: Set):
         near(s.mm(s.first("202", "line_symbol", "minimum_length")), 0.4)
         and near(max(abs(x) for x, _ in all_coords(s.syms["202.1"])) / 1000, 0.2),
     )
-    c("105.1 minimum length 1.4 mm", near(s.mm(s.first("105.1", "line_symbol", "minimum_length")), 1.4))
     for code, angle, line in (("512", 60, 0.18), ("516", 60, 0.14), ("517", 60, 0.14), ("518", 60, 0.25)):
         t = ticks(s, code)
         c(
@@ -1167,51 +934,25 @@ def checks(s: Set):
             t,
         )
     c("p.32 512.2 footbridge 1.3 mm (0.5 mm past a 0.3 mm stream)", ys(s, "512.2")[-1:] == [0.65], ys(s, "512.2"))
-    width("406 minimum width 0.4 mm (406.2)", "406.2", 0.4)
-    width("408 minimum width 0.3 mm (408.3)", "408.3", 0.3)
-    for code, mm2 in (("408", 0.49), ("408.1", 0.49), ("408.2", 0.49), ("410", 0.303)) + tuple(
-        (k, 0.303) for k in ("410.1", "410.2", "410.3")
-    ):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
-    return R
+    c.width("406 minimum width 0.4 mm (406.2)", "406.2", 0.4)
+    c.width("408 minimum width 0.3 mm (408.3)", "408.3", 0.3)
+    return c
 
 
-def checks_issprom(s: Set):
-    R = []
-
-    def c(row: str, ok: object, detail: object = "") -> None:
-        R.append((row, bool(ok), detail))
-
-    common_checks(s, c)
-    coverage_checks(s, ISSPROM_SYMBOLS, c)
+def checks_issprom(s: Set) -> list:
+    """ISSprOM 2019-2: the errata and values from the text and drawings."""
+    c = Checks(s)
     names = [n for e in s.root.iter(NS + "symbol") if (n := e.get("name"))]  # nested parts too
     junk = [n for n in names if n != n.strip() or re.search(r"\((?:[LAPT])\)?$|\r|&#13;", n)]
     c("no layout leftovers in names", not junk, junk)
 
-    def only(row, code, colours):
-        c(
-            row,
-            code in s.syms and s.colour_names(code) == set(colours),
-            s.colour_names(code) if code in s.syms else "missing",
-        )
-
-    def width(row, code, w, tag="line_symbol", attr="line_width"):
-        c(
-            row,
-            code in s.syms and any(near(x, w) for x in s.widths(code, tag, attr)),
-            s.widths(code, tag, attr) if code in s.syms else "missing",
-        )
-
-    def point(code):
-        return next(s.syms[code].iter(NS + "point_symbol"))
-
     # Errata pp. 32-34 (dates as in the table)
-    width("01.02.2024 105.1 line 0.27 mm", "105.1", 0.27)
+    c.width("01.02.2024 105.1 line 0.27 mm", "105.1", 0.27)
     c(
         "01.02.2024 105.1 dot ø0.7 mm",
         any(near(s.mm(p.get("inner_radius")), 0.35) for p in s.syms["105.1"].iter(NS + "point_symbol")),
     )
-    width("01.02.2024 105.2 new, line 0.27 mm", "105.2", 0.27)
+    c.width("01.02.2024 105.2 new, line 0.27 mm", "105.2", 0.27)
     c(
         "01.02.2024 113 dots ø0.3 mm",
         any(near(s.mm(p.get("inner_radius")), 0.15) for p in s.syms["113"].iter(NS + "point_symbol")),
@@ -1220,56 +961,40 @@ def checks_issprom(s: Set):
         "01.02.2024 210 dots ø0.25 mm",
         any(near(s.mm(p.get("inner_radius")), 0.125) for p in s.syms["210"].iter(NS + "point_symbol")),
     )
-    only("01.02.2024 214 black 35%", "214", {"Black 35% area symbols"})
+    c.only("01.02.2024 214 black 35%", "214", {"Black 35% area symbols"})
     c(
         "01.02.2024 404 dots ø0.7 mm",
         any(near(s.mm(p.get("inner_radius")), 0.35) for p in s.syms["404"].iter(NS + "point_symbol")),
     )
-    only("02.01.2022 410 green", "410", {"Green 100% area symbols"})
-    width("02.01.2022 410 minimum width 0.25 mm", "410.2", 0.25)
-    only("02.01.2022 411 new, dark green", "411", {"Dark green area symbols"})
-    width("411 hedge 0.4 mm", "411.1", 0.4)
-    width("01.02.2024 415 line 0.10 -> 0.15 mm", "415", 0.15)
-    p = point("417")
+    c.only("02.01.2022 410 green", "410", {"Green 100% area symbols"})
+    c.width("02.01.2022 410 minimum width 0.25 mm", "410.2", 0.25)
+    c.only("02.01.2022 411 new, dark green", "411", {"Dark green area symbols"})
+    c.width("411 hedge 0.4 mm", "411.1", 0.4)
+    c.width("01.02.2024 415 line 0.10 -> 0.15 mm", "415", 0.15)
+    p = next(s.syms["417"].iter(NS + "point_symbol"))
     c(
         "02.01.2022 417 ø1.2 (white mask 1.4) mm",
         near(2 * s.mm(p.get("inner_radius")) + 2 * s.mm(p.get("outer_width")), 1.2),
     )
-    c(
-        "02.01.2022 501.2 new (step at lower level)",
-        "501.2" in s.syms and s.name("501.2").startswith("Step or edge of paved area at lower level"),
-    )
-    only("501 light traffic brown 30%", "501", {"Brown 30% for paved area"})
-    width("02.01.2022 505 edge lines 0.12 mm", "505", 0.12, "border", "width")
-    rail = {s.colours[int(need(e.get("color"), "color"))][0]: e for e in s.syms["509.1"].iter(NS + "line_symbol")}
-    c(
-        "509.1 railway: black 0.45 mm, white dashes 0.25 x 1.0 / 1.5 mm",
-        near(s.mm(rail["Black 100%"].get("line_width")), 0.45)
-        and near(s.mm(rail["White for railroad"].get("line_width")), 0.25)
-        and near(s.mm(rail["White for railroad"].get("dash_length")), 1.0)
-        and near(s.mm(rail["White for railroad"].get("break_length")), 1.5),
-    )
-    width("01.02.2024 509.2 tramway 0.08 mm", "509.2", 0.08, "border", "width")
-    only("01.02.2024 509.2 tramway black 100%", "509.2", {"Black 100%"})
-    only("512.3 white stripes", "512.3", {"White stripes for area passable at two levels"})
-    only(
+    c.only("501 light traffic brown 30%", "501", {"Brown 30% for paved area"})
+    c.width("02.01.2022 505 edge lines 0.12 mm", "505", 0.12, "border", "width")
+    c.railway("509.1")
+    c.width("01.02.2024 509.2 tramway 0.08 mm", "509.2", 0.08, "border", "width")
+    c.only("01.02.2024 509.2 tramway black 100%", "509.2", {"Black 100%"})
+    c.only("512.3 white stripes", "512.3", {"White stripes for area passable at two levels"})
+    c.only(
         "p.23 512.3 over 709: 100% upper purple in the striped area",
         "512.3.1",
         {"White stripes for area passable at two levels", "Upper purple for course overprint"},
     )
-    c("16.09.2022 515 minimum length 1 mm", near(s.mm(s.first("515", "line_symbol", "minimum_length")), 1.0))
-    only("02.01.2022 521 large building black 50%", "521.3", {"Black 50% for large buildings"})
-    only("01.02.2024 533 new, black 50%", "533", {"Black 50% for large buildings"})
-    width("01.02.2024 709 bounding line 0.4 mm", "709.1", 0.4)
-    width("02.01.2022 709 cross hatch 0.2 mm", "709", 0.2, "pattern")
-    width("01.02.2024 710.1 line 0.5 mm", "710.1", 0.5)
-    p = point("715")
-    c(
-        "p.29 715 ø6.0 mm (CC), 0.35 mm",
-        near(2 * s.mm(p.get("inner_radius")) + s.mm(p.get("outer_width")), 6.0)
-        and near(s.mm(p.get("outer_width")), 0.35),
-    )
-    only("715 lower purple", "715", {"Lower purple for course overprint"})
+    c.min_length("515", 1.0, "16.09.2022")
+    c.only("02.01.2022 521 large building black 50%", "521.3", {"Black 50% for large buildings"})
+    c.only("01.02.2024 533 new, black 50%", "533", {"Black 50% for large buildings"})
+    c.width("01.02.2024 709 bounding line 0.4 mm", "709.1", 0.4)
+    c.width("02.01.2022 709 cross hatch 0.2 mm", "709", 0.2, "pattern")
+    c.width("01.02.2024 710.1 line 0.5 mm", "710.1", 0.5)
+    c.circles("p.29 715 ø6.0 mm (CC), 0.35 mm", "715", [6.0])
+    c.only("715 lower purple", "715", {"Lower purple for course overprint"})
     for code, col in (
         ("405", "White over green and brown"),
         ("406", "Green 30% area symbols"),
@@ -1278,37 +1003,26 @@ def checks_issprom(s: Set):
         ("403", "Yellow 50% area symbols"),
         ("101", "Brown 100%"),
     ):
-        only(f"{code} colour", code, {col})
+        c.only(f"{code} colour", code, {col})
 
     # Audit fixes (symbol pages)
-    def cc(code, idx=0):  # course circle diameter, centre to centre
-        p = list(s.syms[code].iter(NS + "point_symbol"))[idx]
-        return 2 * s.mm(p.get("inner_radius")) + s.mm(p.get("outer_width"))
-
-    c("p.28 703 ø6.0 mm (CC)", near(cc("703"), 6.0), cc("703"))
-    c("p.28 706 ø5.0 / ø7.0 mm (CC)", sorted([round(cc("706", 0), 3), round(cc("706", 1), 3)]) == [5.0, 7.0])
+    c.circles("p.28 703 ø6.0 mm (CC)", "703", [6.0])
+    c.circles("p.28 706 ø5.0 / ø7.0 mm (CC)", "706", [5.0, 7.0])
     c("p.28 707 dashes 2.0 / 0.5 mm", near(s.mm(s.first("707", "line_symbol", "break_length")), 0.5))
-    c("01.02.2024 513.2 minimum length 1.4 mm", near(s.mm(s.first("513.2", "line_symbol", "minimum_length")), 1.4))
-    width("p.15 310 lines 0.12 mm", "310", 0.12)
-    only("302 outline in line colour", "302.1", {"Blue 100% point and line symbols"})
-    for code, mm2 in (
-        ("206", 0.75),
-        ("301.3", 0.5),
-        ("301.4", 0.5),
-        ("402", 6.25),
-        ("404", 6.25),
-        ("501.3", 6.25),
-        ("405", 0.3),
-        ("414", 4.0),
-        ("414.1", 4.0),
-        ("520", 0.25),
-    ):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
+    c.min_length("513.2", 1.4, "01.02.2024")
+    c.width("p.15 310 lines 0.12 mm", "310", 0.12)
+    c.only("302 outline in line colour", "302.1", {"Blue 100% point and line symbols"})
+    for code, mm2 in {"206": 0.75, "301.3": 0.5, "301.4": 0.5, "402": 6.25, "404": 6.25, "405": 0.3}.items():
+        c.min_area(code, mm2)
+    for code, mm2 in {"408.1": 0.5, "408.2": 0.5, "410.1": 0.3, "410.3": 0.3, "410.4": 0.3}.items():
+        c.min_area(code, mm2)
+    for code, mm2 in {"414": 4.0, "414.1": 4.0, "501.3": 6.25, "520": 0.25, "533": 4.063}.items():
+        c.min_area(code, mm2)
     c(
         "714 minimum area 0.25 mm²",
         any(near(s.mm(e.get("min_area")), 0.25) for e in s.syms["714"].iter(NS + "area_symbol")),
     )
-    c("510 minimum length 3.75 mm", near(s.mm(s.first("510", "line_symbol", "minimum_length")), 3.75))
+    c.min_length("510", 3.75)
     c(
         "207.1 enlarged 120%",
         "207.1" in s.syms
@@ -1327,23 +1041,19 @@ def checks_issprom(s: Set):
         and near(s.mm(need(ls.get("line_width"), "lw")) + 2 * s.mm(need(b.get("shift"), "s")), 1.5)
         and s.colour_names("710.2") == {"Upper purple for course overprint"},
     )
-    only("p.18 408.2 walk with green 30% stripes", "408.2", {"Green 30% area symbols", "Green 60% area symbols"})
-    only("410.3 slow running stripes (green 30%)", "410.3", {"Green 30% area symbols", "Green 100% area symbols"})
-    only("410.4 walk stripes (green 60%)", "410.4", {"Green 60% area symbols", "Green 100% area symbols"})
-    only("401.1 yellow 75% option", "401.1", {"Yellow 75% area symbols"})
+    c.only("p.18 408.2 walk with green 30% stripes", "408.2", {"Green 30% area symbols", "Green 60% area symbols"})
+    c.only("410.3 slow running stripes (green 30%)", "410.3", {"Green 30% area symbols", "Green 100% area symbols"})
+    c.only("410.4 walk stripes (green 60%)", "410.4", {"Green 60% area symbols", "Green 100% area symbols"})
+    c.only("401.1 yellow 75% option", "401.1", {"Yellow 75% area symbols"})
     for code in ("532", "532.1", "532.8", "532.9"):
-        c(
-            f"p.27 {code} stairway black, nothing between the lines",
-            s.colour_names(code) == {"Black 100%"} and s.first(code, "line_symbol", "color") == "-1",
-            s.colour_names(code),
-        )
+        c.stairway("p.27", code)
     # 202: "For passable rock faces shown without tags the end of the line must be
     # rounded" (p. 12); 201 and tagged 202 square.
     caps = {code: s.first(code, "line_symbol", "cap_style") for code in ("201", "202", "202.1", "202.3")}
     c("p.12 202 rock face without tags: round ends", caps["202.1"] == "1" and caps["202.3"] == "1", caps)
     c("p.11-12 201, 202 with tags: square ends", all(caps[k] == "0" for k in ("201", "202")), caps)
     c("202.4 flat-ended top line removed (202.1 for rock faces without tags)", "202.4" not in s.syms)
-    only("p.22 512.1.1 single bridge triangle, black", "512.1.1", {"Black 100%"})
+    c.only("p.22 512.1.1 single bridge triangle, black", "512.1.1", {"Black 100%"})
     c(
         "512.1.1 is a rotatable point",
         "512.1.1" in s.syms
@@ -1404,8 +1114,6 @@ def checks_issprom(s: Set):
             and s.colours[int(need(stripes.get("color"), "c"))][0] == "White over green and brown"
             and near(s.mm(need(stripes.get("line_width"), "w")), 0.4),
         )
-    for code, mm2 in (("408.1", 0.5), ("408.2", 0.5), ("410.1", 0.3), ("410.3", 0.3), ("410.4", 0.3), ("533", 4.063)):
-        c(f"{code} minimum area {mm2} mm²", near(s.mm(s.first(code, "area_symbol", "min_area")), mm2))
     for code in ("414", "414.1"):
         pats = s.syms[code].findall(f"{NS}area_symbol/{NS}pattern")
         c(
@@ -1413,7 +1121,7 @@ def checks_issprom(s: Set):
             near(s.mm(need(pats[1].get("offset_along_line"), "o")) * 2, s.mm(need(pats[1].get("point_distance"), "d"))),
         )
     for code in ("501.4", "501.4.4"):
-        width(f"501 minimum width 0.35 mm (IM): {code}", code, 0.35)
+        c.width(f"501 minimum width 0.35 mm (IM): {code}", code, 0.35)
     for code in ("512.1", "512.1.1"):
         pts = sorted({(x, y) for x, y in all_coords(s.syms[code])})
         sides = sorted(round(math.dist(pts[i], pts[(i + 1) % 3]) / 1000, 3) for i in range(3)) if len(pts) == 3 else pts
@@ -1430,17 +1138,7 @@ def checks_issprom(s: Set):
             near(s.mm(need(b.get("shift"), "s")), s.mm(need(b.get("width"), "w")) / 2),
         )
     c("714.1 minimum size 0.5 mm (OM)", max(abs(x) for x, _ in all_coords(s.syms["714.1"])) == 200)
-    return R
-
-
-def all_coords(e: ET.Element) -> list[tuple[int, int]]:
-    """Every coordinate under element e (0.001 mm), in either of Mapper's notations."""
-    out = []
-    for cs in e.iter(NS + "coords"):
-        if cs.text and cs.text.strip():
-            out += [(int(v.split()[0]), int(v.split()[1])) for v in cs.text.split(";") if v.strip()]
-        out += [(int(need(c.get("x"), "x")), int(need(c.get("y"), "y"))) for c in cs.iter(NS + "coord")]
-    return out
+    return c
 
 
 def pattern_items(s: Set, code: str):
@@ -1627,9 +1325,7 @@ def north_checks(s: Set, texts: dict) -> list:
     north = {c for c, (_, t) in texts.items() if NORTH.search(t)}
     rotatable = []
     for code, sym in s.syms.items():
-        base = code
-        while base and base not in texts:
-            base = base.rsplit(".", 1)[0] if "." in base else ""
+        base = base_of(code, texts)
         if base not in north or "entrance" in s.name(code):
             continue
         top = {"1": "point_symbol", "4": "area_symbol", "8": "text_symbol"}.get(need(sym.get("type"), "type"))
@@ -1644,9 +1340,13 @@ def north_checks(s: Set, texts: dict) -> list:
 def main():
     d = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "assets" / "omapper")
     cache = Path(__file__).resolve().parent / ".cache"
-    texts = {w: spec_texts(fetch_spec(w, cache)) for w in ("ISOM", "ISSprOM")}
-    statements = {w: spec_colours(fetch_spec(w, cache)) for w in ("ISOM", "ISSprOM")}
-    pcd = pcd_table(fetch_spec("PCD", cache))
+    pdf = {w: fetch_spec(w, cache) for w in SPEC_PDFS}
+    symbols = {w: spec_symbols(pdf[w]) for w in ("ISOM", "ISSprOM")}
+    texts = {w: spec_texts(pdf[w]) for w in ("ISOM", "ISSprOM")}
+    statements = {w: spec_colours(pdf[w]) for w in ("ISOM", "ISSprOM")}
+    pcd = pcd_table(pdf["PCD"])
+    # Symbol headings (ISOM pp. 14-39, ISSprOM pp. 8-29): a check on reading the PDFs.
+    headings = {"ISOM": 113, "ISSprOM": 105}
     # Yellow 75%: not ticked for ISSprOM in the IOF table, but its 401 allows it.
     extras = {"ISOM": frozenset(), "ISSprOM": frozenset({"Yellow 75% area symbols"})}
     failed = 0
@@ -1658,11 +1358,13 @@ def main():
         R = (
             colour_checks(s, pcd[spec], extras[spec])
             + colour_use_checks(s, statements[spec], COLOURS_FROM_TEXT[spec])
+            + common_checks(s)
+            + coverage_checks(s, symbols[spec])
             + fn(s)
             + pattern_checks(s, texts[spec], TRIANGLES[spec])
             + hole_checks(s, MAPPER_HOLES[spec])
             + north_checks(s, texts[spec])
-            + description_checks(s, ISOM_SYMBOLS if spec == "ISOM" else ISSPROM_SYMBOLS, texts[spec])
+            + description_checks(s, texts[spec], headings[spec])
         )
         bad = [r for r in R if not r[1]]
         failed += len(bad)

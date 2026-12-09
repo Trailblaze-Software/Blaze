@@ -315,13 +315,13 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
             }
           }
 
-          write_to_crt(config.output_path() / "combined" / "contours.crt",
-                       SUBTRACKER(0.35, 0.36, gpkg_tracker));
+          write_crt(config.output_path() / "combined" / "contours.gpkg", config.render.map_spec,
+                    SUBTRACKER(0.35, 0.36, gpkg_tracker));
 
           combine_vege_gpkgs(combine_dirs, config.output_path() / "combined", projection.value(),
                              SUBTRACKER(0.36, 0.64, gpkg_tracker));
-          write_vegetation_crt(config.output_path() / "combined" / "vegetation.crt",
-                               SUBTRACKER(0.64, 0.65, gpkg_tracker));
+          write_crt(config.output_path() / "combined" / "vegetation.gpkg", config.render.map_spec,
+                    SUBTRACKER(0.64, 0.65, gpkg_tracker));
 
           {
             const fs::path combined_dir = config.output_path() / "combined";
@@ -336,9 +336,8 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
               combine_gpkgs(map_sources, combined_dir / "map.gpkg", "",
                             SUBTRACKER(0.0, 0.95, map_tracker));
             }
-            if (fs::exists(combined_dir / "map.gpkg")) {
-              write_to_crt(combined_dir / "map.crt", SUBTRACKER(0.95, 0.96, map_tracker));
-            }
+            write_crt(combined_dir / "map.gpkg", config.render.map_spec,
+                      SUBTRACKER(0.95, 0.96, map_tracker));
             omap::write_omap(map_sources, combined_dir / "map.omap", config.render.map_spec,
                              config.render.scale, SUBTRACKER(0.96, 1.0, map_tracker),
                              omap::default_templates(combined_dir));

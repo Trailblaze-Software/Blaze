@@ -17,7 +17,6 @@ Usage:
 """
 
 import datetime
-import math
 import os
 import sys
 import tempfile
@@ -62,6 +61,21 @@ def _find_script_dir():
 
 
 SCRIPT_DIR = _find_script_dir()
+
+
+def _load_sibling(name):
+    """Load module `name` from this script's folder. The plugin runs this script
+    with exec(), so it has no package context for relative imports."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(f"blaze_loader_{name}", str(SCRIPT_DIR / f"{name}.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load {name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 STYLES_DIR = SCRIPT_DIR / "styles"
 BLAZE_STYLES_DIR = STYLES_DIR / "blaze"
 NSW_TOPO_STYLES_DIR = STYLES_DIR / "nsw_topo"
@@ -169,14 +183,9 @@ def get_magnetic_declination(lon, lat):
     """Today's magnetic declination (degrees, east positive) by the World Magnetic
     Model in wmm.py, which reads the same WMM.COF as Blaze."""
     try:
-        # Executed via exec() by the plugin: no package context, so load the sibling from disk.
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location("blaze_loader_wmm", str(SCRIPT_DIR / "wmm.py"))
-        wmm = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(wmm)
+        wmm = _load_sibling("wmm")
         model = wmm.load_model()
-    except (OSError, ValueError, AttributeError) as e:
+    except (OSError, ImportError, ValueError) as e:
         log(f"  Magnetic declination unavailable: {e}")
         return None
     year = wmm.decimal_year(datetime.date.today())
@@ -188,18 +197,15 @@ def get_magnetic_declination(lon, lat):
 
 
 def get_grid_convergence(lon, lat, crs):
-    """Grid north relative to true north (degrees, east positive) in `crs`, from
-    the projected bearing of a short step due north, as Blaze computes it."""
-    from qgis.core import QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsPointXY, QgsProject
+    """Grid north relative to true north (degrees, east positive) in `crs`: PROJ's
+    meridian convergence, the angle Blaze computes."""
+    from qgis.core import QgsPoint
 
-    try:
-        to_grid = QgsCoordinateTransform(QgsCoordinateReferenceSystem("EPSG:4326"), crs, QgsProject.instance())
-        a = to_grid.transform(QgsPointXY(lon, lat))
-        b = to_grid.transform(QgsPointXY(lon, lat + 1e-4))
-        return -math.degrees(math.atan2(b.x() - a.x(), b.y() - a.y()))
-    except Exception as e:
-        log(f"  Grid convergence failed: {e}")
+    factors = crs.factors(QgsPoint(lon, lat))
+    if not factors.isValid():
+        log(f"  Grid convergence unavailable for {crs.authid()} - magnetic north lines will be skipped")
         return None
+    return factors.meridianConvergence()
 
 
 def get_grid_magnetic_angle(lon, lat, crs):
@@ -218,11 +224,9 @@ def get_grid_magnetic_angle(lon, lat, crs):
 
     convergence = get_grid_convergence(lon, lat, crs)
     if convergence is None:
-        log("  Grid convergence calculation failed - magnetic north lines will be skipped")
         return None
 
     gm_angle = declination - convergence
-    log(f"  Magnetic declination: {declination:.2f}°")
     log(f"  Grid convergence: {convergence:.2f}°")
     log(f"  Grid-Magnetic angle: {gm_angle:.2f}°")
     return gm_angle
@@ -1505,19 +1509,7 @@ def create_qgis_project(
                 )
             )
             if str(osm_source).lower() == "geofabrik":
-                # `create_qgis_project.py` is executed via `exec()` by the plugin, so
-                # it has no package context and cannot use relative imports.
-                # Load sibling module directly from disk instead.
-                import importlib.util
-
-                osm_regional_extract_path = SCRIPT_DIR / "osm_regional_extract.py"
-                spec = importlib.util.spec_from_file_location(
-                    "blaze_loader_osm_regional_extract", str(osm_regional_extract_path)
-                )
-                if spec is None or spec.loader is None:
-                    raise RuntimeError("Could not load osm_regional_extract.py")
-                osm_regional_extract = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(osm_regional_extract)  # type: ignore[attr-defined]
+                osm_regional_extract = _load_sibling("osm_regional_extract")
                 add_osm_layers_from_regional_extract = osm_regional_extract.add_osm_layers_from_regional_extract
 
                 def _attach_fn(group, gpkg_path, progress_callback=None, log_func=None):

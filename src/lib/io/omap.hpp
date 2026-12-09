@@ -8,15 +8,14 @@
 // its georeferencing is replaced with the data's CRS (map up magnetic north, by
 // the World Magnetic Model), and its empty map part is filled with our objects.
 //
-// Features are read from GPKG layers whose names start with an ISOM code, the
-// same convention the CRT files use ("101_Contour" -> 101, "405_Forest" -> 405).
-// The "streams" layer maps to 304 (ISSprOM: 305), as in write_to_crt().
+// Each GPKG layer is drawn with the symbol symbol_code_for_layer() gives it, as
+// in the CRT files ("101_Contour" -> 101, "405_Forest" -> 405, "streams" -> 304).
 
 #include <cpl_error.h>
 #include <ogr_spatialref.h>
 #include <ogrsf_frmts.h>
 
-#include <cctype>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
@@ -43,18 +42,11 @@
 namespace omap {
 
 // The bundled symbol set (assets/omapper) for a map specification, at the
-// specification's scale (ISOM 1:15 000, ISSprOM 1:4 000). Returns an empty path
-// if the asset directory cannot be found, so a missing asset only skips the
-// export (write_omap warns) instead of aborting the run.
+// specification's scale (ISOM 1:15 000, ISSprOM 1:4 000).
 inline fs::path symbol_set_for(MapSpec spec) {
-  const char* name =
-      spec == MapSpec::ISSprOM ? "ISSprOM 2019-2_4000.omap" : "ISOM 2017-2_15000.omap";
-  try {
-    return AssetRetriever::get_asset(fs::path("omapper") / name);
-  } catch (const std::exception& e) {
-    std::cerr << "Warning: " << e.what() << std::endl;
-    return {};
-  }
+  return AssetRetriever::get_asset(fs::path("omapper") / (spec == MapSpec::ISSprOM
+                                                              ? "ISSprOM 2019-2_4000.omap"
+                                                              : "ISOM 2017-2_15000.omap"));
 }
 
 // Mapper symbol types (symbol.h): which geometries each one can carry.
@@ -70,7 +62,6 @@ struct OmapExportStats {
   size_t skipped_unknown_layer = 0;   // features in layers with no ISOM code
   size_t skipped_missing_symbol = 0;  // ISOM code not in the symbol set
   size_t skipped_wrong_geometry = 0;  // e.g. a line on an area symbol
-  size_t skipped_degenerate = 0;      // too few points after rounding
   size_t templates = 0;               // background images referenced
 };
 
@@ -91,24 +82,6 @@ inline std::vector<OmapTemplate> default_templates(const fs::path& dir) {
           {dir / "ground_intensity.tif", false},
           {dir / "slope.tif", false},
           {dir / "fine_slope.tif", true}};
-}
-
-// "405_Forest" -> "405", "101_Contour" -> "101", "301.1_Lake" -> "301.1".
-// "streams" -> 304 Crossable watercourse in ISOM; ISSprOM has no 304, so its
-// 305 Small crossable watercourse. Anything else -> nullopt.
-inline std::optional<std::string> isom_code_for_layer(const std::string& layer,
-                                                      MapSpec spec = MapSpec::ISOM) {
-  if (layer == "streams") return spec == MapSpec::ISSprOM ? "305" : "304";
-  size_t i = 0;
-  while (i < layer.size() && std::isdigit(static_cast<unsigned char>(layer[i]))) i++;
-  if (i != 3) return std::nullopt;
-  if (i < layer.size() && layer[i] == '.') {
-    size_t j = i + 1;
-    while (j < layer.size() && std::isdigit(static_cast<unsigned char>(layer[j]))) j++;
-    if (j > i + 1) i = j;
-  }
-  if (i != layer.size() && layer[i] != '_') return std::nullopt;
-  return layer.substr(0, i);
 }
 
 namespace detail {
@@ -302,30 +275,52 @@ inline std::optional<std::string> compute_georef(const OGRSpatialReference& srs_
   return std::nullopt;
 }
 
-// Coordinates of one path part in Mapper's compact format; `closed` repeats
-// the first point and flags the last one as close point + end of part (18).
-// Returns the number of coordinates written (0 if degenerate).
-inline size_t write_part(std::ostringstream& ss, const std::vector<Coordinate2D<double>>& pts,
-                         bool closed, const Georef& g) {
-  std::vector<std::pair<long long, long long>> m;
+// A point in Mapper's map coordinates: x, y (0.001 mm on paper, y down) and
+// flags (e.g. 18: close point and end of part).
+using MapPoint = std::array<long long, 3>;
+
+// Mapper's coordinate text, "x y [flags];" per point.
+inline std::vector<MapPoint> parse_coords(const char* text) {
+  std::vector<MapPoint> out;
+  std::istringstream points(text);
+  std::string point;
+  while (std::getline(points, point, ';')) {
+    std::istringstream fields(point);
+    MapPoint p{0, 0, 0};
+    if (fields >> p[0] >> p[1]) {
+      fields >> p[2];
+      out.push_back(p);
+    }
+  }
+  return out;
+}
+
+inline std::string format_coords(const std::vector<MapPoint>& points) {
+  std::ostringstream out;
+  for (const auto& [x, y, flags] : points) {
+    out << x << ' ' << y;
+    if (flags != 0) out << ' ' << flags;
+    out << ';';
+  }
+  return out.str();
+}
+
+// Append one path part to `out`; `closed` repeats the first point and flags it
+// as close point + end of part. Adds nothing if too few points are left after
+// rounding; returns whether it added the part.
+inline bool add_part(std::vector<MapPoint>& out, const std::vector<Coordinate2D<double>>& pts,
+                     bool closed, const Georef& g) {
+  std::vector<MapPoint> m;
   m.reserve(pts.size() + 1);
   for (const auto& p : pts) {
-    auto c = g.to_map(p.x(), p.y());
-    if (m.empty() || m.back() != c) m.push_back(c);
+    const auto [x, y] = g.to_map(p.x(), p.y());
+    if (m.empty() || m.back()[0] != x || m.back()[1] != y) m.push_back({x, y, 0});
   }
-  if (closed) {
-    if (m.size() > 1 && m.back() == m.front()) m.pop_back();
-    if (m.size() < 3) return 0;
-    m.push_back(m.front());
-  } else if (m.size() < 2) {
-    return 0;
-  }
-  for (size_t i = 0; i < m.size(); i++) {
-    ss << m[i].first << ' ' << m[i].second;
-    if (i + 1 == m.size() && closed) ss << " 18";
-    ss << ';';
-  }
-  return m.size();
+  if (closed && m.size() > 1 && m.back() == m.front()) m.pop_back();
+  if (m.size() < (closed ? 3u : 2u)) return false;
+  if (closed) m.push_back({m.front()[0], m.front()[1], 18});
+  out.insert(out.end(), m.begin(), m.end());
+  return true;
 }
 
 inline bool symbol_accepts(int symbol_type, Feature::Kind kind) {
@@ -433,7 +428,7 @@ inline void enlarge(pugi::xml_node e, double k) {
       {"text", {"paragraph_spacing"}},
       {"framing", {"line_half_width", "shadow_x_offset", "shadow_y_offset"}},
       {"line_below", {"width", "distance"}},
-      {"coord", {"x", "y"}},  // a point as an element (.xmap); as text, see "coords"
+      {"coord", {"x", "y"}},  // a point written as an element; as text, see "coords"
   };
   const auto times = [](pugi::xml_attribute a, double f) {
     if (a) a = std::llround(static_cast<double>(a.as_llong()) * f);
@@ -443,20 +438,13 @@ inline void enlarge(pugi::xml_node e, double k) {
     for (const char* a : it->second) times(e.attribute(a), k);
   }
   if (name == "area_symbol") times(e.attribute("min_area"), k * k);
-  if (name == "coords") {  // "x y [flags];" per point (.omap)
-    std::istringstream points(e.child_value());
-    std::ostringstream out;
-    std::string point;
-    while (std::getline(points, point, ';')) {
-      std::istringstream fields(point);
-      long long x, y, flags;
-      if (!(fields >> x >> y)) continue;
-      out << std::llround(static_cast<double>(x) * k) << ' '
-          << std::llround(static_cast<double>(y) * k);
-      if (fields >> flags) out << ' ' << flags;
-      out << ';';
+  if (name == "coords" && *e.child_value()) {
+    std::vector<MapPoint> points = parse_coords(e.child_value());
+    for (MapPoint& p : points) {
+      p[0] = std::llround(static_cast<double>(p[0]) * k);
+      p[1] = std::llround(static_cast<double>(p[1]) * k);
     }
-    e.text() = out.str().c_str();
+    e.text() = format_coords(points).c_str();
   }
   for (pugi::xml_node c : e.children()) enlarge(c, k);
 }
@@ -533,7 +521,7 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
     for (int li = 0; li < ds->GetLayerCount(); li++) {
       OGRLayer* layer = ds->GetLayer(li);
       const std::string name = layer->GetName();
-      const std::optional<std::string> code = isom_code_for_layer(name, spec);
+      const std::optional<std::string> code = symbol_code_for_layer(name, spec);
       if (!code) {
         stats.skipped_unknown_layer += static_cast<size_t>(layer->GetFeatureCount());
         continue;
@@ -547,6 +535,11 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
           OGRSpatialReference from(*layer_srs);
           from.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
           transform.reset(OGRCreateCoordinateTransformation(&from, &*map_srs));
+          if (!transform) {
+            std::cerr << "Warning: cannot reproject layer " << name << " of " << src
+                      << " for OMAP export; skipped" << std::endl;
+            continue;
+          }
         }
       }
       layer->ResetReading();
@@ -620,35 +613,28 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
       stats.skipped_wrong_geometry++;
       continue;
     }
-    std::ostringstream coords;
-    size_t n = 0;
+    std::vector<detail::MapPoint> coords;
     if (feat.kind == detail::Feature::Kind::Point) {
       const auto [x, y] = georef.to_map(feat.parts[0][0].x(), feat.parts[0][0].y());
-      coords << x << ' ' << y << ';';
-      n = 1;
+      coords.push_back({x, y, 0});
     } else if (feat.kind == detail::Feature::Kind::Line) {
       const auto& pts = feat.parts[0];
-      const bool closed = pts.size() > 3 && pts.front() == pts.back();
-      n = detail::write_part(coords, pts, closed, georef);
+      detail::add_part(coords, pts, pts.size() > 3 && pts.front() == pts.back(), georef);
     } else {
-      for (size_t r = 0; r < feat.parts.size(); r++) {
-        const size_t written = detail::write_part(coords, feat.parts[r], true, georef);
-        if (r == 0 && written == 0) break;  // no exterior: drop the whole area
-        n += written;
+      for (const auto& ring : feat.parts) {
+        // No exterior left after rounding: drop the whole area.
+        if (!detail::add_part(coords, ring, true, georef) && coords.empty()) break;
       }
     }
-    if (n == 0) {
-      stats.skipped_degenerate++;
-      continue;
-    }
+    if (coords.empty()) continue;  // too small to draw
     const bool point = feat.kind == detail::Feature::Kind::Point;
     pugi::xml_node object = objects.append_child("object");
     object.append_attribute("type") = point ? 0 : 1;
     object.append_attribute("symbol") = sym->second.id;
     if (point) object.append_attribute("rotation") = 0;
     pugi::xml_node c = object.append_child("coords");
-    c.append_attribute("count") = n;
-    c.text() = coords.str().c_str();
+    c.append_attribute("count") = coords.size();
+    c.text() = detail::format_coords(coords).c_str();
     if (!point) {
       pugi::xml_node pattern = object.append_child("pattern");
       pattern.append_attribute("rotation") = 0;

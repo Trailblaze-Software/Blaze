@@ -371,8 +371,7 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
       }
     }
   }
-  // crt name must match gpkg name (keeping for compatibility)
-  write_to_crt(output_dir / "contours.crt", SUBTRACKER(0.785, 0.786));
+  write_crt(output_dir / "contours.gpkg", config.render.map_spec, SUBTRACKER(0.785, 0.786));
 
   // Write streams to GPKG
   {
@@ -484,7 +483,8 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
       write_vege_polygons_gpkg(vege_polygons, output_dir / "vegetation.gpkg",
                                las_file.projection().to_string(),
                                SUBTRACKER(0.92, 0.98, vege_tracker));
-      write_vegetation_crt(output_dir / "vegetation.crt", SUBTRACKER(0.98, 1.0, vege_tracker));
+      write_crt(output_dir / "vegetation.gpkg", config.render.map_spec,
+                SUBTRACKER(0.98, 1.0, vege_tracker));
     }
   }  // vege_tracker destructor advances progress to 0.88
 
