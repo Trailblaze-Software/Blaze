@@ -62,11 +62,13 @@ Blaze uses a JSON configuration file to control the processing pipeline. This fi
   "render": {
     "scale": 10000,
     "dpi": 600,
-    "map_spec": "isom"
+    "map_spec": "isom",
+    "select_form_lines": true,
+    "slope_lines": true
   },
   "colors": {
     "primitive": {
-      "brown": { "cmyk": [0, 56, 100, 18] },
+      "brown": { "cmyk": [25, 75, 100, 0] },
       "blue": { "cmyk": [100, 0, 0, 0] }
     },
     "composite": {
@@ -140,6 +142,8 @@ Output settings.
 - `scale`: Map scale (e.g., 10000 for 1:10000).
 - `dpi`: Dots per inch for the output image.
 - `map_spec`: The IOF map specification of the OpenOrienteering Mapper map (`map.omap`): `"isom"` (ISOM 2017-2, forest maps) or `"issprom"` (ISSprOM 2019-2, sprint maps). It also sets the symbol the streams get in the CRT files (304, or 305 for sprint). Default: `"isom"`. See [OpenOrienteering Mapper](openorienteering-mapper.md).
+- `select_form_lines`: Keep form lines only where they show a shape the contours either side don't, as ISOM 103 asks. See [Form lines](openorienteering-mapper.md#form-lines). This applies to the GPKG files and `map.omap`; the `_extra_contours` images still show every form line. Default: `true`.
+- `slope_lines`: Add a slope line to every depression. See [Slope lines](openorienteering-mapper.md#slope-lines). Default: `true`.
 
 ### Colors
 
@@ -148,5 +152,7 @@ Defines the color palette.
 - `primitive`: Basic colors defined by RGB or CMYK.
   - RGB example: `"red": { "rgb": [255, 0, 0, 255] }`
   - CMYK example: `"cyan": { "cmyk": [100, 0, 0, 0] }` (Values 0-100)
+  - The defaults are the IOF colours (IOF Printing and Colour Definitions, Revision 4), for example brown `[25, 75, 100, 0]`.
+  - CMYK colours are shown on screen as they look printed on coated paper, in FOGRA39 (ISO 12647-2), the printing condition the ISOM 2017-2 PDF is made for, not as the inks' complements, which would show brown as red. Blaze uses basICColor's free ISO Coated v2 300% profile for it. An RGB colour is turned into the inks that print closest to it.
 - `composite`: Mixed colors defined by percentage of other colors.
   - Example: `"light_green": { "green": 0.3 }` (30% green)

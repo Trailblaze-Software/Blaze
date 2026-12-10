@@ -321,6 +321,39 @@ https://doi.org/10.25923/prbc-s316. WMM2025 is valid until the end of 2029: repl
 
 ---
 
+## basICColor ISO Coated v2 300% ICC profile
+
+`assets/colour/ISOcoated_v2_300_bas.icc` is basICColor's profile for the FOGRA39 printing
+condition (ISO 12647-2:2004, coated paper), unmodified, as Scribus ships it. Blaze reads it
+to show CMYK colours as they print. Its licence is `assets/colour/ISOcoated_v2_300_bas.txt`,
+the zlib/libpng licence:
+
+```
+Copyright (c) 2007-2010, basICColor GmbH
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+claim that you wrote the original software. If you use this software
+in a product, an acknowledgment in the product documentation would be
+appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+```
+
+**Source:** https://github.com/scribusproject/scribus (`resources/profiles`)
+
+---
+
 ## Google Test (googletest)
 
 Google Test is licensed under the BSD 3-Clause License.

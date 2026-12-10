@@ -256,13 +256,16 @@ template <>
 struct adl_serializer<RenderConfig> {
   static RenderConfig from_json(const json& j) {
     return RenderConfig{json_number_or(j, "scale", 10000.0), json_number_or(j, "dpi", 600.0),
-                        j.value("map_spec", json("isom")).get<MapSpec>()};
+                        j.value("map_spec", json("isom")).get<MapSpec>(),
+                        j.value("select_form_lines", true), j.value("slope_lines", true)};
   }
 
   static void to_json(json& j, RenderConfig rc) {
     j["scale"] = rc.scale;
     j["dpi"] = rc.dpi;
     j["map_spec"] = rc.map_spec;
+    j["select_form_lines"] = rc.select_form_lines;
+    j["slope_lines"] = rc.slope_lines;
   }
 };
 

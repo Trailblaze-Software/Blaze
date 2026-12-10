@@ -13,4 +13,8 @@ TEST(MapSpec, SymbolCodeForLayer) {
   EXPECT_EQ(symbol_code_for_layer("Contour", MapSpec::ISOM), std::nullopt);
   EXPECT_EQ(symbol_code_for_layer("1010_Thing", MapSpec::ISOM), std::nullopt);
   EXPECT_EQ(symbol_code_for_layer("405Forest", MapSpec::ISOM), std::nullopt);
+  // Slope lines on index contours: ISSprOM's 102.2 is the contour value.
+  EXPECT_EQ(symbol_code_for_layer("102.2_Slope_Line_Index", MapSpec::ISOM), "102.2");
+  EXPECT_EQ(symbol_code_for_layer("102.1_Slope_Line_Index", MapSpec::ISSprOM), "102.1");
+  EXPECT_EQ(symbol_code_for_layer("101.1_Slope_Line", MapSpec::ISSprOM), "101.1");
 }

@@ -4,6 +4,8 @@
 
 #include "cliff/cliff.hpp"
 #include "contour/contour_gen.hpp"
+#include "contour/form_lines.hpp"
+#include "contour/slope_lines.hpp"
 #include "crt/crt.hpp"
 #include "grid/grid_ops.hpp"
 #include "grid/img_grid.hpp"
@@ -333,10 +335,32 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
     }
   }
 
-  const std::vector<Contour> trimmed_contours = trim_contours(contours, las_file.original_bounds());
+  // The contours as mapped: form lines only where they add to the contours. The
+  // images keep them all (final_img*_extra_contours.tif).
+  std::vector<std::vector<Coordinate2D<double>>> creeks;
+  for (const Stream& stream : stream_path) creeks.push_back(stream.coords);
+  const std::vector<Contour> map_contours =
+      config.render.select_form_lines
+          ? form_lines::select_form_lines(contours, config.contours, contour_dem,
+                                          config.render.map_spec, creeks)
+          : contours;
+  const std::vector<Contour> trimmed_contours =
+      trim_contours(map_contours, las_file.original_bounds());
 
   {
-    std::vector<Contour> oriented_contours = contours;
+    GPKGWriter writer((output_dir / "slope_lines.gpkg").string(), las_file.projection().to_string(),
+                      slope_lines::layer_for("101_Contour", config.render.map_spec), wkbPoint);
+    if (config.render.slope_lines) {
+      for (const slope_lines::SlopeLine& line :
+           slope_lines::place_slope_lines(map_contours, config.contours, contour_dem,
+                                          las_file.original_bounds(), config.render.map_spec)) {
+        writer.write_point(line.layer, "", line.anchor, {{"azimuth", line.azimuth()}});
+      }
+    }
+  }
+
+  {
+    std::vector<Contour> oriented_contours = map_contours;
 #pragma omp parallel for
     for (size_t i = 0; i < oriented_contours.size(); i++) {
       oriented_contours[i].orient_consistent(contour_dem);
@@ -504,11 +528,13 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
                                 GeoProjection(water.projection()));
 
   vege_color.fill(to_rgb(config.vege.background_color));
+  const RGBColor building_rgb = to_rgb(config.buildings.color);
+  const RGBColor water_rgb = to_rgb(config.water.classified_overlay_color);
 #pragma omp parallel for
   for (size_t i = 0; i < buildings.height(); i++) {
     for (size_t j = 0; j < buildings.width(); j++) {
-      if (buildings[{j, i}]) building_color[{j, i}] = to_rgb(config.buildings.color);
-      if (water[{j, i}]) water_color[{j, i}] = to_rgb(config.water.classified_overlay_color);
+      if (buildings[{j, i}]) building_color[{j, i}] = building_rgb;
+      if (water[{j, i}]) water_color[{j, i}] = water_rgb;
     }
   }
   // Overlay vegetation height-config colours on top of the open-land background.
@@ -579,7 +605,7 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
 
     for (const std::shared_ptr<ContourPoint>& point : all_contour_points) {
       if (point->slope() > 0.8) {
-        img.draw_point(*point, ColorVariant(RGBColor(0, 0, 0)), 1.5);
+        img.draw_point(*point, ColorVariant(CMYKColor(0, 0, 0, 100)), 1.5);
       }
     }
   };
@@ -626,8 +652,8 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
                       output_dir / "final_img_vector_extra_contours.tif", vector_render);
   }
 
-  omap::write_omap({output_dir / "trimmed_contours.gpkg", output_dir / "streams.gpkg",
-                    output_dir / "vegetation.gpkg"},
+  omap::write_omap({output_dir / "trimmed_contours.gpkg", output_dir / "slope_lines.gpkg",
+                    output_dir / "streams.gpkg", output_dir / "vegetation.gpkg"},
                    output_dir / "map.omap", config.render.map_spec, config.render.scale,
                    SUBTRACKER(0.99, 1.0), omap::default_templates(output_dir));
 }

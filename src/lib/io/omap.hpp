@@ -15,9 +15,11 @@
 #include <ogr_spatialref.h>
 #include <ogrsf_frmts.h>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -30,6 +32,7 @@
 #include <string_view>
 #include <vector>
 
+#include "geometry/polygon.hpp"
 #include "io/gdal_init.hpp"
 #include "io/wmm.hpp"
 #include "isom/map_spec.hpp"
@@ -56,6 +59,10 @@ struct SymbolInfo {
   int id;
   int type;
 };
+
+// Contours are drawn as smooth curves no further than this from the traced line:
+// 0.1 mm on the paper, half a contour's width (0.001 mm map units).
+inline constexpr double CURVE_TOLERANCE = 100;
 
 struct OmapExportStats {
   size_t objects = 0;
@@ -97,6 +104,7 @@ struct Feature {
   std::string code;
   enum class Kind { Point, Line, Area } kind;
   std::vector<std::vector<Coordinate2D<double>>> parts;  // area: exterior then holes
+  double azimuth = 0;  // point: where it points, degrees clockwise from grid north
 };
 
 inline void append_ring(const OGRLineString* ls, std::vector<Coordinate2D<double>>& out) {
@@ -323,6 +331,272 @@ inline bool add_part(std::vector<MapPoint>& out, const std::vector<Coordinate2D<
   return true;
 }
 
+// Make each re-entrant of a form line a dash point, where Mapper centres a dash
+// rather than a gap: "The gaps between the form line dashes must be placed on
+// reasonably straight sections of the form line" (ISOM 103), and a gap would hide
+// the re-entrant. Blaze's contours run with higher ground on the left, so a
+// re-entrant turns right. It counts if the line turns right by at least 45 degrees
+// along the dash centred on it, net: a gradual curve through many points counts
+// as much as a corner, and jitter cancels out. The dash point goes at the tip of
+// the re-entrant, the point furthest into the hill from the line across the mouth
+// around it (between the points half a dash either side); dash points are at
+// least 1.5 dashes apart. `dash` is in map units.
+inline void mark_reentrants(std::vector<MapPoint>& pts, double dash) {
+  const size_t n = pts.size();
+  if (n < 3 || !(dash > 0)) return;
+  // Along the line, and the turns before each point (right positive: Mapper's
+  // y axis points down, so a clockwise turn has a positive cross product).
+  std::vector<double> s(n, 0), turned(n + 1, 0);
+  for (size_t i = 0; i < n; i++) {
+    double turn = 0;
+    if (i > 0) {
+      s[i] = s[i - 1] +
+             std::hypot(double(pts[i][0] - pts[i - 1][0]), double(pts[i][1] - pts[i - 1][1]));
+    }
+    if (i > 0 && i + 1 < n) {
+      const double ux = double(pts[i][0] - pts[i - 1][0]), uy = double(pts[i][1] - pts[i - 1][1]);
+      const double vx = double(pts[i + 1][0] - pts[i][0]), vy = double(pts[i + 1][1] - pts[i][1]);
+      turn = std::atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    }
+    turned[i + 1] = turned[i] + turn;
+  }
+  // The points within half a dash of each point: [from, to).
+  std::vector<size_t> from(n), to(n);
+  std::vector<bool> bend(n, false);
+  for (size_t i = 0, a = 0, b = 0; i < n; i++) {
+    while (s[i] - s[a] > dash / 2) a++;
+    b = std::max(b, i + 1);
+    while (b < n && s[b] - s[i] <= dash / 2) b++;
+    from[i] = a;
+    to[i] = b;
+    bend[i] = turned[b] - turned[a] >= std::numbers::pi / 4;
+  }
+  // One dash point per run of bending points.
+  std::vector<std::pair<double, size_t>> centres;  // turn, point
+  for (size_t i = 0; i < n; i++) {
+    if (!bend[i] || (i > 0 && bend[i - 1])) continue;
+    size_t j = i;
+    while (j + 1 < n && bend[j + 1]) j++;
+    // How far `k` is into the hill (to the left: a negative cross product).
+    const auto depth = [&](size_t k) {
+      const MapPoint &a = pts[from[k]], &b = pts[to[k] - 1];
+      const double mx = double(b[0] - a[0]), my = double(b[1] - a[1]);
+      const double mouth = std::hypot(mx, my);
+      if (mouth == 0) return 0.0;
+      return -(mx * double(pts[k][1] - a[1]) - my * double(pts[k][0] - a[0])) / mouth;
+    };
+    size_t deepest = i;
+    for (size_t k = from[i]; k < to[j]; k++) {
+      if (depth(k) > depth(deepest)) deepest = k;
+    }
+    centres.emplace_back(turned[to[j]] - turned[from[i]], deepest);
+  }
+  std::sort(centres.begin(), centres.end(), std::greater<>());
+  std::vector<double> placed;
+  for (const auto& [turn, i] : centres) {
+    if (std::any_of(placed.begin(), placed.end(),
+                    [&](double p) { return std::abs(p - s[i]) < 1.5 * dash; })) {
+      continue;
+    }
+    placed.push_back(s[i]);
+    pts[i][2] |= 32;  // dash point
+  }
+}
+
+// Smooth curves for traced lines, as Mapper's own: cubic Bezier curves fitted to
+// the points within `tolerance` (Schneider, "An Algorithm for Automatically
+// Fitting Digitized Curves", Graphics Gems, 1990). Fewer nodes, smooth between
+// them; the ends and dash points stay nodes, with their flags.
+namespace curves {
+
+using Vec = Coordinate2D<double>;
+
+struct Cubic {
+  Vec p0, p1, p2, p3;
+  Vec at(double t) const {
+    const double s = 1 - t;
+    return p0 * (s * s * s) + p1 * (3 * s * s * t) + p2 * (3 * s * t * t) + p3 * (t * t * t);
+  }
+  Vec d1(double t) const {
+    const double s = 1 - t;
+    return (p1 - p0) * (3 * s * s) + (p2 - p1) * (6 * s * t) + (p3 - p2) * (3 * t * t);
+  }
+  Vec d2(double t) const {
+    return (p2 - p1 * 2 + p0) * (6 * (1 - t)) + (p3 - p2 * 2 + p1) * (6 * t);
+  }
+};
+
+// The cubic from d[first] to d[last] nearest the points between (least squares)
+// at parameters `u`, leaving along `t1` and arriving against `t2` (both unit).
+inline Cubic least_squares(const std::vector<Vec>& d, size_t first, size_t last,
+                           const std::vector<double>& u, Vec t1, Vec t2) {
+  const Vec p0 = d[first], p3 = d[last];
+  double c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
+  for (size_t i = 0; i < u.size(); i++) {
+    const double t = u[i], s = 1 - t;
+    const Vec a1 = t1 * (3 * s * s * t), a2 = t2 * (3 * s * t * t);
+    c00 += dot(a1, a1);
+    c01 += dot(a1, a2);
+    c11 += dot(a2, a2);
+    const Vec rest =
+        d[first + i] - (p0 * (s * s * s + 3 * s * s * t) + p3 * (3 * s * t * t + t * t * t));
+    x0 += dot(a1, rest);
+    x1 += dot(a2, rest);
+  }
+  const double det = c00 * c11 - c01 * c01;
+  double a = 0, b = 0;
+  if (det != 0) {
+    a = (x0 * c11 - x1 * c01) / det;
+    b = (c00 * x1 - c01 * x0) / det;
+  }
+  // A degenerate fit, or handles that pass each other along the chord (a loop):
+  // handles a third of the way along.
+  const Vec chord = p3 - p0;
+  const double length = chord.magnitude();
+  if (a < 1e-6 * length || b < 1e-6 * length ||
+      dot(t1 * a, chord) - dot(t2 * b, chord) > dot(chord, chord)) {
+    a = b = length / 3;
+  }
+  return {p0, p0 + t1 * a, p3 + t2 * b, p3};
+}
+
+// The largest squared distance of the points between from the cubic, and where.
+inline double worst(const std::vector<Vec>& d, size_t first, size_t last, const Cubic& c,
+                    const std::vector<double>& u, size_t& at) {
+  double max = 0;
+  at = (first + last) / 2;
+  for (size_t i = first + 1; i < last; i++) {
+    const Vec e = c.at(u[i - first]) - d[i];
+    if (dot(e, e) >= max) {
+      max = dot(e, e);
+      at = i;
+    }
+  }
+  return max;
+}
+
+// Whether the cubic strays further than the tolerance from the line through
+// d[first..last] anywhere, not only at the points: a curve can loop between them.
+inline bool strays(const std::vector<Vec>& d, size_t first, size_t last, const Cubic& c,
+                   double tolerance) {
+  const size_t samples = 4 * (last - first) + 4;
+  for (size_t k = 1; k < samples; k++) {
+    const Vec q = c.at(double(k) / double(samples));
+    double nearest = INFINITY;
+    for (size_t i = first; i < last && nearest >= tolerance; i++) {
+      nearest = std::min(nearest, segment_distance(q, d[i], d[i + 1]));
+    }
+    if (nearest >= tolerance) return true;
+  }
+  return false;
+}
+
+inline void fit(const std::vector<Vec>& d, size_t first, size_t last, Vec t1, Vec t2,
+                double tolerance2, std::vector<Cubic>& out) {
+  if (last - first == 1) {
+    // Handles a third of the way along, shortened if they would bulge past the
+    // tolerance (the bulge is in proportion to them).
+    const Vec chord = d[last] - d[first];
+    const double length = chord.magnitude();
+    Cubic c{d[first], d[first] + t1 * (length / 3), d[last] + t2 * (length / 3), d[last]};
+    double bulge = 0;
+    for (int k = 1; k < 32; k++) {
+      const Vec e = c.at(k / 32.0) - d[first];
+      bulge = std::max(bulge,
+                       length > 0 ? std::abs(e.x() * chord.y() - e.y() * chord.x()) / length : 0.0);
+    }
+    // (Nine tenths: the control points are rounded to whole map units.)
+    const double scale =
+        bulge * bulge > 0.81 * tolerance2 ? 0.9 * std::sqrt(tolerance2) / bulge : 1.0;
+    c.p1 = d[first] + t1 * (scale * length / 3);
+    c.p2 = d[last] + t2 * (scale * length / 3);
+    out.push_back(c);
+    return;
+  }
+  // Parameters by length along the points.
+  std::vector<double> u(last - first + 1, 0);
+  for (size_t i = first + 1; i <= last; i++) {
+    u[i - first] = u[i - first - 1] + (d[i] - d[i - 1]).magnitude();
+  }
+  for (double& v : u) v /= u.back();
+  Cubic c = least_squares(d, first, last, u, t1, t2);
+  size_t split;
+  double error = worst(d, first, last, c, u, split);
+  // If nearly there, move the parameters to the nearest points of the curve
+  // (Newton) up to four times.
+  const bool nearly = error < 4 * tolerance2;
+  for (int k = 0;; k++) {
+    if (error < tolerance2 && !strays(d, first, last, c, std::sqrt(tolerance2))) {
+      out.push_back(c);
+      return;
+    }
+    if (!nearly || k == 4) break;
+    for (size_t i = first + 1; i < last; i++) {
+      double& v = u[i - first];
+      const Vec q = c.at(v) - d[i], q1 = c.d1(v), q2 = c.d2(v);
+      const double den = dot(q1, q1) + dot(q, q2);
+      if (den != 0) v = std::clamp(v - dot(q, q1) / den, 0.0, 1.0);
+    }
+    c = least_squares(d, first, last, u, t1, t2);
+    error = worst(d, first, last, c, u, split);
+  }
+  // Split at the worst point, smooth through it.
+  const Vec centre = unit(d[split - 1] - d[split + 1]);
+  fit(d, first, split, t1, centre, tolerance2, out);
+  fit(d, split, last, centre * -1, t2, tolerance2, out);
+}
+
+}  // namespace curves
+
+// `pts` (one part: an open line, or a closed one ending in its close point) as
+// smooth curves within `tolerance` map units. Points with flags other than the
+// close point's (dash points) stay nodes.
+inline std::vector<MapPoint> to_curves(const std::vector<MapPoint>& pts, double tolerance) {
+  using curves::Vec;
+  const size_t n = pts.size();
+  if (n < 3) return pts;
+  const bool closed = (pts.back()[2] & 2) != 0;
+  std::vector<Vec> d;
+  d.reserve(n);
+  for (const MapPoint& p : pts) d.push_back({double(p[0]), double(p[1])});
+  std::vector<size_t> nodes = {0};
+  for (size_t i = 1; i + 1 < n; i++) {
+    if (pts[i][2] != 0) nodes.push_back(i);
+  }
+  nodes.push_back(n - 1);
+  // Along the line through a node (backwards, as the curve arrives).
+  const auto through = [&](size_t i) -> Vec {
+    if (i == 0 || i == n - 1) {
+      if (closed) return unit(d[n - 2] - d[1]);
+      return i == 0 ? unit(d[0] - d[1]) : unit(d[n - 2] - d[n - 1]);
+    }
+    return unit(d[i - 1] - d[i + 1]);
+  };
+  const auto round = [](Vec v) -> std::pair<long long, long long> {
+    return {std::llround(v.x()), std::llround(v.y())};
+  };
+  std::vector<MapPoint> out = {{pts[0][0], pts[0][1], pts[0][2] | 1}};
+  for (size_t k = 0; k + 1 < nodes.size(); k++) {
+    const size_t a = nodes[k], b = nodes[k + 1];
+    std::vector<curves::Cubic> cubics;
+    curves::fit(d, a, b, through(a) * -1, through(b), tolerance * tolerance, cubics);
+    for (size_t c = 0; c < cubics.size(); c++) {
+      const auto [x1, y1] = round(cubics[c].p1);
+      const auto [x2, y2] = round(cubics[c].p2);
+      out.push_back({x1, y1, 0});
+      out.push_back({x2, y2, 0});
+      const bool end_of_line = k + 2 == nodes.size() && c + 1 == cubics.size();
+      if (c + 1 == cubics.size()) {
+        out.push_back({pts[b][0], pts[b][1], end_of_line ? pts[b][2] : pts[b][2] | 1});
+      } else {
+        const auto [x, y] = round(cubics[c].p3);
+        out.push_back({x, y, 1});
+      }
+    }
+  }
+  return out;
+}
+
 inline bool symbol_accepts(int symbol_type, Feature::Kind kind) {
   switch (kind) {
     case Feature::Kind::Point:
@@ -502,6 +776,12 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
       }
     }
   }
+  // As drawn, enlarged or not.
+  const double form_line_dash = barrier.child("symbols")
+                                    .find_child_by_attribute("symbol", "code", "103")
+                                    .child("line_symbol")
+                                    .attribute("dash_length")
+                                    .as_double();
   detail::Georef georef;
   georef.scale = scale;
 
@@ -547,7 +827,14 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
       while ((f = layer->GetNextFeature()) != nullptr) {
         OGRGeometry* geom = f->GetGeometryRef();
         if (geom != nullptr && transform) geom->transform(transform.get());
+        const size_t first = features.size();
         detail::collect_geometry(geom, *code, features);
+        const int azimuth = f->GetFieldIndex("azimuth");
+        if (azimuth >= 0 && f->IsFieldSetAndNotNull(azimuth)) {
+          for (size_t k = first; k < features.size(); k++) {
+            features[k].azimuth = f->GetFieldAsDouble(azimuth);
+          }
+        }
         OGRFeature::DestroyFeature(f);
       }
     }
@@ -620,6 +907,10 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
     } else if (feat.kind == detail::Feature::Kind::Line) {
       const auto& pts = feat.parts[0];
       detail::add_part(coords, pts, pts.size() > 3 && pts.front() == pts.back(), georef);
+      if (feat.code == "103") detail::mark_reentrants(coords, form_line_dash);
+      if (feat.code == "101" || feat.code == "102" || feat.code == "103") {
+        coords = detail::to_curves(coords, CURVE_TOLERANCE);
+      }
     } else {
       for (const auto& ring : feat.parts) {
         // No exterior left after rounding: drop the whole area.
@@ -631,7 +922,11 @@ inline OmapExportStats write_omap(const std::vector<fs::path>& sources, const fs
     pugi::xml_node object = objects.append_child("object");
     object.append_attribute("type") = point ? 0 : 1;
     object.append_attribute("symbol") = sym->second.id;
-    if (point) object.append_attribute("rotation") = 0;
+    if (point) {
+      // Counter-clockwise on the paper, radians; the symbols point up unrotated.
+      const double r = std::remainder(georef.grivation_deg - feat.azimuth, 360.0);
+      object.append_attribute("rotation") = r * std::numbers::pi / 180;
+    }
     pugi::xml_node c = object.append_child("coords");
     c.append_attribute("count") = coords.size();
     c.text() = detail::format_coords(coords).c_str();

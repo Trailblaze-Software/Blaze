@@ -11,8 +11,16 @@ enum class MapSpec {
   ISSprOM,  // ISSprOM 2019-2: sprint maps (1:4 000)
 };
 
+// The scale a specification's dimensions are given at. Maps at larger scales
+// enlarge the symbols in proportion, so a size in mm at this scale is the same
+// distance on the ground whatever the map's scale.
+inline double spec_scale(MapSpec spec) { return spec == MapSpec::ISSprOM ? 4000.0 : 15000.0; }
+
+// The dash of a form line (103), mm; the gap is a tenth of it.
+inline double form_line_dash_mm(MapSpec spec) { return spec == MapSpec::ISSprOM ? 3.0 : 2.0; }
+
 // The symbol a GPKG layer is drawn with: the code its name starts with
-// ("405_Forest" -> "405", "301.1_Lake" -> "301.1"), and for "streams" 304
+// ("405_Forest" -> "405", "301.1_Lake" -> "301.1"); for "streams" 304
 // Crossable watercourse (ISSprOM, which has no 304: 305 Small crossable
 // watercourse). Anything else -> nullopt.
 inline std::optional<std::string> symbol_code_for_layer(const std::string& layer, MapSpec spec) {

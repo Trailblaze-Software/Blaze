@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <limits>
 #include <map>
 #include <optional>
@@ -159,7 +160,12 @@ std::map<double, std::vector<Contour>> generate_contours_at_heights(
                                       std::optional<T>(pad_value), saddle_policy);
 }
 
-inline std::vector<Contour> join_contours(std::vector<Contour> contours, double max_dist) {
+// Join contour ends closer than `max_dist`, and close nearly closed contours; if
+// `may_join` is given, only ends it accepts.
+inline std::vector<Contour> join_contours(
+    std::vector<Contour> contours, double max_dist,
+    const std::function<bool(const Coordinate2D<double>&, const Coordinate2D<double>&)>& may_join =
+        {}) {
   const double max_dist_sqd = max_dist * max_dist;
   // Orientation-preserving endpoint pairings only (no reversing polylines):
   //   {back_a, front_b} → append b to a; {front_a, back_b} → prepend b onto a.
@@ -215,7 +221,7 @@ inline std::vector<Contour> join_contours(std::vector<Contour> contours, double 
           const auto& endpoint_i = join.use_front_a ? pts_i.front() : pts_i.back();
           const auto& endpoint_j = join.use_front_b ? pts_j.front() : pts_j.back();
           const double dist_sqd = (endpoint_i - endpoint_j).magnitude_sqd();
-          if (dist_sqd < nearest_dist_sqd[i]) {
+          if (dist_sqd < nearest_dist_sqd[i] && (!may_join || may_join(endpoint_i, endpoint_j))) {
             nearest_dist_sqd[i] = dist_sqd;
             nearest_idx[i] = j;
             nearest_join[i] = join;
@@ -257,7 +263,7 @@ inline std::vector<Contour> join_contours(std::vector<Contour> contours, double 
       continue;
     }
     const double gap_sqd = (pts.front() - pts.back()).magnitude_sqd();
-    if (gap_sqd < max_dist_sqd) {
+    if (gap_sqd < max_dist_sqd && (!may_join || may_join(pts.front(), pts.back()))) {
       c.close_loop();
     }
   }

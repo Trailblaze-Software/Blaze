@@ -254,8 +254,6 @@ void write_to_image_tif(const GeoGrid<T>& grid, const fs::path& filename,
       }
     }
   }
-  CMYKColor cmyk = CMYKColor::FromRGB(RGBColor(255, 255, 255));
-  (void)cmyk;
   write_to_tif(result, filename, SUBTRACKER(0.5, 1.0, progress_tracker));
 }
 

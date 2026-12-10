@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cmath>
 #include <map>
 #include <ostream>
 #include <variant>
@@ -70,8 +71,10 @@ class CMYKColor : public Color {
   }
 
   CMYKColor operator*(double factor) const {
-    return CMYKColor(getCyan() * factor, getMagenta() * factor, getYellow() * factor,
-                     getBlack() * factor);
+    const auto tint = [&](unsigned char ink) {
+      return static_cast<unsigned char>(std::lround(ink * factor));
+    };
+    return CMYKColor(tint(getCyan()), tint(getMagenta()), tint(getYellow()), tint(getBlack()));
   }
 
   friend std::ostream& operator<<(std::ostream& os, const CMYKColor& c) {

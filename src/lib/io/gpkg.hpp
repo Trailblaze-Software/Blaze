@@ -61,11 +61,12 @@ class GPKGWriter {
 
  public:
   GPKGWriter(const std::string& filename, const std::string& projection,
-             const std::string& default_layer = "default")
+             const std::string& default_layer = "default",
+             OGRwkbGeometryType default_geom_type = wkbLineString)
       : dataset(filename, projection), projection(projection), default_layer_name(default_layer) {
     // Create default layer immediately if projection is valid, so the GPKG file is always valid
     if (!projection.empty()) {
-      add_layer(default_layer_name);
+      add_layer(default_layer_name, default_geom_type);
     }
   }
 
@@ -100,6 +101,14 @@ class GPKGWriter {
     }
 
     write_feature(layer, &line, polyline.name, polyline.layer, data_fields);
+  }
+
+  void write_point(
+      const std::string& layer_name, const std::string& name, const Coordinate2D<double>& point,
+      const std::map<std::string, std::variant<int, double, std::string>>& data_fields = {}) {
+    OGRLayer* layer = get_or_create_layer(layer_name, wkbPoint);
+    OGRPoint geometry(point.x(), point.y());
+    write_feature(layer, &geometry, name, layer_name, data_fields);
   }
 
   // Write a polygon (with optional holes) to the GPKG.
@@ -466,6 +475,14 @@ inline void combine_gpkgs(const std::vector<fs::path>& sources, const fs::path& 
     }
     for (int i = 0; i < src->GetLayerCount(); i++) {
       copy_gpkg_layer(dst, src->GetLayer(i), report_copy_progress);
+    }
+    // Nothing to copy (say, no slope lines anywhere): keep the empty layers, so the
+    // output is still a GeoPackage GDAL can open.
+    if (src_path == existing.back() && dst->GetLayerCount() == 0) {
+      for (int i = 0; i < src->GetLayerCount(); i++) {
+        OGRLayer* layer = src->GetLayer(i);
+        get_or_create_dst_layer(dst, layer, layer->GetName(), wkbFlatten(layer->GetGeomType()));
+      }
     }
     GDALClose(src);
   }

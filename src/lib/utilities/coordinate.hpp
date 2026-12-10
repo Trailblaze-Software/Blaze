@@ -197,6 +197,7 @@ class Coordinate2D {
 
   Coordinate2D operator+(Coordinate2D o) const { return Coordinate2D(x() + o.x(), y() + o.y()); }
   Coordinate2D operator-(Coordinate2D o) const { return Coordinate2D(x() - o.x(), y() - o.y()); }
+  Coordinate2D operator*(T k) const { return Coordinate2D(x() * k, y() * k); }
   bool operator==(const Coordinate2D& o) const { return x() == o.x() && y() == o.y(); }
 
   T magnitude_sqd() const { return x() * x() + y() * y(); }
