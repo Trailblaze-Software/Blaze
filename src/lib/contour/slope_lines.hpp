@@ -98,7 +98,7 @@ inline std::vector<SlopeLine> place_slope_lines(const std::vector<Contour>& cont
     if (!in || in->mean >= c.height()) continue;
 
     const Extent2D ext = ring_extent(ring);
-    const std::vector<Segment> near = segments.in(ext);
+    const std::vector<Segment> nearby = segments.in(ext);
     const double area = signed_area(ring);
     const double limit = std::hypot(ext.maxx - ext.minx, ext.maxy - ext.miny);
     const size_t n = ring.size();
@@ -106,7 +106,8 @@ inline std::vector<SlopeLine> place_slope_lines(const std::vector<Contour>& cont
     size_t best = 0;
     double best_score = -std::numeric_limits<double>::infinity();
     for (size_t i = 0; i < n; i += stride) {
-      const double room = detail::ray_clearance(ring[i], inward_normal(ring, i, area), near, limit);
+      const double room =
+          detail::ray_clearance(ring[i], inward_normal(ring, i, area), nearby, limit);
       // In the tile before anywhere else: the map may end at its edge.
       const double score = room + (bounds.contains(ring[i].x(), ring[i].y()) ? limit : 0);
       if (score > best_score) {
