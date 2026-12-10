@@ -158,6 +158,11 @@ struct RenderConfig {
   double dpi = 600.0;
   // Specification of the exported OpenOrienteering Mapper map (map.omap).
   MapSpec map_spec = MapSpec::ISOM;
+  // Keep form lines only where they add to the contours (in the GPKG and OMAP
+  // outputs; the _extra_contours images show them all).
+  bool select_form_lines = true;
+  // A slope line on each depression.
+  bool slope_lines = true;
 };
 
 struct WaterConfig {

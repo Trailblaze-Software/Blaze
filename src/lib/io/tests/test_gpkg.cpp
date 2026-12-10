@@ -230,6 +230,29 @@ TEST(GPKG, CombineGpkgs) {
   }
 }
 
+TEST(GPKG, CombiningNothingStillGivesAGeoPackage) {
+  // Tiles with no slope lines: empty point layers in, an empty point layer out.
+  const std::string projection =
+      R"(GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]])";
+  const fs::path a = blaze::test::unique_test_output_path("combine_empty_a", ".gpkg");
+  const fs::path b = blaze::test::unique_test_output_path("combine_empty_b", ".gpkg");
+  const fs::path out = blaze::test::unique_test_output_path("combine_empty_out", ".gpkg");
+  for (const fs::path& path : {a, b}) {
+    GPKGWriter writer(path.string(), projection, "101.1_Slope_Line", wkbPoint);
+  }
+  combine_gpkgs({a, b}, out, projection, ProgressTracker());
+
+  ensure_gdal_initialized();
+  GDALDataset* dataset =
+      (GDALDataset*)GDALOpenEx(out.string().c_str(), GDAL_OF_VECTOR, nullptr, nullptr, nullptr);
+  ASSERT_NE(dataset, nullptr);
+  ASSERT_EQ(dataset->GetLayerCount(), 1);
+  EXPECT_STREQ(dataset->GetLayer(0)->GetName(), "101.1_Slope_Line");
+  EXPECT_EQ(wkbFlatten(dataset->GetLayer(0)->GetGeomType()), wkbPoint);
+  EXPECT_EQ(dataset->GetLayer(0)->GetFeatureCount(), 0);
+  GDALClose(dataset);
+}
+
 TEST(GPKG, CombineGpkgsIncludesVegetationPolygons) {
   fs::path contours_file = blaze::test::unique_test_output_path("combine_contours_vege", ".gpkg");
   fs::path vegetation_file = blaze::test::unique_test_output_path("combine_vegetation", ".gpkg");

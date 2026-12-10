@@ -119,7 +119,12 @@
     "dpi": 600,
     // Symbol set of the exported OpenOrienteering Mapper map (map.omap):
     // "isom" (ISOM 2017-2, forest) or "issprom" (ISSprOM 2019-2, sprint).
-    "map_spec": "isom"
+    "map_spec": "isom",
+    // Keep form lines only where they show a shape the contours either side
+    // don't (in the GPKG and map.omap; the _extra_contours images show all).
+    "select_form_lines": true,
+    // A slope line on each depression.
+    "slope_lines": true
   },
   "colors": {
     "primitive": {

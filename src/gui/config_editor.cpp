@@ -246,6 +246,15 @@ ConfigEditor::ConfigEditor(QWidget* parent)
     config_changed();
   });
 
+  connect(ui->select_form_lines_checkbox, &QCheckBox::toggled, [this](bool checked) {
+    m_config->render.select_form_lines = checked;
+    config_changed();
+  });
+  connect(ui->slope_lines_checkbox, &QCheckBox::toggled, [this](bool checked) {
+    m_config->render.slope_lines = checked;
+    config_changed();
+  });
+
   connect(ui->add_las_button, &QPushButton::clicked, this, &ConfigEditor::add_las_file);
   connect(ui->add_las_folder_button, &QPushButton::clicked, this, &ConfigEditor::add_las_folder);
   connect(ui->remove_las_button, &QPushButton::clicked, this, &ConfigEditor::remove_las_file);
@@ -714,6 +723,8 @@ void ConfigEditor::set_ui_to_config(const Config& config) {
   ui->scale_dropdown->setCurrentText(double_to_string(config.render.scale).c_str());
   ui->dpi_dropdown->setCurrentText(double_to_string(config.render.dpi).c_str());
   ui->map_spec_combo->setCurrentIndex(static_cast<int>(config.render.map_spec));
+  ui->select_form_lines_checkbox->setChecked(config.render.select_form_lines);
+  ui->slope_lines_checkbox->setChecked(config.render.slope_lines);
 
   ui->process_tiles_checkbox->setChecked(
       std::find(config.processing_steps.begin(), config.processing_steps.end(),

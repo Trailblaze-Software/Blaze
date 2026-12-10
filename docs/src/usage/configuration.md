@@ -62,7 +62,9 @@ Blaze uses a JSON configuration file to control the processing pipeline. This fi
   "render": {
     "scale": 10000,
     "dpi": 600,
-    "map_spec": "isom"
+    "map_spec": "isom",
+    "select_form_lines": true,
+    "slope_lines": true
   },
   "colors": {
     "primitive": {
@@ -140,6 +142,8 @@ Output settings.
 - `scale`: Map scale (e.g., 10000 for 1:10000).
 - `dpi`: Dots per inch for the output image.
 - `map_spec`: The IOF map specification of the OpenOrienteering Mapper map (`map.omap`): `"isom"` (ISOM 2017-2, forest maps) or `"issprom"` (ISSprOM 2019-2, sprint maps). It also sets the symbol the streams get in the CRT files (304, or 305 for sprint). Default: `"isom"`. See [OpenOrienteering Mapper](openorienteering-mapper.md).
+- `select_form_lines`: Keep form lines only where they show a shape the contours either side don't, as ISOM 103 asks. See [Form lines](openorienteering-mapper.md#form-lines). This applies to the GPKG files and `map.omap`; the `_extra_contours` images still show every form line. Default: `true`.
+- `slope_lines`: Add a slope line to every depression. See [Slope lines](openorienteering-mapper.md#slope-lines). Default: `true`.
 
 ### Colors
 

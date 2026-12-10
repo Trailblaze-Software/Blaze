@@ -269,6 +269,22 @@ TEST(RenderConfig, MapSpecDefaultsToIsom) {
   EXPECT_EQ(RenderConfig{}.map_spec, MapSpec::ISOM);
 }
 
+TEST(RenderConfig, FormLinesAndSlopeLinesRoundTrip) {
+  const RenderConfig defaults = Config::Default().render;
+  EXPECT_TRUE(defaults.select_form_lines);
+  EXPECT_TRUE(defaults.slope_lines);
+  EXPECT_TRUE(RenderConfig{}.select_form_lines);
+
+  const fs::path file = blaze::test::unique_test_output_path("slope_lines_config", ".json");
+  Config config = Config::Default();
+  config.render.select_form_lines = false;
+  config.render.slope_lines = false;
+  config.write_to_file(file);
+  const RenderConfig loaded = Config::FromFile(file).render;
+  EXPECT_FALSE(loaded.select_form_lines);
+  EXPECT_FALSE(loaded.slope_lines);
+}
+
 TEST(RenderConfig, MapSpecRoundTrips) {
   const fs::path file = blaze::test::unique_test_output_path("map_spec_config", ".json");
   Config config = Config::Default();

@@ -260,6 +260,26 @@
            </item>
           </widget>
          </item>
+         <item row="4" column="0" colspan="2">
+          <widget class="QCheckBox" name="select_form_lines_checkbox">
+           <property name="text">
+            <string>Form lines only where they add to the contours</string>
+           </property>
+           <property name="toolTip">
+            <string>Keep form lines only where they show a shape the contours either side don't (ISOM 103). The _extra_contours images show them all.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="0" colspan="2">
+          <widget class="QCheckBox" name="slope_lines_checkbox">
+           <property name="text">
+            <string>Slope lines on depressions</string>
+           </property>
+           <property name="toolTip">
+            <string>One in every depression, pointing in (ISOM 101: a depression has to have at least one slope line)</string>
+           </property>
+          </widget>
+         </item>
         </layout>
        </item>
        <item>

@@ -2,13 +2,17 @@
 
 #include <omp.h>
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <iostream>
+#include <map>
+#include <optional>
 
 #include "config_input/config_input.hpp"
 #include "contour/contour.hpp"
 #include "contour/contour_gen.hpp"
+#include "contour/form_lines.hpp"
 #include "crt/crt.hpp"
 #include "grid/grid.hpp"
 #include "io/gpkg.hpp"
@@ -141,13 +145,18 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
         std::optional<std::string> projection;
 
         std::vector<fs::path> combine_dirs;
+        std::vector<Extent2D> combine_extents;
         combine_dirs.reserve(tiles.size());
         for (const Tile& t : tiles) {
           fs::path d = config.output_path() / t.output_name();
-          if (fs::exists(d)) combine_dirs.push_back(d);
+          if (fs::exists(d)) {
+            combine_dirs.push_back(d);
+            combine_extents.push_back(t.extent);
+          }
         }
 
         // Combine TIFs
+        std::vector<std::vector<Coordinate2D<double>>> map_creeks;  // the creeks on the map
         fs::create_directories(config.output_path() / "combined" / "raw_vege");
         static constexpr std::array<const char*, 16> COMBINE_TIFS = {
             {"final_img.tif", "final_img_extra_contours.tif", "final_img_vector.tif",
@@ -230,6 +239,7 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
 
             std::vector<Stream> stream_path = stream_paths(
                 smooth_ground, config.water, SUBTRACKER_HIDDEN(0.85, 0.95, file_tracker), false);
+            for (const Stream& stream : stream_path) map_creeks.push_back(stream.coords);
 
             {
               GPKGWriter writer((config.output_path() / "combined" / "streams.gpkg").string(),
@@ -265,6 +275,8 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
             ProgressTracker contour_tracker =
                 gpkg_tracker.subtracker(0.0, 0.35, "combine contours");
 
+            // The tile each contour end came from.
+            std::map<std::pair<double, double>, size_t> end_tile;
             const size_t dir_count = combine_dirs.size();
             for (size_t dir_idx = 0; dir_idx < dir_count; ++dir_idx) {
               const fs::path gpkg_path = combine_dirs[dir_idx] / "trimmed_contours.gpkg";
@@ -279,18 +291,86 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
                   SUBTRACKER(0.15 * static_cast<double>(dir_idx) / dir_count,
                              0.15 * static_cast<double>(dir_idx + 1) / dir_count, contour_tracker));
               for (Contour& contour : contours) {
+                if (contour.points().size() > 1) {
+                  end_tile[{contour.points().front().x(), contour.points().front().y()}] = dir_idx;
+                  end_tile[{contour.points().back().x(), contour.points().back().y()}] = dir_idx;
+                }
                 contours_by_height[contour.height()].push_back(contour);
               }
             }
 
+            // Form lines end where they stop adding to the contours: join only the
+            // ends a tile's edge cut, from tiles either side of it (or a closed form
+            // line's seam).
+            const double edge = 2 * config.grid.contour_dem_resolution;
+            const auto tile_edge_at = [&](const Coordinate2D<double>& p) -> std::optional<size_t> {
+              const auto it = end_tile.find({p.x(), p.y()});
+              if (it == end_tile.end()) return std::nullopt;
+              const Extent2D& e = combine_extents[it->second];
+              if (std::min({p.x() - e.minx, e.maxx - p.x(), p.y() - e.miny, e.maxy - p.y()}) >=
+                  edge) {
+                return std::nullopt;
+              }
+              return it->second;
+            };
+            const auto cut_ends = [&](const Coordinate2D<double>& a,
+                                      const Coordinate2D<double>& b) {
+              if ((a - b).magnitude_sqd() < 1e-6) return true;
+              const std::optional<size_t> ta = tile_edge_at(a), tb = tile_edge_at(b);
+              return ta && tb && *ta != *tb;
+            };
+
+            const form_lines::Rules form_line_rules =
+                form_lines::Rules::for_spec(config.render.map_spec);
+            // Each tile cut its form lines at its own creeks; near a tile's edge
+            // the map's can differ.
+            const form_lines::Creeks creeks(map_creeks);
+            // The contours, to tell the flats, where form lines are kept across creeks.
+            std::vector<const Contour*> level_contours;
+            for (const auto& [h, cs] : contours_by_height) {
+              if (form_lines::is_form_line(config.contours, h)) continue;
+              for (const Contour& c : cs) level_contours.push_back(&c);
+            }
+            const contour_geometry::SegmentIndex levels(level_contours, form_line_rules.search / 2,
+                                                        config.contours.min_interval());
+            Extent2D map_extent;
+            for (const Extent2D& e : combine_extents) {
+              map_extent.minx = std::min(map_extent.minx, e.minx);
+              map_extent.maxx = std::max(map_extent.maxx, e.maxx);
+              map_extent.miny = std::min(map_extent.miny, e.miny);
+              map_extent.maxy = std::max(map_extent.maxy, e.maxy);
+            }
             const size_t height_band_count = contours_by_height.size();
             size_t height_band_index = 0;
             contour_tracker.text_update("Joining contours");
             for (const auto& [height, contours] : contours_by_height) {
+              const bool form_line =
+                  config.render.select_form_lines &&
+                  config.contours.layer_name_from_height(height) == "103_Form_Line";
               std::vector<Contour> jc =
-                  join_contours(contours, 5 * config.grid.contour_dem_resolution);
+                  form_line
+                      ? join_contours(contours, 5 * config.grid.contour_dem_resolution, cut_ends)
+                      : join_contours(contours, 5 * config.grid.contour_dem_resolution);
               for (Contour& contour : jc) {
-                joined_contours.emplace_back(contour);
+                // A stub a tile kept at its edge that the next tile didn't carry on.
+                if (!form_line) {
+                  joined_contours.emplace_back(contour);
+                  continue;
+                }
+                if (!contour.is_loop() &&
+                    contour_geometry::length_of(contour.points()) < form_line_rules.min_length) {
+                  continue;
+                }
+                const auto flat = [&](const Coordinate2D<double>& p) {
+                  const double edge = std::min({p.x() - map_extent.minx, map_extent.maxx - p.x(),
+                                                p.y() - map_extent.miny, map_extent.maxy - p.y()});
+                  return form_lines::on_flat(levels, config.contours, form_line_rules, height, p,
+                                             edge);
+                };
+                for (Contour& piece :
+                     form_lines::cut_at(contour, creeks, form_line_rules.min_length, flat)) {
+                  joined_contours.emplace_back(std::move(piece));
+                }
               }
               ++height_band_index;
               if (height_band_count > 0) {
@@ -325,10 +405,18 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
 
           {
             const fs::path combined_dir = config.output_path() / "combined";
+            std::vector<fs::path> slope_line_sources;
+            for (const fs::path& dir : combine_dirs) {
+              slope_line_sources.push_back(dir / "slope_lines.gpkg");
+            }
+            combine_gpkgs(slope_line_sources, combined_dir / "slope_lines.gpkg",
+                          projection.value_or(""), SUBTRACKER(0.65, 0.66, gpkg_tracker));
+            // Mapper's import doesn't turn points: the slope lines are in map.omap
+            // but not map.gpkg.
             std::vector<fs::path> map_sources = {combined_dir / "contours.gpkg",
                                                  combined_dir / "streams.gpkg",
                                                  combined_dir / "vegetation.gpkg"};
-            ProgressTracker map_tracker = SUBTRACKER(0.65, 1.0, gpkg_tracker);
+            ProgressTracker map_tracker = SUBTRACKER(0.66, 1.0, gpkg_tracker);
             if (projection.has_value()) {
               combine_gpkgs(map_sources, combined_dir / "map.gpkg", projection.value(),
                             SUBTRACKER(0.0, 0.95, map_tracker));
@@ -338,6 +426,7 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
             }
             write_crt(combined_dir / "map.gpkg", config.render.map_spec,
                       SUBTRACKER(0.95, 0.96, map_tracker));
+            map_sources.push_back(combined_dir / "slope_lines.gpkg");
             omap::write_omap(map_sources, combined_dir / "map.omap", config.render.map_spec,
                              config.render.scale, SUBTRACKER(0.96, 1.0, map_tracker),
                              omap::default_templates(combined_dir));
