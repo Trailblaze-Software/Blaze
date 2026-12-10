@@ -32,6 +32,7 @@
 #include <string_view>
 #include <vector>
 
+#include "geometry/polygon.hpp"
 #include "io/gdal_init.hpp"
 #include "io/wmm.hpp"
 #include "isom/map_spec.hpp"
@@ -408,18 +409,7 @@ inline void mark_reentrants(std::vector<MapPoint>& pts, double dash) {
 // them; the ends and dash points stay nodes, with their flags.
 namespace curves {
 
-struct Vec {
-  double x, y;
-};
-inline Vec operator+(Vec a, Vec b) { return {a.x + b.x, a.y + b.y}; }
-inline Vec operator-(Vec a, Vec b) { return {a.x - b.x, a.y - b.y}; }
-inline Vec operator*(Vec a, double k) { return {a.x * k, a.y * k}; }
-inline double dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y; }
-inline double norm(Vec a) { return std::sqrt(dot(a, a)); }
-inline Vec unit(Vec a) {
-  const double n = norm(a);
-  return n > 0 ? a * (1 / n) : Vec{0, 0};
-}
+using Vec = Coordinate2D<double>;
 
 struct Cubic {
   Vec p0, p1, p2, p3;
@@ -462,7 +452,7 @@ inline Cubic least_squares(const std::vector<Vec>& d, size_t first, size_t last,
   // A degenerate fit, or handles that pass each other along the chord (a loop):
   // handles a third of the way along.
   const Vec chord = p3 - p0;
-  const double length = norm(chord);
+  const double length = chord.magnitude();
   if (a < 1e-6 * length || b < 1e-6 * length ||
       dot(t1 * a, chord) - dot(t2 * b, chord) > dot(chord, chord)) {
     a = b = length / 3;
@@ -488,19 +478,15 @@ inline double worst(const std::vector<Vec>& d, size_t first, size_t last, const 
 // Whether the cubic strays further than the tolerance from the line through
 // d[first..last] anywhere, not only at the points: a curve can loop between them.
 inline bool strays(const std::vector<Vec>& d, size_t first, size_t last, const Cubic& c,
-                   double tolerance2) {
+                   double tolerance) {
   const size_t samples = 4 * (last - first) + 4;
   for (size_t k = 1; k < samples; k++) {
     const Vec q = c.at(double(k) / double(samples));
     double nearest = INFINITY;
-    for (size_t i = first; i < last && nearest >= tolerance2; i++) {
-      const Vec s = d[i + 1] - d[i];
-      const double len2 = dot(s, s);
-      const double f = len2 > 0 ? std::clamp(dot(q - d[i], s) / len2, 0.0, 1.0) : 0.0;
-      const Vec e = q - (d[i] + s * f);
-      nearest = std::min(nearest, dot(e, e));
+    for (size_t i = first; i < last && nearest >= tolerance; i++) {
+      nearest = std::min(nearest, segment_distance(q, d[i], d[i + 1]));
     }
-    if (nearest >= tolerance2) return true;
+    if (nearest >= tolerance) return true;
   }
   return false;
 }
@@ -511,12 +497,13 @@ inline void fit(const std::vector<Vec>& d, size_t first, size_t last, Vec t1, Ve
     // Handles a third of the way along, shortened if they would bulge past the
     // tolerance (the bulge is in proportion to them).
     const Vec chord = d[last] - d[first];
-    const double length = norm(chord);
+    const double length = chord.magnitude();
     Cubic c{d[first], d[first] + t1 * (length / 3), d[last] + t2 * (length / 3), d[last]};
     double bulge = 0;
     for (int k = 1; k < 32; k++) {
       const Vec e = c.at(k / 32.0) - d[first];
-      bulge = std::max(bulge, length > 0 ? std::abs(e.x * chord.y - e.y * chord.x) / length : 0.0);
+      bulge = std::max(bulge,
+                       length > 0 ? std::abs(e.x() * chord.y() - e.y() * chord.x()) / length : 0.0);
     }
     // (Nine tenths: the control points are rounded to whole map units.)
     const double scale =
@@ -529,32 +516,29 @@ inline void fit(const std::vector<Vec>& d, size_t first, size_t last, Vec t1, Ve
   // Parameters by length along the points.
   std::vector<double> u(last - first + 1, 0);
   for (size_t i = first + 1; i <= last; i++) {
-    u[i - first] = u[i - first - 1] + norm(d[i] - d[i - 1]);
+    u[i - first] = u[i - first - 1] + (d[i] - d[i - 1]).magnitude();
   }
   for (double& v : u) v /= u.back();
   Cubic c = least_squares(d, first, last, u, t1, t2);
   size_t split;
   double error = worst(d, first, last, c, u, split);
-  if (error < tolerance2 && !strays(d, first, last, c, tolerance2)) {
-    out.push_back(c);
-    return;
-  }
-  // Nearly: move the parameters to the nearest points of the curve (Newton).
-  if (error < 4 * tolerance2) {
-    for (int k = 0; k < 4; k++) {
-      for (size_t i = first + 1; i < last; i++) {
-        double& v = u[i - first];
-        const Vec q = c.at(v) - d[i], q1 = c.d1(v), q2 = c.d2(v);
-        const double den = dot(q1, q1) + dot(q, q2);
-        if (den != 0) v = std::clamp(v - dot(q, q1) / den, 0.0, 1.0);
-      }
-      c = least_squares(d, first, last, u, t1, t2);
-      error = worst(d, first, last, c, u, split);
-      if (error < tolerance2 && !strays(d, first, last, c, tolerance2)) {
-        out.push_back(c);
-        return;
-      }
+  // If nearly there, move the parameters to the nearest points of the curve
+  // (Newton) up to four times.
+  const bool nearly = error < 4 * tolerance2;
+  for (int k = 0;; k++) {
+    if (error < tolerance2 && !strays(d, first, last, c, std::sqrt(tolerance2))) {
+      out.push_back(c);
+      return;
     }
+    if (!nearly || k == 4) break;
+    for (size_t i = first + 1; i < last; i++) {
+      double& v = u[i - first];
+      const Vec q = c.at(v) - d[i], q1 = c.d1(v), q2 = c.d2(v);
+      const double den = dot(q1, q1) + dot(q, q2);
+      if (den != 0) v = std::clamp(v - dot(q, q1) / den, 0.0, 1.0);
+    }
+    c = least_squares(d, first, last, u, t1, t2);
+    error = worst(d, first, last, c, u, split);
   }
   // Split at the worst point, smooth through it.
   const Vec centre = unit(d[split - 1] - d[split + 1]);
@@ -583,10 +567,13 @@ inline std::vector<MapPoint> to_curves(const std::vector<MapPoint>& pts, double 
   // Along the line through a node (backwards, as the curve arrives).
   const auto through = [&](size_t i) -> Vec {
     if (i == 0 || i == n - 1) {
-      if (closed) return curves::unit(d[n - 2] - d[1]);
-      return i == 0 ? curves::unit(d[0] - d[1]) : curves::unit(d[n - 2] - d[n - 1]);
+      if (closed) return unit(d[n - 2] - d[1]);
+      return i == 0 ? unit(d[0] - d[1]) : unit(d[n - 2] - d[n - 1]);
     }
-    return curves::unit(d[i - 1] - d[i + 1]);
+    return unit(d[i - 1] - d[i + 1]);
+  };
+  const auto round = [](Vec v) -> std::pair<long long, long long> {
+    return {std::llround(v.x()), std::llround(v.y())};
   };
   std::vector<MapPoint> out = {{pts[0][0], pts[0][1], pts[0][2] | 1}};
   for (size_t k = 0; k + 1 < nodes.size(); k++) {
@@ -594,9 +581,6 @@ inline std::vector<MapPoint> to_curves(const std::vector<MapPoint>& pts, double 
     std::vector<curves::Cubic> cubics;
     curves::fit(d, a, b, through(a) * -1, through(b), tolerance * tolerance, cubics);
     for (size_t c = 0; c < cubics.size(); c++) {
-      const auto round = [](Vec v) -> std::pair<long long, long long> {
-        return {std::llround(v.x), std::llround(v.y)};
-      };
       const auto [x1, y1] = round(cubics[c].p1);
       const auto [x2, y2] = round(cubics[c].p2);
       out.push_back({x1, y1, 0});

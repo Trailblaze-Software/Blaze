@@ -1,11 +1,48 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <vector>
 
 #include "assert/assert.hpp"
 #include "utilities/coordinate.hpp"
+
+inline double dot(const Coordinate2D<double>& a, const Coordinate2D<double>& b) {
+  return a.x() * b.x() + a.y() * b.y();
+}
+
+// `v` scaled to length 1 (0 stays 0).
+inline Coordinate2D<double> unit(const Coordinate2D<double>& v) {
+  const double m = v.magnitude();
+  return m > 0 ? v * (1 / m) : Coordinate2D<double>(0, 0);
+}
+
+// The unit normal to the left of unit direction `d`.
+inline Coordinate2D<double> left_of(const Coordinate2D<double>& d) { return {-d.y(), d.x()}; }
+
+// Length of the line through `pts`.
+inline double length_of(const std::vector<Coordinate2D<double>>& pts) {
+  double len = 0;
+  for (size_t i = 0; i + 1 < pts.size(); i++) len += (pts[i + 1] - pts[i]).magnitude();
+  return len;
+}
+
+// Distance from `p` to the segment `ab`.
+inline double segment_distance(const Coordinate2D<double>& p, const Coordinate2D<double>& a,
+                               const Coordinate2D<double>& b) {
+  const Coordinate2D<double> ab = b - a;
+  const double len2 = ab.magnitude_sqd();
+  const double t = len2 > 0 ? std::clamp(dot(p - a, ab) / len2, 0.0, 1.0) : 0.0;
+  return (p - (a + ab * t)).magnitude();
+}
+
+// The mean of a ring's vertices.
+inline Coordinate2D<double> centroid(const std::vector<Coordinate2D<double>>& ring) {
+  Coordinate2D<double> sum(0, 0);
+  for (const Coordinate2D<double>& p : ring) sum = sum + p;
+  return sum * (1.0 / static_cast<double>(ring.size()));
+}
 
 // Compute the signed area of a polygon ring using the shoelace formula.
 // Returns positive for CCW orientation, negative for CW.

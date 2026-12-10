@@ -341,8 +341,8 @@ TEST(Omap, SlopeLinesPointWhereTheirAzimuthSays) {
   const double E = 700000, N = 6000000;
   {
     GPKGWriter writer(gpkg.string(), utm55s_wkt(), "101.1_Slope_Line", wkbPoint);
-    writer.write_point("101.1_Slope_Line", "", {E, N}, {{"azimuth", 90.0}});            // grid east
-    writer.write_point(INDEX_SLOPE_LINE_LAYER, "", {E + 50, N}, {{"azimuth", 180.0}});  // south
+    writer.write_point("101.1_Slope_Line", "", {E, N}, {{"azimuth", 90.0}});  // grid east
+    writer.write_point("102.2_Slope_Line_Index", "", {E + 50, N}, {{"azimuth", 180.0}});  // south
   }
   ASSERT_EQ(omap::write_omap({gpkg}, out, MapSpec::ISOM, 15000, ProgressTracker()).objects, 2u);
   pugi::xml_document set_doc, doc;
@@ -413,6 +413,36 @@ TEST(Omap, FormLinesHaveADashInEachReentrant) {
   EXPECT_EQ(dash_points, (std::vector<size_t>{1, 0, 1, 0}));  // spurs and contours: none
 }
 
+namespace {
+
+// The points of `pts` that are dash points.
+std::vector<size_t> dash_points_of(const std::vector<omap::detail::MapPoint>& pts) {
+  std::vector<size_t> out;
+  for (size_t i = 0; i < pts.size(); i++) {
+    if (pts[i][2] & 32) out.push_back(i);
+  }
+  return out;
+}
+
+// A line traced every 100 map units (y down), from (0, 0) heading `heading`.
+struct Walk {
+  std::vector<omap::detail::MapPoint> pts = {{0, 0, 0}};
+  double heading;
+  double x = 0, y = 0;
+
+  // On `length` units, turning `turn` (right positive) evenly on the way.
+  void operator()(double length, double turn) {
+    for (int k = 0; k < length / 100; k++) {
+      heading += turn / (length / 100);
+      x += 100 * std::cos(heading);
+      y += 100 * std::sin(heading);
+      pts.push_back({std::llround(x), std::llround(y), 0});
+    }
+  }
+};
+
+}  // namespace
+
 TEST(Omap, ReentrantDashPointIsAtTheMiddleOfTheBend) {
   // The rounded re-entrant above, in map units at 1:15 000 (y down): the dash point
   // is where it has turned halfway, at its apex.
@@ -425,10 +455,7 @@ TEST(Omap, ReentrantDashPointIsAtTheMiddleOfTheBend) {
   for (int deg = 149; deg >= 31; deg--) add(15 * std::cos(deg * RAD), 15 * std::sin(deg * RAD));
   for (int i = 0; i <= 60; i++) add(13 + 0.5 * i, 7.5 - 0.866 * i);
   omap::detail::mark_reentrants(pts, 2000);
-  std::vector<size_t> dash_points;
-  for (size_t i = 0; i < pts.size(); i++) {
-    if (pts[i][2] & 32) dash_points.push_back(i);
-  }
+  const std::vector<size_t> dash_points = dash_points_of(pts);
   ASSERT_EQ(dash_points.size(), 1u);
   EXPECT_NEAR(static_cast<double>(pts[dash_points[0]][0]), 0, 1.5 * k);
   EXPECT_NEAR(static_cast<double>(pts[dash_points[0]][1]), -15 * k, 0.1 * k);
@@ -437,58 +464,30 @@ TEST(Omap, ReentrantDashPointIsAtTheMiddleOfTheBend) {
 TEST(Omap, ReentrantDashPointIsAtItsTipEvenNearTheEnd) {
   // A gentle right-hand bend, then a sharp re-entrant less than a dash from the
   // end of the line: the dash point is the re-entrant's tip, not on the bend.
-  std::vector<omap::detail::MapPoint> pts;
   const double RAD = std::numbers::pi / 180;
-  double x = 0, y = 0, heading = -40 * RAD;  // y down: negative is up the page
-  const auto walk = [&](double length, double turn) {
-    for (int k = 0; k < length / 100; k++) {
-      heading += turn / (length / 100);
-      x += 100 * std::cos(heading);
-      y += 100 * std::sin(heading);
-      pts.push_back({std::llround(x), std::llround(y), 0});
-    }
-  };
-  pts.push_back({0, 0, 0});
-  walk(2000, 40 * RAD);  // the bend: right, 40 degrees over a dash
+  Walk walk{.heading = -40 * RAD};  // y down: negative is up the page
+  walk(2000, 40 * RAD);             // the bend: right, 40 degrees over a dash
   walk(1000, 0);
-  const size_t tip = pts.size() - 1;
-  heading += 150 * RAD;
+  const size_t tip = walk.pts.size() - 1;
+  walk.heading += 150 * RAD;
   walk(1600, 0);
-  omap::detail::mark_reentrants(pts, 2000);
-  std::vector<size_t> dash_points;
-  for (size_t i = 0; i < pts.size(); i++) {
-    if (pts[i][2] & 32) dash_points.push_back(i);
-  }
-  EXPECT_EQ(dash_points, std::vector<size_t>{tip});
+  omap::detail::mark_reentrants(walk.pts, 2000);
+  EXPECT_EQ(dash_points_of(walk.pts), std::vector<size_t>{tip});
 }
 
 TEST(Omap, ReentrantDashPointIsAtTheSharpCornerOfABluntEnd) {
   // In along a sweep to the right, a short wall, a sharp turn back out: the turn
   // back is the tip, though the line has turned half its turn before it.
-  std::vector<omap::detail::MapPoint> pts;
   const double RAD = std::numbers::pi / 180;
-  double x = 0, y = 0, heading = -60 * RAD;
-  const auto walk = [&](double length, double turn) {
-    for (int k = 0; k < length / 100; k++) {
-      heading += turn / (length / 100);
-      x += 100 * std::cos(heading);
-      y += 100 * std::sin(heading);
-      pts.push_back({std::llround(x), std::llround(y), 0});
-    }
-  };
-  pts.push_back({0, 0, 0});
+  Walk walk{.heading = -60 * RAD};
   walk(3000, 0);
   walk(1500, 140 * RAD);  // the sweep
   walk(700, 0);           // the wall
-  const size_t tip = pts.size() - 1;
-  heading += 100 * RAD;
+  const size_t tip = walk.pts.size() - 1;
+  walk.heading += 100 * RAD;
   walk(4000, 0);
-  omap::detail::mark_reentrants(pts, 2000);
-  std::vector<size_t> dash_points;
-  for (size_t i = 0; i < pts.size(); i++) {
-    if (pts[i][2] & 32) dash_points.push_back(i);
-  }
-  EXPECT_EQ(dash_points, std::vector<size_t>{tip});
+  omap::detail::mark_reentrants(walk.pts, 2000);
+  EXPECT_EQ(dash_points_of(walk.pts), std::vector<size_t>{tip});
 }
 
 namespace {
@@ -509,22 +508,26 @@ std::vector<std::array<omap::detail::MapPoint, 4>> curves_of(
   return out;
 }
 
+using P = Coordinate2D<double>;
+
+P point_of(const omap::detail::MapPoint& p) {
+  return {static_cast<double>(p[0]), static_cast<double>(p[1])};
+}
+
+// Curve `c` at `t` (0..1).
+P bezier_at(const std::array<omap::detail::MapPoint, 4>& c, double t) {
+  const double s = 1 - t;
+  return point_of(c[0]) * (s * s * s) + point_of(c[1]) * (3 * s * s * t) +
+         point_of(c[2]) * (3 * s * t * t) + point_of(c[3]) * (t * t * t);
+}
+
 // How far `p` is from the curves.
 double distance_to(const std::vector<std::array<omap::detail::MapPoint, 4>>& curves,
                    const omap::detail::MapPoint& p) {
   double best = INFINITY;
   for (const auto& c : curves) {
-    for (int k = 0; k <= 400; k++) {
-      const double t = k / 400.0, s = 1 - t;
-      const double w[4] = {s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t};
-      double x = 0, y = 0;
-      for (int j = 0; j < 4; j++) {
-        x += w[j] * static_cast<double>(c[j][0]);
-        y += w[j] * static_cast<double>(c[j][1]);
-      }
-      best =
-          std::min(best, std::hypot(x - static_cast<double>(p[0]), y - static_cast<double>(p[1])));
-    }
+    for (int k = 0; k <= 400; k++)
+      best = std::min(best, (bezier_at(c, k / 400.0) - point_of(p)).magnitude());
   }
   return best;
 }
@@ -562,22 +565,13 @@ TEST(Omap, ContoursAreSmoothCurvesCloseToTheTrace) {
   const auto zz = curves_of(omap::detail::to_curves(zigzag, 100));
   for (const auto& c : zz) {
     for (int k = 0; k <= 50; k++) {
-      const double tt = k / 50.0, s = 1 - tt;
-      const double w[4] = {s * s * s, 3 * s * s * tt, 3 * s * tt * tt, tt * tt * tt};
-      double x = 0, y = 0;
-      for (int j = 0; j < 4; j++) {
-        x += w[j] * static_cast<double>(c[j][0]);
-        y += w[j] * static_cast<double>(c[j][1]);
-      }
+      const P q = bezier_at(c, k / 50.0);
       double nearest = INFINITY;
       for (size_t i = 0; i + 1 < zigzag.size(); i++) {
-        const double ax = zigzag[i][0], ay = zigzag[i][1];
-        const double bx = zigzag[i + 1][0] - ax, by = zigzag[i + 1][1] - ay;
-        const double f =
-            std::clamp(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by), 0.0, 1.0);
-        nearest = std::min(nearest, std::hypot(x - ax - f * bx, y - ay - f * by));
+        nearest =
+            std::min(nearest, segment_distance(q, point_of(zigzag[i]), point_of(zigzag[i + 1])));
       }
-      EXPECT_LE(nearest, 101) << "a curve strays at " << x << " " << y;
+      EXPECT_LE(nearest, 101) << "a curve strays at " << q.x() << " " << q.y();
     }
   }
 

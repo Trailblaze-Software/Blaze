@@ -4,9 +4,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <optional>
-#include <tuple>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "contour/contour.hpp"
@@ -17,22 +19,7 @@
 namespace contour_geometry {
 
 using Point = Coordinate2D<double>;
-
-inline Point scaled(const Point& v, double k) { return {v.x() * k, v.y() * k}; }
-inline double dot(const Point& a, const Point& b) { return a.x() * b.x() + a.y() * b.y(); }
-inline Point unit(const Point& v) {
-  const double m = v.magnitude();
-  return m > 0 ? scaled(v, 1 / m) : Point(0, 0);
-}
-// The unit normal to the left of direction `d`.
-inline Point left_of(const Point& d) { return {-d.y(), d.x()}; }
-
-// Length of a line through `pts`.
-inline double length_of(const std::vector<Point>& pts) {
-  double len = 0;
-  for (size_t i = 0; i + 1 < pts.size(); i++) len += (pts[i + 1] - pts[i]).magnitude();
-  return len;
-}
+using Segment = std::pair<Point, Point>;
 
 // The ground at `p`, if it is on the DEM and has data (no data is NaN).
 inline std::optional<double> sample(const GeoGrid<double>& dem, const Point& p) {
@@ -56,8 +43,15 @@ inline double distance_to_edge(const GeoGrid<double>& dem, const Point& p) {
 // The ring of a closed contour, without the repeated last point.
 inline std::vector<Point> ring_of(const Contour& c) {
   std::vector<Point> ring = c.points();
-  if (ring.size() > 1 && (ring.front() - ring.back()).magnitude_sqd() < 1e-10) ring.pop_back();
+  if (c.is_loop()) ring.pop_back();
   return ring;
+}
+
+// The unit normal at vertex `i` of `ring` pointing into it; `area` is the ring's
+// signed area (positive counter-clockwise).
+inline Point inward_normal(const std::vector<Point>& ring, size_t i, double area) {
+  const size_t n = ring.size();
+  return left_of(unit(ring[(i + 1) % n] - ring[(i + n - 1) % n])) * (area > 0 ? 1.0 : -1.0);
 }
 
 // The ground inside a closed ring: the DEM cells whose centres are inside it, or
@@ -69,50 +63,113 @@ inline std::optional<Inside> ground_inside(const GeoGrid<double>& dem,
                                            const std::vector<Point>& ring) {
   if (ring.size() < 3) return std::nullopt;
   const Extent2D ext = ring_extent(ring);
-  Point a = dem.transform().projection_to_pixel({ext.minx, ext.maxy});
-  Point b = dem.transform().projection_to_pixel({ext.maxx, ext.miny});
-  const double x0 = std::max(0.0, std::floor(std::min(a.x(), b.x())));
+  const Point a = dem.transform().projection_to_pixel({ext.minx, ext.maxy});
+  const Point b = dem.transform().projection_to_pixel({ext.maxx, ext.miny});
   const double y0 = std::max(0.0, std::floor(std::min(a.y(), b.y())));
-  const double x1 =
-      std::min(static_cast<double>(dem.width()) - 1, std::ceil(std::max(a.x(), b.x())));
   const double y1 =
       std::min(static_cast<double>(dem.height()) - 1, std::ceil(std::max(a.y(), b.y())));
   Inside in{INFINITY, -INFINITY, 0};
-  size_t n = 0;
+  size_t count = 0;
+  std::vector<double> crossings;
   for (double y = y0; y <= y1; y++) {
-    for (double x = x0; x <= x1; x++) {
-      const double v = dem[{static_cast<size_t>(x), static_cast<size_t>(y)}];
-      if (!std::isfinite(v) ||
-          !point_in_ring(dem.transform().pixel_to_projection({x + 0.5, y + 0.5}), ring)) {
-        continue;
+    // Where the ring crosses the row of cell centres; inside between pairs, as
+    // point_in_ring has it.
+    const double py = dem.transform().pixel_to_projection({0.5, y + 0.5}).y();
+    crossings.clear();
+    for (size_t i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {
+      const Point &p = ring[i], &q = ring[j];
+      if ((p.y() > py) != (q.y() > py)) {
+        crossings.push_back((q.x() - p.x()) * (py - p.y()) / (q.y() - p.y()) + p.x());
       }
-      in.min = std::min(in.min, v);
-      in.max = std::max(in.max, v);
-      in.mean += v;
-      n++;
+    }
+    std::sort(crossings.begin(), crossings.end());
+    for (size_t k = 0; k + 1 < crossings.size(); k += 2) {
+      // Cells with crossings[k] <= centre < crossings[k + 1] (a cell either side
+      // of the range is checked too, against rounding).
+      const double from = dem.transform().projection_to_pixel({crossings[k], py}).x() - 0.5;
+      const double to = dem.transform().projection_to_pixel({crossings[k + 1], py}).x() - 0.5;
+      for (double x = std::max(0.0, std::floor(std::min(from, to)));
+           x <= std::min(static_cast<double>(dem.width()) - 1, std::ceil(std::max(from, to)));
+           x++) {
+        const double cx = dem.transform().pixel_to_projection({x + 0.5, y + 0.5}).x();
+        if (cx < crossings[k] || cx >= crossings[k + 1]) continue;
+        const double v = dem[{static_cast<size_t>(x), static_cast<size_t>(y)}];
+        if (!std::isfinite(v)) continue;
+        in.min = std::min(in.min, v);
+        in.max = std::max(in.max, v);
+        in.mean += v;
+        count++;
+      }
     }
   }
-  if (n == 0) {
-    Point centroid(0, 0);
-    for (const Point& p : ring) centroid = centroid + p;
-    const std::optional<double> v = sample(dem, scaled(centroid, 1.0 / ring.size()));
+  if (count == 0) {
+    const std::optional<double> v = sample(dem, centroid(ring));
     if (!v) return std::nullopt;
     return Inside{*v, *v, *v};
   }
-  in.mean /= static_cast<double>(n);
+  in.mean /= static_cast<double>(count);
   return in;
 }
 
-// Distance from `p` to the segment `ab`.
-inline double segment_distance(const Point& p, const Point& a, const Point& b) {
-  const Point ab = b - a;
-  const double len2 = ab.magnitude_sqd();
-  const double t = len2 > 0 ? std::clamp(dot(p - a, ab) / len2, 0.0, 1.0) : 0.0;
-  return (p - (a + scaled(ab, t))).magnitude();
-}
+// Line segments bucketed in square cells, to find those near a place.
+class SegmentGrid {
+ public:
+  explicit SegmentGrid(double cell) : m_cell(cell) {}
 
-// The contour segments at each height, bucketed in square cells, to find the
-// nearest contour at a height.
+  void add(const Point& a, const Point& b) {
+    const size_t s = m_segments.size();
+    m_segments.emplace_back(a, b);
+    for_cells(a, b, [&](uint64_t key) {
+      m_cells[key].push_back(s);
+      return false;
+    });
+  }
+
+  // Calls `f` with each segment in a cell the box of a..b covers (some more than
+  // once), until it returns true; whether it did.
+  template <typename F>
+  bool any_near(const Point& a, const Point& b, F&& f) const {
+    return for_cells(a, b, [&](uint64_t key) {
+      const auto it = m_cells.find(key);
+      return it != m_cells.end() && std::any_of(it->second.begin(), it->second.end(),
+                                                [&](size_t s) { return f(m_segments[s]); });
+    });
+  }
+
+  // The segments in the cells `ext` covers.
+  std::vector<Segment> in(const Extent2D& ext) const {
+    std::vector<size_t> found;
+    for_cells({ext.minx, ext.miny}, {ext.maxx, ext.maxy}, [&](uint64_t key) {
+      if (const auto it = m_cells.find(key); it != m_cells.end()) {
+        found.insert(found.end(), it->second.begin(), it->second.end());
+      }
+      return false;
+    });
+    std::sort(found.begin(), found.end());
+    found.erase(std::unique(found.begin(), found.end()), found.end());
+    std::vector<Segment> out;
+    for (const size_t s : found) out.push_back(m_segments[s]);
+    return out;
+  }
+
+ private:
+  template <typename F>
+  bool for_cells(const Point& a, const Point& b, F&& f) const {
+    const auto cell = [&](double v) { return static_cast<int32_t>(std::floor(v / m_cell)); };
+    for (int32_t cx = cell(std::min(a.x(), b.x())); cx <= cell(std::max(a.x(), b.x())); cx++) {
+      for (int32_t cy = cell(std::min(a.y(), b.y())); cy <= cell(std::max(a.y(), b.y())); cy++) {
+        if (f(uint64_t(uint32_t(cx)) << 32 | uint32_t(cy))) return true;
+      }
+    }
+    return false;
+  }
+
+  double m_cell;
+  std::vector<Segment> m_segments;
+  std::unordered_map<uint64_t, std::vector<size_t>> m_cells;
+};
+
+// The contour segments at each height, to find the nearest contour at a height.
 class SegmentIndex {
  public:
   struct Nearest {
@@ -122,50 +179,35 @@ class SegmentIndex {
 
   // `level_step` is the spacing of the traced heights (they are its multiples).
   SegmentIndex(const std::vector<const Contour*>& contours, double cell, double level_step)
-      : m_cell(cell), m_step(level_step) {
+      : m_step(level_step) {
     for (const Contour* c : contours) {
       const auto& pts = c->points();
-      const long long level = level_of(c->height());
-      for (size_t i = 0; i + 1 < pts.size(); i++) {
-        const Point& a = pts[i];
-        const Point& b = pts[i + 1];
-        const long long cx0 = cell_of(std::min(a.x(), b.x())),
-                        cx1 = cell_of(std::max(a.x(), b.x()));
-        const long long cy0 = cell_of(std::min(a.y(), b.y())),
-                        cy1 = cell_of(std::max(a.y(), b.y()));
-        for (long long cx = cx0; cx <= cx1; cx++) {
-          for (long long cy = cy0; cy <= cy1; cy++) m_cells[{level, cx, cy}].push_back({a, b});
-        }
-      }
+      SegmentGrid& grid = m_levels.try_emplace(level_of(c->height()), cell).first->second;
+      for (size_t i = 0; i + 1 < pts.size(); i++) grid.add(pts[i], pts[i + 1]);
     }
   }
 
   // The nearest segment at `height` within `max_distance` of `p`.
   std::optional<Nearest> nearest(double height, const Point& p, double max_distance) const {
-    const long long level = level_of(height);
+    const auto level = m_levels.find(level_of(height));
+    if (level == m_levels.end()) return std::nullopt;
     std::optional<Nearest> best;
-    for (long long cx = cell_of(p.x() - max_distance); cx <= cell_of(p.x() + max_distance); cx++) {
-      for (long long cy = cell_of(p.y() - max_distance); cy <= cell_of(p.y() + max_distance);
-           cy++) {
-        const auto it = m_cells.find({level, cx, cy});
-        if (it == m_cells.end()) continue;
-        for (const auto& [a, b] : it->second) {
-          const double d = segment_distance(p, a, b);
-          if (d <= max_distance && (!best || d < best->distance)) best = Nearest{d, unit(b - a)};
-        }
+    const Point reach(max_distance, max_distance);
+    level->second.any_near(p - reach, p + reach, [&](const Segment& s) {
+      const double d = segment_distance(p, s.first, s.second);
+      if (d <= max_distance && (!best || d < best->distance)) {
+        best = Nearest{d, unit(s.second - s.first)};
       }
-    }
+      return false;
+    });
     return best;
   }
 
  private:
   long long level_of(double height) const { return std::llround(height / m_step); }
-  long long cell_of(double v) const { return static_cast<long long>(std::floor(v / m_cell)); }
 
-  double m_cell;
   double m_step;
-  std::map<std::tuple<long long, long long, long long>, std::vector<std::pair<Point, Point>>>
-      m_cells;
+  std::map<long long, SegmentGrid> m_levels;
 };
 
 }  // namespace contour_geometry

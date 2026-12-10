@@ -349,10 +349,11 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
 
   {
     GPKGWriter writer((output_dir / "slope_lines.gpkg").string(), las_file.projection().to_string(),
-                      slope_lines::layer_for("101_Contour"), wkbPoint);
+                      slope_lines::layer_for("101_Contour", config.render.map_spec), wkbPoint);
     if (config.render.slope_lines) {
-      for (const slope_lines::SlopeLine& line : slope_lines::place_slope_lines(
-               map_contours, config.contours, contour_dem, las_file.original_bounds())) {
+      for (const slope_lines::SlopeLine& line :
+           slope_lines::place_slope_lines(map_contours, config.contours, contour_dem,
+                                          las_file.original_bounds(), config.render.map_spec)) {
         writer.write_point(line.layer, "", line.anchor, {{"azimuth", line.azimuth()}});
       }
     }
@@ -527,11 +528,13 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
                                 GeoProjection(water.projection()));
 
   vege_color.fill(to_rgb(config.vege.background_color));
+  const RGBColor building_rgb = to_rgb(config.buildings.color);
+  const RGBColor water_rgb = to_rgb(config.water.classified_overlay_color);
 #pragma omp parallel for
   for (size_t i = 0; i < buildings.height(); i++) {
     for (size_t j = 0; j < buildings.width(); j++) {
-      if (buildings[{j, i}]) building_color[{j, i}] = to_rgb(config.buildings.color);
-      if (water[{j, i}]) water_color[{j, i}] = to_rgb(config.water.classified_overlay_color);
+      if (buildings[{j, i}]) building_color[{j, i}] = building_rgb;
+      if (water[{j, i}]) water_color[{j, i}] = water_rgb;
     }
   }
   // Overlay vegetation height-config colours on top of the open-land background.

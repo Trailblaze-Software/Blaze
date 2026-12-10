@@ -37,25 +37,27 @@ ContourConfigs configs() {
                          {"index", ContourConfig{25.0, 1, brown, 0.25}}});
 }
 
-bool is_form_line(const Contour& c) {
-  return configs().layer_name_from_height(c.height()) == "103_Form_Line";
-}
-
 std::vector<Contour> form_lines_of(const std::vector<Contour>& contours) {
   std::vector<Contour> out;
   for (const Contour& c : contours) {
-    if (is_form_line(c)) out.push_back(c);
+    if (form_lines::is_form_line(configs(), c.height())) out.push_back(c);
   }
   return out;
 }
 
-double length_of(const Contour& c) {
-  double len = 0;
-  for (size_t i = 0; i + 1 < c.points().size(); i++) {
-    len += (c.points()[i + 1] - c.points()[i]).magnitude();
-  }
-  return len;
+double length_of(const Contour& c) { return length_of(c.points()); }
+
+// Contours at 5 m (x = 100) and 10 m (x = 200), but the ground rises steeply to
+// 7.5 m by x = 120 and then gently: a terrace only the 7.5 m form line shows.
+double terrace(double x, double) {
+  if (x < 100) return 0.05 * x;
+  if (x < 120) return 5 + 0.125 * (x - 100);
+  if (x < 200) return 7.5 + 2.5 * (x - 120) / 80;
+  return 10 + 0.05 * (x - 200);
 }
+
+// Never on a flat.
+bool nowhere(const Point&) { return false; }
 
 // A slope of 5 m per 100 m, rising to the east, with a gully cut into it around
 // (160, 150) that bends the 7.5 m form line far up it and the contours either
@@ -98,15 +100,7 @@ TEST(FormLines, KeepsThemOnFlats) {
 }
 
 TEST(FormLines, KeepsATerrace) {
-  // Contours at 5 m (x = 100) and 10 m (x = 200), but the ground rises steeply
-  // to 7.5 m by x = 120 and then gently: the 7.5 m form line shows the terrace.
-  auto profile = [](double x, double) {
-    if (x < 100) return 0.05 * x;
-    if (x < 120) return 5 + 0.125 * (x - 100);
-    if (x < 200) return 7.5 + 2.5 * (x - 120) / 80;
-    return 10 + 0.05 * (x - 200);
-  };
-  const GeoGrid<double> dem = dem_of(400, 300, 5, profile);
+  const GeoGrid<double> dem = dem_of(400, 300, 5, terrace);
   const std::vector<Contour> all = generate_contours(dem, configs(), ProgressTracker());
   const std::vector<Contour> kept =
       form_lines::select_form_lines(all, configs(), dem, MapSpec::ISOM);
@@ -144,12 +138,12 @@ TEST(FormLines, OnlyOneBetweenNeighbouringContours) {
   const std::vector<Contour> all = generate_contours(dem, fine, ProgressTracker());
   std::set<double> before, after;
   for (const Contour& c : all) {
-    if (fine.layer_name_from_height(c.height()) == "103_Form_Line") before.insert(c.height());
+    if (form_lines::is_form_line(fine, c.height())) before.insert(c.height());
   }
   EXPECT_EQ(before, (std::set<double>{1.25, 2.5, 3.75, 6.25, 7.5, 8.75, 11.25, 12.5, 13.75, 16.25,
                                       17.5, 18.75}));
   for (const Contour& c : form_lines::select_form_lines(all, fine, dem, MapSpec::ISOM)) {
-    if (fine.layer_name_from_height(c.height()) == "103_Form_Line") after.insert(c.height());
+    if (form_lines::is_form_line(fine, c.height())) after.insert(c.height());
   }
   EXPECT_EQ(after, std::set<double>{8.75});
 }
@@ -201,15 +195,9 @@ TEST(FormLines, LeavesAGullyWithACreekToTheCreek) {
 }
 
 TEST(FormLines, CutAtACreekAndKeptWhereStillWorthIt) {
-  // The terrace above: a creek across the form line cuts it in two, each still
-  // showing the terrace; one beside it changes nothing.
-  auto profile = [](double x, double) {
-    if (x < 100) return 0.05 * x;
-    if (x < 120) return 5 + 0.125 * (x - 100);
-    if (x < 200) return 7.5 + 2.5 * (x - 120) / 80;
-    return 10 + 0.05 * (x - 200);
-  };
-  const GeoGrid<double> dem = dem_of(400, 300, 5, profile);
+  // The terrace: a creek across the form line cuts it in two, each still showing
+  // the terrace; one beside it changes nothing.
+  const GeoGrid<double> dem = dem_of(400, 300, 5, terrace);
   const std::vector<Contour> all = generate_contours(dem, configs(), ProgressTracker());
   const std::vector<std::vector<Point>> across = {{{300, 150}, {0, 150}}};
   const std::vector<Contour> cut =
@@ -246,11 +234,12 @@ TEST(FormLines, CutAtCreeksKeepsLongEnoughPieces) {
   const form_lines::Creeks creeks({{{100, -100}, {100, 100}}});
   std::vector<Point> line;
   for (int x = 0; x <= 300; x += 5) line.push_back({double(x), 0});
-  const auto cut = form_lines::cut_at(Contour(7.5, std::vector<Point>(line)), creeks, 63);
+  const auto cut = form_lines::cut_at(Contour(7.5, std::vector<Point>(line)), creeks, 63, nowhere);
   ASSERT_EQ(cut.size(), 2u);
   EXPECT_DOUBLE_EQ(cut[0].points().back().x(), 95);
   EXPECT_DOUBLE_EQ(cut[1].points().front().x(), 105);
-  EXPECT_EQ(form_lines::cut_at(Contour(7.5, std::vector<Point>(line)), creeks, 100).size(), 1u);
+  EXPECT_EQ(form_lines::cut_at(Contour(7.5, std::vector<Point>(line)), creeks, 100, nowhere).size(),
+            1u);
   // A ring the creek crosses twice: two open pieces.
   std::vector<Point> ring;
   for (int deg = 0; deg < 360; deg += 5) {
@@ -258,7 +247,7 @@ TEST(FormLines, CutAtCreeksKeepsLongEnoughPieces) {
                     60 * std::sin(deg * std::numbers::pi / 180)});
   }
   ring.push_back(ring.front());
-  const auto opened = form_lines::cut_at(Contour(7.5, std::move(ring)), creeks, 63);
+  const auto opened = form_lines::cut_at(Contour(7.5, std::move(ring)), creeks, 63, nowhere);
   ASSERT_EQ(opened.size(), 2u);
   for (const Contour& c : opened) EXPECT_FALSE(c.is_loop());
 }
@@ -293,7 +282,7 @@ TEST(SlopeLines, OneOnEachDepressionPointingIn) {
   const std::vector<Contour> contours = generate_contours(dem, configs(), ProgressTracker());
   ASSERT_EQ(contours.size(), 3u);
   const Extent2D all{0, 300, 0, 300};
-  const auto lines = slope_lines::place_slope_lines(contours, configs(), dem, all);
+  const auto lines = slope_lines::place_slope_lines(contours, configs(), dem, all, MapSpec::ISOM);
   ASSERT_EQ(lines.size(), 3u);
   std::multiset<std::string> layers;
   for (const slope_lines::SlopeLine& s : lines) {
@@ -303,13 +292,19 @@ TEST(SlopeLines, OneOnEachDepressionPointingIn) {
   }
   EXPECT_EQ(layers, (std::multiset<std::string>{"101.1_Slope_Line", "101.1_Slope_Line",
                                                 "103.1_Slope_Line_Form_Line"}));
+  // On index contours the code differs between the specifications.
+  EXPECT_EQ(slope_lines::layer_for("102_Index_Contour", MapSpec::ISOM), "102.2_Slope_Line_Index");
+  EXPECT_EQ(slope_lines::layer_for("102_Index_Contour", MapSpec::ISSprOM),
+            "102.1_Slope_Line_Index");
   // The tile the depression's centre is in places them.
-  EXPECT_TRUE(slope_lines::place_slope_lines(contours, configs(), dem, {0, 140, 0, 300}).empty());
+  EXPECT_TRUE(
+      slope_lines::place_slope_lines(contours, configs(), dem, {0, 140, 0, 300}, MapSpec::ISOM)
+          .empty());
   // A knoll has none.
   const GeoGrid<double> knoll =
       dem_of(300, 300, 3, [&](double x, double y) { return 4 + 8 * depth(x, y); });
   EXPECT_TRUE(slope_lines::place_slope_lines(generate_contours(knoll, configs(), ProgressTracker()),
-                                             configs(), knoll, all)
+                                             configs(), knoll, all, MapSpec::ISOM)
                   .empty());
 }
 
@@ -317,7 +312,9 @@ TEST(SlopeLines, NoneOutsideDepressions) {
   // A gully is a re-entrant, not a depression: no slope line.
   const GeoGrid<double> dem = dem_of(600, 300, 3, gully);
   const std::vector<Contour> contours = generate_contours(dem, configs(), ProgressTracker());
-  EXPECT_TRUE(slope_lines::place_slope_lines(contours, configs(), dem, {0, 600, 0, 300}).empty());
+  EXPECT_TRUE(
+      slope_lines::place_slope_lines(contours, configs(), dem, {0, 600, 0, 300}, MapSpec::ISOM)
+          .empty());
 }
 
 TEST(ContourGen, JoinsOnlyTheEndsAllowed) {

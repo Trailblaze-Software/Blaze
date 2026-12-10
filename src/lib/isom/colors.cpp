@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
-#include <memory>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -40,26 +39,35 @@ uint32_t big_endian(const std::string& icc, size_t at, int bytes) {
   return v;
 }
 
-// An ICC lut8 or lut16 tag (mft1, mft2): a curve per input, a grid of outputs
-// over the inputs, and a curve per output, all as 0..1.
+// The tag `name` of ICC profile `icc`: where it starts.
+size_t tag(const std::string& icc, const char* name) {
+  for (uint32_t i = 0, n = big_endian(icc, 128, 4); i < n; i++) {
+    if (icc.compare(132 + 12 * i, 4, name) == 0) return big_endian(icc, 136 + 12 * i, 4);
+  }
+  Assert(false, std::string("the CMYK printing profile has no ") + name + " tag");
+  return 0;
+}
+
+// An ICC lut16 tag (mft2): a curve per input, a grid of outputs over the inputs,
+// and a curve per output, all as 0..1.
 class IccLut {
  public:
-  IccLut(const std::string& icc, size_t at) : m_wide(icc.compare(at, 4, "mft2") == 0) {
-    const bool wide = m_wide;
-    Assert(wide || icc.compare(at, 4, "mft1") == 0, "ICC tag is not a lut8 or lut16");
+  IccLut(const std::string& icc, const char* name) {
+    const size_t at = tag(icc, name);
+    Assert(icc.compare(at, 4, "mft2") == 0, std::string("ICC tag ") + name + " is not a lut16");
     m_inputs = big_endian(icc, at + 8, 1);
     m_outputs = big_endian(icc, at + 9, 1);
     m_grid = big_endian(icc, at + 10, 1);
     Assert(m_inputs >= 3 && m_inputs <= 4 && m_outputs <= 4 && m_grid >= 2,
            "unsupported ICC lut shape");
-    const size_t in_entries = wide ? big_endian(icc, at + 48, 2) : 256,
-                 out_entries = wide ? big_endian(icc, at + 50, 2) : 256;
-    size_t p = at + (wide ? 52 : 48);
+    const size_t in_entries = big_endian(icc, at + 48, 2),
+                 out_entries = big_endian(icc, at + 50, 2);
+    size_t p = at + 52;
     const auto read = [&](size_t n) {
       std::vector<double> v(n);
       for (double& x : v) {
-        x = wide ? big_endian(icc, p, 2) / 65535.0 : big_endian(icc, p, 1) / 255.0;
-        p += wide ? 2 : 1;
+        x = big_endian(icc, p, 2) / 65535.0;
+        p += 2;
       }
       return v;
     };
@@ -67,9 +75,6 @@ class IccLut {
     m_table = read(m_outputs * static_cast<size_t>(std::pow(m_grid, m_inputs)));
     for (int o = 0; o < m_outputs; o++) m_out.push_back(read(out_entries));
   }
-
-  // A lut16 (ICC v2 encoding) rather than a lut8.
-  bool wide() const { return m_wide; }
 
   Values operator()(Values x) const {
     for (int i = 0; i < m_inputs; i++) x[i] = curve(m_in[i], x[i]);
@@ -87,7 +92,6 @@ class IccLut {
   }
 
  private:
-  bool m_wide;
   int m_inputs, m_outputs, m_grid;
   std::vector<std::vector<double>> m_in, m_out;
   std::vector<double> m_table;  // first input slowest
@@ -142,28 +146,25 @@ std::array<double, 3> xyz_from_lab(double l, double a, double b) {
   return xyz;
 }
 
+std::string read_profile() {
+  const fs::path path = AssetRetriever::get_asset("colour/ISOcoated_v2_300_bas.icc");
+  std::ifstream in(path, std::ios::binary);
+  std::string icc((std::istreambuf_iterator<char>(in)), {});
+  Assert(icc.size() > 132 && icc.compare(16, 8, "CMYKLab ") == 0,
+         path.string() + " is missing or not a CMYK printing profile");
+  return icc;
+}
+
 class Printing {
  public:
-  Printing() {
-    const fs::path path = AssetRetriever::get_asset("colour/ISOcoated_v2_300_bas.icc");
-    std::ifstream in(path, std::ios::binary);
-    const std::string icc((std::istreambuf_iterator<char>(in)), {});
-    Assert(icc.size() > 132 && icc.compare(16, 8, "CMYKLab ") == 0,
-           path.string() + " is missing or not a CMYK printing profile");
-    const auto tag = [&](const char* name) {
-      for (uint32_t i = 0, n = big_endian(icc, 128, 4); i < n; i++) {
-        if (icc.compare(132 + 12 * i, 4, name) == 0) return big_endian(icc, 136 + 12 * i, 4);
-      }
-      Assert(false, path.string() + " has no " + name + " tag");
-      return 0u;
-    };
-    Assert(icc.compare(tag("A2B1"), 4, "mft2") == 0, "the A2B1 tag is not a lut16");
-    m_to_lab = std::make_unique<IccLut>(icc, tag("A2B1"));  // relative colorimetric
+  Printing() : Printing(read_profile()) {}
+
+  explicit Printing(const std::string& icc) : m_to_lab(icc, "A2B1") {  // relative colorimetric
     // The black point, as LittleCMS finds it for a CMYK printer and relative
     // colorimetric: L* 0 printed with the perceptual table (B2A0), measured back,
     // made neutral and at most L* 50.
-    const IccLut from_lab(icc, tag("B2A0"));
-    const double zero = from_lab.wide() ? 0x8000 / 65535.0 : 128 / 255.0;  // a*, b* 0
+    const IccLut from_lab(icc, "B2A0");
+    const double zero = 0x8000 / 65535.0;  // a*, b* 0
     m_black = xyz_from_lab(std::min(lab(from_lab({0, zero, zero}))[0], 50.0), 0, 0);
   }
 
@@ -189,12 +190,12 @@ class Printing {
   }
 
  private:
-  std::unique_ptr<IccLut> m_to_lab;
+  IccLut m_to_lab;
   std::array<double, 3> m_black;
 
   // CMYK (0..1) to L*a*b* through the lut16, whose Lab is ICC v2's (0xFF00 = 100).
   std::array<double, 3> lab(const Values& cmyk) const {
-    const Values v = (*m_to_lab)(cmyk);
+    const Values v = m_to_lab(cmyk);
     const double s = 65535.0 / 65280;
     return {v[0] * s * 100, v[1] * s * 255 - 128, v[2] * s * 255 - 128};
   }

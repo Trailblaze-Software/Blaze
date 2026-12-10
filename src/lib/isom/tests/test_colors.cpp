@@ -88,6 +88,16 @@ TEST(CMYKColor, Multiply) {
   EXPECT_EQ(result.getBlack(), 10);
 }
 
+TEST(CMYKColor, TintsRound) {
+  // ISOM 403 rough open land, yellow 50%: 13.5% magenta and 39.5% yellow.
+  const CMYKColor half = CMYKColor(0, 27, 79, 0) * 0.5;
+  EXPECT_EQ(half.getMagenta(), 14);
+  EXPECT_EQ(half.getYellow(), 40);
+  const CMYKColor green30 = CMYKColor(80, 0, 100, 0) * 0.3;  // ISOM 406
+  EXPECT_EQ(green30.getCyan(), 24);
+  EXPECT_EQ(green30.getYellow(), 30);
+}
+
 // =============================================================================
 // CMYK <-> RGB conversion tests
 // =============================================================================
@@ -135,16 +145,6 @@ TEST(ColorConversion, RGBToCMYKPrintsAsTheRGB) {
     EXPECT_NEAR(back.getGreen(), shown.getGreen(), 2);
     EXPECT_NEAR(back.getBlue(), shown.getBlue(), 2);
   }
-}
-
-TEST(ColorConversion, TintsRound) {
-  // ISOM 403 rough open land, yellow 50%: 13.5% magenta and 39.5% yellow.
-  const CMYKColor half = CMYKColor(0, 27, 79, 0) * 0.5;
-  EXPECT_EQ(half.getMagenta(), 14);
-  EXPECT_EQ(half.getYellow(), 40);
-  const CMYKColor green30 = CMYKColor(80, 0, 100, 0) * 0.3;  // ISOM 406
-  EXPECT_EQ(green30.getCyan(), 24);
-  EXPECT_EQ(green30.getYellow(), 30);
 }
 
 TEST(ColorConversion, RGBToCMYK_White) {

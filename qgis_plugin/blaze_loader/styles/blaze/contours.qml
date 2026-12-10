@@ -10,7 +10,7 @@
     <rules key="{4a3f6b1c-8b1a-4d2e-9a3a-1c2d3e4f5a01}">
       <rule filter="(elevation % 5 = 0 AND elevation % 25 = 0 AND @map_scale &lt;= 25000) OR (elevation % 50 = 0 AND @map_scale > 25000 AND @map_scale &lt;= 50000) OR (elevation % 100 = 0 AND @map_scale > 50000 AND @map_scale &lt;= 100000) OR (elevation % 250 = 0 AND @map_scale > 100000 AND @map_scale &lt;= 250000)" key="{4a3f6b1c-8b1a-4d2e-9a3a-1c2d3e4f5a02}" label="Index contour (every 5th)" scalemaxdenom="250000" scalemindenom="0" symbol="1"></rule>
       <rule filter="(elevation % 5 = 0 AND elevation % 25 != 0 AND @map_scale &lt;= 25000) OR (elevation % 10 = 0 AND elevation % 50 != 0 AND @map_scale > 25000 AND @map_scale &lt;= 50000) OR (elevation % 20 = 0 AND elevation % 100 != 0 AND @map_scale > 50000 AND @map_scale &lt;= 100000) OR (elevation % 50 = 0 AND elevation % 250 != 0 AND @map_scale > 100000 AND @map_scale &lt;= 250000)" key="{4a3f6b1c-8b1a-4d2e-9a3a-1c2d3e4f5a03}" label="Regular contour" scalemaxdenom="250000" scalemindenom="0" symbol="0"></rule>
-      <rule filter="&quot;layer&quot; = '103_Form_Line' AND @map_scale &lt;= 25000" key="{f341c6a4-7dab-4976-a123-13df0986987c}" label="Form line" scalemaxdenom="250000" scalemindenom="0" symbol="2"></rule>
+      <rule filter="&quot;layer&quot; = '103_Form_Line'" key="{f341c6a4-7dab-4976-a123-13df0986987c}" label="Form line" scalemaxdenom="25000" scalemindenom="0" symbol="2"></rule>
     </rules>
     <symbols>
       <symbol alpha="1" clip_to_extent="1" force_rhr="0" frame_rate="10" is_animated="0" name="0" type="line">

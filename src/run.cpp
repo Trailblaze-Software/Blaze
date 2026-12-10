@@ -299,16 +299,17 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
               }
             }
 
+            // How far `p` is inside `e` (negative outside).
+            const auto inside = [](const Extent2D& e, const Coordinate2D<double>& p) {
+              return std::min({p.x() - e.minx, e.maxx - p.x(), p.y() - e.miny, e.maxy - p.y()});
+            };
             // Form lines end where they stop adding to the contours: join only the
             // ends a tile's edge cut, from tiles either side of it (or a closed form
             // line's seam).
             const double edge = 2 * config.grid.contour_dem_resolution;
             const auto tile_edge_at = [&](const Coordinate2D<double>& p) -> std::optional<size_t> {
               const auto it = end_tile.find({p.x(), p.y()});
-              if (it == end_tile.end()) return std::nullopt;
-              const Extent2D& e = combine_extents[it->second];
-              if (std::min({p.x() - e.minx, e.maxx - p.x(), p.y() - e.miny, e.maxy - p.y()}) >=
-                  edge) {
+              if (it == end_tile.end() || inside(combine_extents[it->second], p) >= edge) {
                 return std::nullopt;
               }
               return it->second;
@@ -320,56 +321,52 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
               return ta && tb && *ta != *tb;
             };
 
+            // Each tile cut its form lines at its own creeks; near a tile's edge the
+            // map's can differ. The contours tell the flats, where form lines are
+            // kept across creeks.
             const form_lines::Rules form_line_rules =
                 form_lines::Rules::for_spec(config.render.map_spec);
-            // Each tile cut its form lines at its own creeks; near a tile's edge
-            // the map's can differ.
-            const form_lines::Creeks creeks(map_creeks);
-            // The contours, to tell the flats, where form lines are kept across creeks.
-            std::vector<const Contour*> level_contours;
-            for (const auto& [h, cs] : contours_by_height) {
-              if (form_lines::is_form_line(config.contours, h)) continue;
-              for (const Contour& c : cs) level_contours.push_back(&c);
-            }
-            const contour_geometry::SegmentIndex levels(level_contours, form_line_rules.search / 2,
-                                                        config.contours.min_interval());
+            std::optional<form_lines::Creeks> creeks;
+            std::optional<contour_geometry::SegmentIndex> levels;
             Extent2D map_extent;
-            for (const Extent2D& e : combine_extents) {
-              map_extent.minx = std::min(map_extent.minx, e.minx);
-              map_extent.maxx = std::max(map_extent.maxx, e.maxx);
-              map_extent.miny = std::min(map_extent.miny, e.miny);
-              map_extent.maxy = std::max(map_extent.maxy, e.maxy);
+            if (config.render.select_form_lines) {
+              creeks.emplace(map_creeks);
+              std::vector<const Contour*> level_contours;
+              for (const auto& [h, cs] : contours_by_height) {
+                if (form_lines::is_form_line(config.contours, h)) continue;
+                for (const Contour& c : cs) level_contours.push_back(&c);
+              }
+              levels.emplace(level_contours, form_line_rules.search / 2,
+                             config.contours.min_interval());
+              for (const Extent2D& e : combine_extents) map_extent.grow(e);
             }
+            const double join_distance = 5 * config.grid.contour_dem_resolution;
             const size_t height_band_count = contours_by_height.size();
             size_t height_band_index = 0;
             contour_tracker.text_update("Joining contours");
             for (const auto& [height, contours] : contours_by_height) {
-              const bool form_line =
-                  config.render.select_form_lines &&
-                  config.contours.layer_name_from_height(height) == "103_Form_Line";
-              std::vector<Contour> jc =
-                  form_line
-                      ? join_contours(contours, 5 * config.grid.contour_dem_resolution, cut_ends)
-                      : join_contours(contours, 5 * config.grid.contour_dem_resolution);
-              for (Contour& contour : jc) {
-                // A stub a tile kept at its edge that the next tile didn't carry on.
-                if (!form_line) {
-                  joined_contours.emplace_back(contour);
-                  continue;
+              if (!config.render.select_form_lines ||
+                  !form_lines::is_form_line(config.contours, height)) {
+                for (Contour& contour : join_contours(contours, join_distance)) {
+                  joined_contours.push_back(std::move(contour));
                 }
-                if (!contour.is_loop() &&
-                    contour_geometry::length_of(contour.points()) < form_line_rules.min_length) {
-                  continue;
-                }
+              } else {
+                const double up = form_lines::neighbour_level(config.contours, height, 1);
+                const double down = form_lines::neighbour_level(config.contours, height, -1);
                 const auto flat = [&](const Coordinate2D<double>& p) {
-                  const double edge = std::min({p.x() - map_extent.minx, map_extent.maxx - p.x(),
-                                                p.y() - map_extent.miny, map_extent.maxy - p.y()});
-                  return form_lines::on_flat(levels, config.contours, form_line_rules, height, p,
-                                             edge);
+                  return form_lines::on_flat(*levels, form_line_rules, up, down, p,
+                                             inside(map_extent, p));
                 };
-                for (Contour& piece :
-                     form_lines::cut_at(contour, creeks, form_line_rules.min_length, flat)) {
-                  joined_contours.emplace_back(std::move(piece));
+                for (const Contour& contour : join_contours(contours, join_distance, cut_ends)) {
+                  // A stub a tile kept at its edge that the next tile didn't carry on.
+                  if (!contour.is_loop() &&
+                      length_of(contour.points()) < form_line_rules.min_length) {
+                    continue;
+                  }
+                  for (Contour& piece :
+                       form_lines::cut_at(contour, *creeks, form_line_rules.min_length, flat)) {
+                    joined_contours.push_back(std::move(piece));
+                  }
                 }
               }
               ++height_band_index;
@@ -377,7 +374,6 @@ void run_with_config(const Config& config, const std::vector<fs::path>& addition
                 contour_tracker.set_proportion(
                     0.15 + 0.40 * static_cast<double>(height_band_index) / height_band_count);
               }
-              (void)height;
             }
 
             contour_tracker.text_update("Writing combined contours GPKG");

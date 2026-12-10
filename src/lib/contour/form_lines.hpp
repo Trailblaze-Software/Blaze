@@ -35,8 +35,8 @@
 #include <cmath>
 #include <functional>
 #include <limits>
-#include <map>
 #include <numbers>
+#include <numeric>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -54,15 +54,15 @@ using contour_geometry::Point;
 
 // The rules above, in metres on the ground.
 struct Rules {
-  double search;       // how far to look for the neighbouring contours (8 mm)
-  double min_offset;   // a departure the eye sees (0.25 mm)
-  double extend_min;   // carried on at least this far past a departure (1 mm)
-  double extend_max;   // ... and at most this far, if it never runs parallel (5 mm)
-  double merge_gap;    // kept stretches closer than this are joined (3 mm)
+  double search;       // how far to look for the neighbouring contours
+  double min_offset;   // a departure the eye sees
+  double extend_min;   // carried on at least this far past a departure
+  double extend_max;   // ... and at most this far, if it never runs parallel
+  double merge_gap;    // kept stretches closer than this are joined
   double min_length;   // non-closed: two dashes and a gap
   double min_closed;   // closed: 1.1 mm outside measure, so 1.0 mm along the line
-  double ring_offset;  // where the ground around a closed form line is sampled (0.5 mm)
-  double flat;         // contours further apart than this either side: a flat (10 mm)
+  double ring_offset;  // where the ground around a closed form line is sampled
+  double flat;         // contours further apart than this either side: a flat
   static constexpr double MIN_RELIEF = 1.0;  // m, of a form line knoll or depression
   // How far a form line is from where an even slope would put it, as a fraction of
   // the way from the contour below to the one above: a departure, and back.
@@ -73,8 +73,15 @@ struct Rules {
   static Rules for_spec(MapSpec spec) {
     const double m = spec_scale(spec) / 1000.0;  // metres per mm on the map
     const double dash = form_line_dash_mm(spec);
-    return {8 * m,   0.25 * m, 1 * m, 5 * m, 3 * m, (2 * dash + dash / 10) * m,
-            1.0 * m, 0.5 * m,  10 * m};
+    return {.search = 8 * m,
+            .min_offset = 0.25 * m,
+            .extend_min = 1 * m,
+            .extend_max = 5 * m,
+            .merge_gap = 3 * m,
+            .min_length = (2 * dash + dash / 10) * m,
+            .min_closed = 1.0 * m,
+            .ring_offset = 0.5 * m,
+            .flat = 10 * m};
   }
 };
 
@@ -91,43 +98,36 @@ inline double neighbour_level(const ContourConfigs& configs, double h, int dir) 
   return h + dir * step;
 }
 
-// Whether the contours either side of form line height `h` are more than
-// `r.flat` apart at `p`. `index` holds the contours; `data_reach` is how far the
-// data goes from `p` (a contour beyond it can't be seen, so near the edge of the
-// data nothing is a flat).
-inline bool on_flat(const contour_geometry::SegmentIndex& index, const ContourConfigs& configs,
-                    const Rules& r, double h, const Point& p, double data_reach) {
+using Found = std::optional<contour_geometry::SegmentIndex::Nearest>;
+
+// The distance between the contours either side, `u` and `d`, looked for within
+// `reach` (one not found is at least that far).
+inline double spacing(const Found& u, const Found& d, double reach) {
+  return (u ? u->distance : reach) + (d ? d->distance : reach);
+}
+
+// Whether the contours at levels `up` and `down` in `index` are more than
+// `r.flat` apart at `p`. `data_reach` is how far the data goes from `p` (a
+// contour beyond it can't be seen, so near the edge of the data nothing is a flat).
+inline bool on_flat(const contour_geometry::SegmentIndex& index, const Rules& r, double up,
+                    double down, const Point& p, double data_reach) {
   const double reach = std::min(r.flat, data_reach);
-  const auto u = index.nearest(neighbour_level(configs, h, 1), p, reach);
-  const auto d = index.nearest(neighbour_level(configs, h, -1), p, reach);
-  // One not found is at least `reach` away.
-  return (u ? u->distance : reach) + (d ? d->distance : reach) > r.flat;
+  return spacing(index.nearest(up, p, reach), index.nearest(down, p, reach), reach) > r.flat;
 }
 
 // The creeks on the map, where form lines are cut.
 class Creeks {
  public:
-  explicit Creeks(const std::vector<std::vector<Point>>& lines) {
+  explicit Creeks(const std::vector<std::vector<Point>>& lines) : m_grid(CELL) {
     for (const std::vector<Point>& line : lines) {
-      for (size_t i = 0; i + 1 < line.size(); i++) {
-        const size_t s = m_segments.size();
-        m_segments.emplace_back(line[i], line[i + 1]);
-        for_cells(line[i], line[i + 1], [&](long long cx, long long cy) {
-          m_cells[{cx, cy}].push_back(s);
-          return false;
-        });
-      }
+      for (size_t i = 0; i + 1 < line.size(); i++) m_grid.add(line[i], line[i + 1]);
     }
   }
 
   // Whether a creek crosses (or touches) the segment a..b.
   bool crosses(const Point& a, const Point& b) const {
-    return for_cells(a, b, [&](long long cx, long long cy) {
-      const auto it = m_cells.find({cx, cy});
-      if (it == m_cells.end()) return false;
-      return std::any_of(it->second.begin(), it->second.end(), [&](size_t s) {
-        return intersect(a, b, m_segments[s].first, m_segments[s].second);
-      });
+    return m_grid.any_near(a, b, [&](const contour_geometry::Segment& s) {
+      return intersect(a, b, s.first, s.second);
     });
   }
 
@@ -143,18 +143,6 @@ class Creeks {
  private:
   static constexpr double CELL = 20;  // m
 
-  // Calls `f` with each grid cell the box of a..b covers, until it returns true.
-  template <typename F>
-  static bool for_cells(const Point& a, const Point& b, F&& f) {
-    const auto cell = [](double v) { return static_cast<long long>(std::floor(v / CELL)); };
-    for (long long cx = cell(std::min(a.x(), b.x())); cx <= cell(std::max(a.x(), b.x())); cx++) {
-      for (long long cy = cell(std::min(a.y(), b.y())); cy <= cell(std::max(a.y(), b.y())); cy++) {
-        if (f(cx, cy)) return true;
-      }
-    }
-    return false;
-  }
-
   static bool intersect(const Point& a, const Point& b, const Point& c, const Point& d) {
     const auto side = [](const Point& o, const Point& p, const Point& q) {
       return (p.x() - o.x()) * (q.y() - o.y()) - (p.y() - o.y()) * (q.x() - o.x());
@@ -166,35 +154,53 @@ class Creeks {
            std::max(c.y(), d.y()) >= std::min(a.y(), b.y());
   }
 
-  std::vector<std::pair<Point, Point>> m_segments;
-  std::map<std::pair<long long, long long>, std::vector<size_t>> m_cells;
+  contour_geometry::SegmentGrid m_grid;
 };
+
+// For each segment of the line through `pts` (and back to the start if
+// `closed`), whether it is cut: a creek crosses it, and `flat(i)` doesn't hold at
+// both its ends (on a flat a form line is kept across creeks).
+template <typename Flat>
+std::vector<bool> cuts(const Creeks& creeks, const std::vector<Point>& pts, bool closed,
+                       Flat&& flat) {
+  std::vector<bool> cut = creeks.crossed(pts, closed);
+  for (size_t i = 0; i < cut.size(); i++) {
+    cut[i] = cut[i] && !(flat(i) && flat((i + 1) % pts.size()));
+  }
+  return cut;
+}
+
+// The runs of the `n` points between cuts (segment i runs from point i to the
+// next; a closed line is opened after its first cut); none if nothing is cut.
+inline std::vector<std::vector<size_t>> split_at(const std::vector<bool>& cut, size_t n,
+                                                 bool closed) {
+  const auto first = std::find(cut.begin(), cut.end(), true);
+  if (first == cut.end()) return {};
+  const size_t start = closed ? static_cast<size_t>(first - cut.begin() + 1) % n : 0;
+  std::vector<std::vector<size_t>> runs(1);
+  for (size_t k = 0; k < n; k++) {
+    const size_t i = (start + k) % n;
+    runs.back().push_back(i);
+    if (k + 1 < n && i < cut.size() && cut[i]) runs.emplace_back();
+  }
+  return runs;
+}
 
 // `c` (a form line) cut where creeks cross it, except where `flat` holds at both
 // ends of the crossing segment; the pieces at least `min_length` long.
 inline std::vector<Contour> cut_at(const Contour& c, const Creeks& creeks, double min_length,
-                                   const std::function<bool(const Point&)>& flat = {}) {
+                                   const std::function<bool(const Point&)>& flat) {
   const bool closed = c.is_loop();
   const std::vector<Point> pts = closed ? contour_geometry::ring_of(c) : c.points();
-  std::vector<bool> crossed = creeks.crossed(pts, closed);
-  for (size_t i = 0; i < crossed.size() && flat; i++) {
-    crossed[i] = crossed[i] && !(flat(pts[i]) && flat(pts[(i + 1) % pts.size()]));
-  }
-  const auto first = std::find(crossed.begin(), crossed.end(), true);
-  if (first == crossed.end()) return {c};
-  const size_t n = pts.size();
-  // A closed line is opened after its first crossing.
-  const size_t start = closed ? static_cast<size_t>(first - crossed.begin() + 1) % n : 0;
+  const std::vector<std::vector<size_t>> runs = split_at(
+      cuts(creeks, pts, closed, [&](size_t i) { return flat(pts[i]); }), pts.size(), closed);
+  if (runs.empty()) return {c};
   std::vector<Contour> out;
-  std::vector<Point> piece;
-  for (size_t k = 0; k < n; k++) {
-    const size_t i = (start + k) % n;
-    piece.push_back(pts[i]);
-    if (k + 1 == n || (i < crossed.size() && crossed[i])) {
-      if (piece.size() >= 2 && contour_geometry::length_of(piece) >= min_length) {
-        out.emplace_back(c.height(), std::vector<Point>(piece));
-      }
-      piece.clear();
+  for (const std::vector<size_t>& run : runs) {
+    std::vector<Point> piece;
+    for (const size_t i : run) piece.push_back(pts[i]);
+    if (piece.size() >= 2 && length_of(piece) >= min_length) {
+      out.emplace_back(c.height(), std::move(piece));
     }
   }
   return out;
@@ -208,6 +214,10 @@ namespace detail {
 struct Vertex {
   bool departs = false;
   bool settled = true;
+  bool uphill = false;   // nearer the contour above than an even slope puts it
+  bool flat = false;     // the contours either side are far apart
+  double spacing = 0;    // between the contours either side
+  double departure = 0;  // from where an even slope puts it, a fraction of `spacing`
 };
 
 // Arc length from vertex i to the next one (cyclic if `closed`).
@@ -269,15 +279,17 @@ inline std::vector<std::pair<size_t, size_t>> kept(const std::vector<Point>& pts
     }
   }
 
-  auto length_of = [&](size_t a, size_t b) {
-    double len = 0;
-    for (size_t i = a; i != b; i = (i + 1) % n) len += step(pts, i, closed);
-    return len;
+  // Arc length to each vertex; at[n] is all of it (round a closed line).
+  std::vector<double> at(n + 1, 0);
+  for (size_t i = 0; i < n; i++) at[i + 1] = at[i] + step(pts, i, closed);
+  // From vertex a on to vertex b (round past the start if b < a).
+  const auto span = [&](size_t a, size_t b) {
+    return b >= a ? at[b] - at[a] : at[n] - at[a] + at[b];
   };
   // Join runs whose gap is short.
   std::vector<std::pair<size_t, size_t>> joined;
   for (const auto& run : runs) {
-    if (!joined.empty() && length_of(joined.back().second, run.first) < r.merge_gap) {
+    if (!joined.empty() && span(joined.back().second, run.first) < r.merge_gap) {
       joined.back().second = run.second;
     } else {
       joined.push_back(run);
@@ -285,11 +297,9 @@ inline std::vector<std::pair<size_t, size_t>> kept(const std::vector<Point>& pts
   }
   // Round a closed line, the gap from the last run back to the first.
   if (closed && !joined.empty()) {
-    double total = 0;
-    for (size_t i = 0; i < n; i++) total += step(pts, i, closed);
     const double gap = joined.size() == 1
-                           ? total - length_of(joined.front().first, joined.front().second)
-                           : length_of(joined.back().second, joined.front().first);
+                           ? at[n] - span(joined.front().first, joined.front().second)
+                           : span(joined.back().second, joined.front().first);
     if (gap < r.merge_gap) {
       if (joined.size() == 1) {
         whole = true;
@@ -301,7 +311,7 @@ inline std::vector<std::pair<size_t, size_t>> kept(const std::vector<Point>& pts
   }
   std::vector<std::pair<size_t, size_t>> out;
   for (const auto& run : joined) {
-    if (length_of(run.first, run.second) >= r.min_length) out.push_back(run);
+    if (span(run.first, run.second) >= r.min_length) out.push_back(run);
   }
   return out;
 }
@@ -318,7 +328,6 @@ struct Piece {
 
 // Whether `b` is in the same place as `a` (another level between the same contours).
 inline bool overlaps(const Piece& a, const Piece& b) {
-  using namespace contour_geometry;
   if (a.ring != b.ring) return false;
   if (a.ring) {
     return point_in_ring(a.points.front(), b.points) || point_in_ring(b.points.front(), a.points);
@@ -343,35 +352,31 @@ inline std::vector<Contour> select_form_lines(const std::vector<Contour>& contou
   using namespace contour_geometry;
   const double level_step = configs.min_interval();
   if (!(level_step > 0) || level_step == std::numeric_limits<double>::max()) return contours;
-  auto is_form_line = [&](double h) { return form_lines::is_form_line(configs, h); };
   auto level_of = [&](double h) { return std::llround(h / level_step); };
   const Rules r = Rules::for_spec(spec);
 
   std::vector<const Contour*> neighbours;
   std::vector<Extent2D> neighbour_extents;
   for (const Contour& c : contours) {
-    if (!is_form_line(c.height()) && c.points().size() > 1) {
+    if (!is_form_line(configs, c.height()) && c.points().size() > 1) {
       neighbours.push_back(&c);
       neighbour_extents.push_back(ring_extent(c.points()));
     }
   }
   const SegmentIndex index(neighbours, r.search / 2, level_step);
   const Creeks creek_set(creeks);
-  auto neighbour_level = [&](double h, int dir) {
-    return form_lines::neighbour_level(configs, h, dir);
-  };
   const double cos_parallel = std::cos(Rules::PARALLEL_DEG * std::numbers::pi / 180);
 
   std::vector<Contour> out;
   std::vector<detail::Piece> pieces;
   for (const Contour& c : contours) {
-    if (!is_form_line(c.height()) || c.points().size() < 2) {
+    const double h = c.height();
+    if (!is_form_line(configs, h) || c.points().size() < 2) {
       out.push_back(c);
       continue;
     }
-    const double h = c.height();
-    const double up = neighbour_level(h, 1);
-    const double down = neighbour_level(h, -1);
+    const double up = neighbour_level(configs, h, 1);
+    const double down = neighbour_level(configs, h, -1);
     const std::pair<long long, long long> gap{level_of(down), level_of(up)};
     const bool closed = c.is_loop();
     const std::vector<Point> pts = closed ? ring_of(c) : c.points();
@@ -383,9 +388,8 @@ inline std::vector<Contour> select_form_lines(const std::vector<Contour>& contou
       const Extent2D ext = ring_extent(pts);
       bool contour_inside = false;
       for (size_t k = 0; k < neighbours.size() && !contour_inside; k++) {
-        const Extent2D& e = neighbour_extents[k];
-        contour_inside = e.minx >= ext.minx && e.maxx <= ext.maxx && e.miny >= ext.miny &&
-                         e.maxy <= ext.maxy && point_in_ring(neighbours[k]->points().front(), pts);
+        contour_inside = extent_contains(ext, neighbour_extents[k]) &&
+                         point_in_ring(neighbours[k]->points().front(), pts);
       }
       if (!contour_inside) {
         const std::vector<bool> ring_crossed = creek_set.crossed(pts, true);
@@ -396,13 +400,11 @@ inline std::vector<Contour> select_form_lines(const std::vector<Contour>& contou
         if (!in || std::max(ext.maxx - ext.minx, ext.maxy - ext.miny) < r.min_closed) continue;
         const bool knoll = in->mean > h;
         // Ground just outside the form line.
-        const double inside_left = signed_area(pts) > 0 ? 1.0 : -1.0;  // counter-clockwise
+        const double area = signed_area(pts);
         double around = 0;
         size_t samples = 0;
         for (size_t i = 0; i < n; i++) {
-          const Point d = unit(pts[(i + 1) % n] - pts[(i + n - 1) % n]);
-          const Point outward = scaled(left_of(d), -inside_left);
-          if (const auto g = sample(dem, pts[i] + scaled(outward, r.ring_offset))) {
+          if (const auto g = sample(dem, pts[i] - inward_normal(pts, i, area) * r.ring_offset)) {
             around += *g;
             samples++;
           }
@@ -419,36 +421,38 @@ inline std::vector<Contour> select_form_lines(const std::vector<Contour>& contou
 
     // Where an even slope would put the form line, from the contour below.
     const double expected = (h - down) / (up - down);
-    std::vector<detail::Vertex> v(n);
-    std::vector<double> spacing(n, r.search), departure(n, 0);
-    std::vector<bool> uphill(n, false);  // nearer the contour above than an even slope puts it
-    std::vector<bool> flat(n, false);
+    std::vector<detail::Vertex> v(n, detail::Vertex{.spacing = r.search});
     for (size_t i = 0; i < n; i++) {
       const Point& p = pts[i];
+      detail::Vertex& vx = v[i];
       const size_t a = i > 0 ? i - 1 : (closed ? n - 1 : 0);
       const size_t b = i + 1 < n ? i + 1 : (closed ? 0 : n - 1);
       const Point dir = unit(pts[b] - pts[a]);
-      // A neighbour not found is as far as the search, or the edge of the data.
+      // The neighbouring contours as far as a flat reaches (further than the
+      // search), or the edge of the data ...
       const double edge = distance_to_edge(dem, p);
+      const double wide = std::min(r.flat, edge);
+      Found u = index.nearest(up, p, wide);
+      Found d = index.nearest(down, p, wide);
+      vx.flat = spacing(u, d, wide) > r.flat;
+      // ... and those within the search; one not found is as far as the search.
       const double reach = std::min(r.search, edge);
-      flat[i] = on_flat(index, configs, r, h, p, edge);
-      const auto u = index.nearest(up, p, reach);
-      const auto d = index.nearest(down, p, reach);
+      if (u && u->distance > reach) u.reset();
+      if (d && d->distance > reach) d.reset();
       if (!u && !d) continue;
-      const double du = u ? u->distance : reach;
-      const double dd = d ? d->distance : reach;
-      if (du + dd <= 0) continue;
-      spacing[i] = du + dd;
-      departure[i] = std::abs(dd / (du + dd) - expected);
-      uphill[i] = dd / (du + dd) > expected;
-      v[i].departs =
-          departure[i] >= Rules::DEPART && std::abs(dd - expected * (du + dd)) >= r.min_offset;
+      const double between = spacing(u, d, reach);
+      if (between <= 0) continue;
+      const double along = (d ? d->distance : reach) / between;  // from the contour below
+      vx.spacing = between;
+      vx.departure = std::abs(along - expected);
+      vx.uphill = along > expected;
+      vx.departs = vx.departure >= Rules::DEPART && vx.departure * between >= r.min_offset;
       const bool parallel = (!u || std::abs(dot(dir, u->direction)) >= cos_parallel) &&
                             (!d || std::abs(dot(dir, d->direction)) >= cos_parallel);
-      v[i].settled = departure[i] <= Rules::SETTLED && parallel;
+      vx.settled = vx.departure <= Rules::SETTLED && parallel;
     }
     // On a flat the form line shows the shape of the ground wherever it runs.
-    for (size_t i = 0; i < n; i++) v[i].departs = v[i].departs || flat[i];
+    for (detail::Vertex& vx : v) vx.departs = vx.departs || vx.flat;
 
     // The kept stretches of the points `idx` (in order; round a closed line if
     // `ring`).
@@ -465,59 +469,48 @@ inline std::vector<Contour> select_form_lines(const std::vector<Contour>& contou
         detail::Piece piece{h, gap, {}, {}, false, 0};
         for (size_t k = first;; k = (k + 1) % m) {
           piece.points.push_back(p[k]);
-          piece.spacing.push_back(spacing[idx[k]]);
-          if (k != last) piece.score += departure[idx[k]] * detail::step(p, k, ring);
+          piece.spacing.push_back(pv[k].spacing);
           if (k == last) break;
+          piece.score += pv[k].departure * detail::step(p, k, ring);
         }
         pieces.push_back(std::move(piece));
       }
       if (whole) {
-        detail::Piece piece{h, gap, c.points(), spacing, false, 0};
-        piece.spacing.push_back(spacing.front());  // the closing point
-        for (size_t i = 0; i < n; i++) piece.score += departure[i] * detail::step(pts, i, closed);
+        detail::Piece piece{h, gap, c.points(), {}, false, 0};
+        for (size_t i = 0; i < n; i++) {
+          piece.spacing.push_back(v[i].spacing);
+          piece.score += v[i].departure * detail::step(pts, i, closed);
+        }
+        piece.spacing.push_back(v.front().spacing);  // the closing point
         pieces.push_back(std::move(piece));
       }
     };
 
-    // Where creeks cross the line: segment i runs from point i to the next.
-    std::vector<bool> crossed = creek_set.crossed(pts, closed);
-    // On a flat it is kept across creeks.
-    for (size_t i = 0; i < crossed.size(); i++) {
-      crossed[i] = crossed[i] && !(flat[i] && flat[(i + 1) % n]);
-    }
-    const auto first_crossing = std::find(crossed.begin(), crossed.end(), true);
-    if (first_crossing == crossed.end()) {
+    const std::vector<bool> cut = cuts(creek_set, pts, closed, [&](size_t i) { return v[i].flat; });
+    const std::vector<std::vector<size_t>> parts = split_at(cut, n, closed);
+    if (parts.empty()) {
       std::vector<size_t> all(n);
-      for (size_t i = 0; i < n; i++) all[i] = i;
+      std::iota(all.begin(), all.end(), 0);
       keep(all, closed);
       continue;
     }
     // A departure uphill (into a re-entrant) that a creek crosses is the creek's
     // gully: the creek shows it.
-    const auto at_crossing = [&](size_t i) {
-      return (i < crossed.size() && crossed[i]) ||
-             (i > 0 ? crossed[i - 1] : closed && crossed.back());
+    const auto at_cut = [&](size_t i) {
+      return (i < cut.size() && cut[i]) || (i > 0 ? cut[i - 1] : closed && cut.back());
     };
     for (size_t i = 0; i < n;) {
       size_t j = i;
       bool gully = false;
-      for (; j < n && v[j].departs; j++) gully = gully || (at_crossing(j) && uphill[j]);
+      for (; j < n && v[j].departs; j++) gully = gully || (at_cut(j) && v[j].uphill);
       if (gully) {
-        for (size_t k = i; k < j; k++) v[k].departs = flat[k];
+        for (size_t k = i; k < j; k++) v[k].departs = v[k].flat;
       }
       i = std::max(j, i + 1);
     }
-    // The line between crossings, each part on its own (a closed line is opened
-    // after its first crossing).
-    const size_t start = closed ? static_cast<size_t>(first_crossing - crossed.begin() + 1) % n : 0;
-    std::vector<size_t> part;
-    for (size_t k = 0; k < n; k++) {
-      const size_t i = (start + k) % n;
-      part.push_back(i);
-      if (k + 1 == n || (i < crossed.size() && crossed[i])) {
-        if (part.size() >= 2) keep(part, false);
-        part.clear();
-      }
+    // The line between cuts, each part on its own.
+    for (const std::vector<size_t>& part : parts) {
+      if (part.size() >= 2) keep(part, false);
     }
   }
 
