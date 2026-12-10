@@ -602,7 +602,7 @@ void process_las_data(LASData& las_file, const fs::path& output_dir, const Confi
 
     for (const std::shared_ptr<ContourPoint>& point : all_contour_points) {
       if (point->slope() > 0.8) {
-        img.draw_point(*point, ColorVariant(RGBColor(0, 0, 0)), 1.5);
+        img.draw_point(*point, ColorVariant(CMYKColor(0, 0, 0, 100)), 1.5);
       }
     }
   };

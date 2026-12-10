@@ -41,7 +41,7 @@
               <Option name="stops" type="QString" value="0.0392157;255,214,127,255;rgb;ccw"></Option>
             </Option>
           </colorramp>
-          <item alpha="255" color="#ffd67f" label="&lt;= 10" value="10"></item>
+          <item alpha="255" color="#ffe0a9" label="&lt;= 10" value="10"></item>
           <item alpha="255" color="#ffffff" label="> 10" value="inf"></item>
           <rampLegendSettings direction="0" maximumLabel="" minimumLabel="" orientation="2" prefix="" suffix="" useContinuousLegend="1">
             <numericFormat id="basic">

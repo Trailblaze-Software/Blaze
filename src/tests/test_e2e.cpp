@@ -60,7 +60,7 @@ Config create_minimal_test_config(const fs::path& output_dir) {
   ContourConfig normal_contour;
   normal_contour.interval = 5.0;
   normal_contour.min_points = 3;
-  normal_contour.color = CMYKColor(0, 56, 100, 18);  // brown
+  normal_contour.color = CMYKColor(25, 75, 100, 0);  // brown
   normal_contour.width = 0.14;
   contour_map["normal"] = normal_contour;
   config.contours = ContourConfigs(contour_map);

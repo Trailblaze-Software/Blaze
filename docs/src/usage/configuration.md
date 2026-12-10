@@ -68,7 +68,7 @@ Blaze uses a JSON configuration file to control the processing pipeline. This fi
   },
   "colors": {
     "primitive": {
-      "brown": { "cmyk": [0, 56, 100, 18] },
+      "brown": { "cmyk": [25, 75, 100, 0] },
       "blue": { "cmyk": [100, 0, 0, 0] }
     },
     "composite": {
@@ -152,5 +152,7 @@ Defines the color palette.
 - `primitive`: Basic colors defined by RGB or CMYK.
   - RGB example: `"red": { "rgb": [255, 0, 0, 255] }`
   - CMYK example: `"cyan": { "cmyk": [100, 0, 0, 0] }` (Values 0-100)
+  - The defaults are the IOF colours (IOF Printing and Colour Definitions, Revision 4), for example brown `[25, 75, 100, 0]`.
+  - CMYK colours are shown on screen as they look printed on coated paper, in FOGRA39 (ISO 12647-2), the printing condition the ISOM 2017-2 PDF is made for, not as the inks' complements, which would show brown as red. Blaze uses basICColor's free ISO Coated v2 300% profile for it. An RGB colour is turned into the inks that print closest to it.
 - `composite`: Mixed colors defined by percentage of other colors.
   - Example: `"light_green": { "green": 0.3 }` (30% green)

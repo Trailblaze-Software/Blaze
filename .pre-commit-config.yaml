@@ -24,7 +24,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: \.qml$
+        exclude: \.qml$|^assets/colour/
       - id: trailing-whitespace
       - id: check-shebang-scripts-are-executable
       - id: check-executables-have-shebangs

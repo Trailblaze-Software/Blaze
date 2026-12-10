@@ -92,53 +92,59 @@ TEST(CMYKColor, Multiply) {
 // CMYK <-> RGB conversion tests
 // =============================================================================
 
-TEST(ColorConversion, CMYKToRGB_Black) {
-  CMYKColor cmyk(0, 0, 0, 100);
-  RGBColor rgb = cmyk.toRGB();
-  EXPECT_EQ(rgb.getRed(), 0);
-  EXPECT_EQ(rgb.getGreen(), 0);
-  EXPECT_EQ(rgb.getBlue(), 0);
+// CMYK shows as it prints (assets/colour/ISOcoated_v2_300_bas.icc, FOGRA39,
+// relative colorimetric with black point compensation): no ink is paper white,
+// and the IOF colours look as they do on paper, not as the inks' complements
+// (brown red, green neon, blue cyan). The values are LittleCMS 2's, evaluating
+// the profile without its precalculated shortcut (cmsFLAGS_NOOPTIMIZE), rounded.
+TEST(ColorConversion, CMYKToRGBIsAsPrinted) {
+  struct Case {
+    CMYKColor cmyk;
+    int r, g, b;
+  };
+  for (const Case& c : {Case{CMYKColor(0, 0, 0, 0), 255, 255, 255},
+                        Case{CMYKColor(25, 75, 100, 0), 194, 86, 24},   // brown
+                        Case{CMYKColor(10, 35, 50, 0), 230, 178, 134},  // brown 50%
+                        Case{CMYKColor(100, 0, 0, 0), 0, 158, 227},     // blue
+                        Case{CMYKColor(80, 0, 100, 0), 4, 165, 53},     // green
+                        Case{CMYKColor(24, 0, 30, 0), 207, 229, 196},   // green 30%
+                        Case{CMYKColor(0, 27, 79, 0), 252, 194, 69},    // yellow
+                        Case{CMYKColor(0, 14, 40, 0), 255, 224, 169},   // yellow 50%
+                        Case{CMYKColor(0, 0, 0, 100), 24, 23, 21},      // black
+                        Case{CMYKColor(35, 85, 0, 0), 176, 63, 144},    // purple
+                        Case{CMYKColor(100, 0, 80, 30), 0, 118, 73},    // dark green
+                        Case{CMYKColor(38, 27, 100, 0), 177, 166, 22},  // olive green
+                        Case{CMYKColor(50, 40, 40, 60), 77, 78, 77},
+                        Case{CMYKColor(100, 100, 100, 100), 0, 0, 0}}) {
+    SCOPED_TRACE(::testing::PrintToString(c.cmyk));
+    const RGBColor rgb = c.cmyk.toRGB();
+    // 1 for rounding: the two agree to within 0.1 before it.
+    EXPECT_NEAR(rgb.getRed(), c.r, 1);
+    EXPECT_NEAR(rgb.getGreen(), c.g, 1);
+    EXPECT_NEAR(rgb.getBlue(), c.b, 1);
+  }
 }
 
-TEST(ColorConversion, CMYKToRGB_White) {
-  CMYKColor cmyk(0, 0, 0, 0);
-  RGBColor rgb = cmyk.toRGB();
-  EXPECT_EQ(rgb.getRed(), 255);
-  EXPECT_EQ(rgb.getGreen(), 255);
-  EXPECT_EQ(rgb.getBlue(), 255);
+TEST(ColorConversion, RGBToCMYKPrintsAsTheRGB) {
+  for (const CMYKColor& ink :
+       {CMYKColor(25, 75, 100, 0), CMYKColor(10, 35, 50, 0), CMYKColor(100, 0, 80, 30),
+        CMYKColor(35, 85, 0, 0), CMYKColor(0, 0, 0, 20), CMYKColor(38, 27, 100, 0)}) {
+    SCOPED_TRACE(::testing::PrintToString(ink));
+    const RGBColor shown = ink.toRGB(), back = shown.toCMYK().toRGB();
+    EXPECT_NEAR(back.getRed(), shown.getRed(), 2);
+    EXPECT_NEAR(back.getGreen(), shown.getGreen(), 2);
+    EXPECT_NEAR(back.getBlue(), shown.getBlue(), 2);
+  }
 }
 
-TEST(ColorConversion, CMYKToRGB_Red) {
-  CMYKColor cmyk(0, 100, 100, 0);
-  RGBColor rgb = cmyk.toRGB();
-  EXPECT_EQ(rgb.getRed(), 255);
-  EXPECT_EQ(rgb.getGreen(), 0);
-  EXPECT_EQ(rgb.getBlue(), 0);
-}
-
-TEST(ColorConversion, CMYKToRGB_Green) {
-  CMYKColor cmyk(100, 0, 100, 0);
-  RGBColor rgb = cmyk.toRGB();
-  EXPECT_EQ(rgb.getRed(), 0);
-  EXPECT_EQ(rgb.getGreen(), 255);
-  EXPECT_EQ(rgb.getBlue(), 0);
-}
-
-TEST(ColorConversion, CMYKToRGB_Blue) {
-  CMYKColor cmyk(100, 100, 0, 0);
-  RGBColor rgb = cmyk.toRGB();
-  EXPECT_EQ(rgb.getRed(), 0);
-  EXPECT_EQ(rgb.getGreen(), 0);
-  EXPECT_EQ(rgb.getBlue(), 255);
-}
-
-TEST(ColorConversion, RGBToCMYK_Black) {
-  RGBColor rgb(0, 0, 0);
-  CMYKColor cmyk = rgb.toCMYK();
-  EXPECT_EQ(cmyk.getCyan(), 0);
-  EXPECT_EQ(cmyk.getMagenta(), 0);
-  EXPECT_EQ(cmyk.getYellow(), 0);
-  EXPECT_EQ(cmyk.getBlack(), 100);
+TEST(ColorConversion, TintsRound) {
+  // ISOM 403 rough open land, yellow 50%: 13.5% magenta and 39.5% yellow.
+  const CMYKColor half = CMYKColor(0, 27, 79, 0) * 0.5;
+  EXPECT_EQ(half.getMagenta(), 14);
+  EXPECT_EQ(half.getYellow(), 40);
+  const CMYKColor green30 = CMYKColor(80, 0, 100, 0) * 0.3;  // ISOM 406
+  EXPECT_EQ(green30.getCyan(), 24);
+  EXPECT_EQ(green30.getYellow(), 30);
 }
 
 TEST(ColorConversion, RGBToCMYK_White) {
@@ -150,43 +156,14 @@ TEST(ColorConversion, RGBToCMYK_White) {
   EXPECT_EQ(cmyk.getBlack(), 0);
 }
 
-TEST(ColorConversion, RGBToCMYK_Red) {
-  RGBColor rgb(255, 0, 0);
-  CMYKColor cmyk = rgb.toCMYK();
-  EXPECT_EQ(cmyk.getCyan(), 0);
-  EXPECT_EQ(cmyk.getMagenta(), 100);
-  EXPECT_EQ(cmyk.getYellow(), 100);
-  EXPECT_EQ(cmyk.getBlack(), 0);
-}
-
-TEST(ColorConversion, RGBToCMYK_Green) {
-  RGBColor rgb(0, 255, 0);
-  CMYKColor cmyk = rgb.toCMYK();
-  EXPECT_EQ(cmyk.getCyan(), 100);
-  EXPECT_EQ(cmyk.getMagenta(), 0);
-  EXPECT_EQ(cmyk.getYellow(), 100);
-  EXPECT_EQ(cmyk.getBlack(), 0);
-}
-
-TEST(ColorConversion, RGBToCMYK_Blue) {
-  RGBColor rgb(0, 0, 255);
-  CMYKColor cmyk = rgb.toCMYK();
-  EXPECT_EQ(cmyk.getCyan(), 100);
-  EXPECT_EQ(cmyk.getMagenta(), 100);
-  EXPECT_EQ(cmyk.getYellow(), 0);
-  EXPECT_EQ(cmyk.getBlack(), 0);
-}
-
 TEST(ColorConversion, RoundTripRGBToCMYKToRGB) {
-  // A mid-range color
-  RGBColor original(128, 64, 192);
+  // A colour ink can print (bright purples, say, it cannot): its inks print as it.
+  RGBColor original(150, 100, 60);
   CMYKColor cmyk = original.toCMYK();
   RGBColor back = cmyk.toRGB();
-
-  // Allow some tolerance due to integer rounding in CMYK (0-100 range)
-  EXPECT_NEAR(back.getRed(), original.getRed(), 5);
-  EXPECT_NEAR(back.getGreen(), original.getGreen(), 5);
-  EXPECT_NEAR(back.getBlue(), original.getBlue(), 5);
+  EXPECT_NEAR(back.getRed(), original.getRed(), 3);
+  EXPECT_NEAR(back.getGreen(), original.getGreen(), 3);
+  EXPECT_NEAR(back.getBlue(), original.getBlue(), 3);
 }
 
 // =============================================================================
